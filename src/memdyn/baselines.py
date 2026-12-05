@@ -4,11 +4,11 @@ Implements matched continuous-time RK4 architectures sharing data splits, clippe
 optimization, validation selection, and counterfactual attribution across both open-loop
 (regulator-driven) and closed-loop (autonomous gene-network) settings:
   - local_const:      Source-isolated constant-rate filter cascade + explicit readout
-  - memgrn:           Unified source-isolated asymmetric rise/recovery filter + sparse cooperative readout
-  - memgrn_additive:  Additive-readout ablation of unified MemGRN (Gamma = 0)
-  - memgrn_sym:       Symmetric-rate ablation of MemGRN (lambda_up == lambda_down)
-  - memgrn_ortho:     MemGRN + L2(P_train)-orthogonalized low-rank latent cofactor module
-  - memgrn_unproj:    MemGRN + jointly trained unprojected low-rank latent cofactor module
+  - memdyn:           Unified source-isolated asymmetric rise/recovery filter + sparse cooperative readout
+  - memdyn_additive:  Additive-readout ablation of unified MemDyn (Gamma = 0)
+  - memdyn_sym:       Symmetric-rate ablation of MemDyn (lambda_up == lambda_down)
+  - memdyn_ortho:     MemDyn + L2(P_train)-orthogonalized low-rank latent cofactor module
+  - memdyn_unproj:    MemDyn + jointly trained unprojected low-rank latent cofactor module
   - coupled_const:    Source-coupled constant-rate filter cascade + explicit readout
   - coupled_adaptive: Source-coupled adaptive-rate filter cascade + explicit readout
   - ltc_coupled:      Liquid Time-Constant Network (Hasani et al., 2021), coupled state
@@ -24,6 +24,7 @@ optimization, validation selection, and counterfactual attribution across both o
 from collections.abc import Callable
 from dataclasses import dataclass
 from enum import StrEnum
+from typing import Any
 
 import jax
 import jax.numpy as jnp
@@ -147,6 +148,7 @@ class TrainedModel:
     chosen_seed: int
     predict_fn: Callable[[np.ndarray, np.ndarray | None], np.ndarray]
     predict_observed_only_fn: Callable[[np.ndarray, np.ndarray | None], np.ndarray] | None = None
+    ortho_state: dict[str, Any] | None = None
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -1443,6 +1445,13 @@ def fit_two_stage_memgrn_ortho(
         chosen_seed=resid_fit.chosen_seed,
         predict_fn=predict_total,
         predict_observed_only_fn=base_memgrn.predict_fn,
+        ortho_state={
+            "resid_spec": resid_fit.spec,
+            "resid_theta": np.asarray(resid_fit.theta, dtype=np.float32),
+            "alpha_proj": np.asarray(alpha_proj, dtype=np.float64),
+            "blend_w": np.asarray(blend_w, dtype=np.float64),
+            "blend_is_vector": isinstance(blend_w, np.ndarray),
+        },
     )
 
 

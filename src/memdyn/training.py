@@ -1,4 +1,4 @@
-"""Differentiable JAX training routines for joint MemGRN and frozen-readout ablations."""
+"""Differentiable JAX training routines for joint MemDyn and frozen-readout ablations."""
 
 from dataclasses import dataclass
 from functools import lru_cache

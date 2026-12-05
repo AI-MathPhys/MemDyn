@@ -61,23 +61,23 @@ def test_closed_loop_identifiability_and_orthogonal_cofactor_theorems() -> None:
     assert cl.max_filter_abs <= 1.0 + 1e-9
     assert cl.coupled_gauge_trajectory_max_diff < 1e-12
     assert cl.coupled_gauge_attribution_disagreement > 0.25
-    assert cl.memgrn_direct_weight_recovery_max_error < 1e-11
-    assert cl.memgrn_total_weight_recovery_max_error < 1e-8
+    assert cl.memdyn_direct_weight_recovery_max_error < 1e-11
+    assert cl.memdyn_total_weight_recovery_max_error < 1e-8
 
     ortho = verify_orthogonal_cofactor_invariance_proposition()
     assert ortho.orthogonality_max_inner_product < 1e-12
     assert ortho.observed_weight_invariance_error < 1e-12
     assert ortho.unprojected_observed_weight_theft_rel_error > 0.15
-    assert ortho.mse_memgrn_ortho < 0.1 * ortho.mse_observed_only
+    assert ortho.mse_memdyn_ortho < 0.1 * ortho.mse_observed_only
 
     ltc_sep = verify_unit_dc_gain_and_second_order_vs_local_ltc()
     assert ltc_sep.ltc_scale_gauge_trajectory_max_diff < 1e-12
     assert ltc_sep.ltc_scale_gauge_weight_disagreement > 0.5
     assert ltc_sep.ltc_amplitude_gain_distortion_ratio > 1.2
-    assert ltc_sep.memgrn_amplitude_gain_max_error < 1e-10
-    assert ltc_sep.memgrn_kinetic_change_steady_state_diff < 1e-10
+    assert ltc_sep.memdyn_amplitude_gain_max_error < 1e-10
+    assert ltc_sep.memdyn_kinetic_change_steady_state_diff < 1e-10
     assert ltc_sep.first_order_post_shutoff_max_slope <= 0.0
-    assert ltc_sep.memgrn_post_shutoff_peak_gain > 0.1
+    assert ltc_sep.memdyn_post_shutoff_peak_gain > 0.1
     assert ltc_sep.best_monotone_first_order_l2_floor > 0.03
 
 
@@ -211,13 +211,13 @@ def test_ortho_ood_generalization_and_selective_ssm_corollary() -> None:
     ortho_ood = verify_ortho_ood_generalization_theorem()
     assert ortho_ood.ood_counterfactual_drift_ortho < 1e-13
     assert ortho_ood.analytical_vs_empirical_ood_risk_diff < 1e-12
-    assert ortho_ood.ood_mse_memgrn_ortho < 0.25 * ortho_ood.ood_mse_observed_only
+    assert ortho_ood.ood_mse_memdyn_ortho < 0.25 * ortho_ood.ood_mse_observed_only
     assert ortho_ood.ood_counterfactual_drift_unproj > 0.1
 
     ssm_ct = verify_selective_ssm_crosstalk_corollary()
     assert ssm_ct.ssm_nonparent_delta_weight > 0.5
     assert ssm_ct.ssm_ko_trajectory_l2_error > 0.05
-    assert ssm_ct.memgrn_ko_trajectory_l2_error < 1e-13
+    assert ssm_ct.memdyn_ko_trajectory_l2_error < 1e-13
 
 
 def test_factorized_coop_and_hysteresis_extraction() -> None:

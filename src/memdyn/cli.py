@@ -55,21 +55,21 @@ def main(argv: list[str] | None = None) -> int:
         ltc_res = verify_unit_dc_gain_and_second_order_vs_local_ltc()
         assert gauge_err < 1e-12, f"Linear gauge error too large: {gauge_err}"
         assert cl_res.within_absorbing_ball
-        assert ltc_res.memgrn_amplitude_gain_max_error < 1e-10
-        assert ltc_res.memgrn_post_shutoff_peak_gain > 0.0
+        assert ltc_res.memdyn_amplitude_gain_max_error < 1e-10
+        assert ltc_res.memdyn_post_shutoff_peak_gain > 0.0
         print("Self-check PASSED:")
         print(f"  Linear 2-stage gauge invariance |H - 1| : {gauge_err:.2e}")
         print(
             f"  Unit DC gain max error                  : "
-            f"{ltc_res.memgrn_amplitude_gain_max_error:.2e}"
+            f"{ltc_res.memdyn_amplitude_gain_max_error:.2e}"
         )
         print(
             f"  Post-shutoff peak gain (vs. 1-stage LTC): "
-            f"+{ltc_res.memgrn_post_shutoff_peak_gain:.4f}"
+            f"+{ltc_res.memdyn_post_shutoff_peak_gain:.4f}"
         )
         print(
             f"  Closed-loop total weight ID error       : "
-            f"{cl_res.memgrn_total_weight_recovery_max_error:.2e}"
+            f"{cl_res.memdyn_total_weight_recovery_max_error:.2e}"
         )
     return 0
 

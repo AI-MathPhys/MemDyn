@@ -247,12 +247,12 @@ def verify_all_theory(output_json: Path | None = None) -> dict:
     if cl_res.coupled_gauge_attribution_disagreement <= 0.2:
         raise AssertionError("Expected large coupled gauge attribution ambiguity")
     if (
-        cl_res.memgrn_relaxation_recovery_max_error >= 1e-11
-        or cl_res.memgrn_direct_weight_recovery_max_error >= 1e-11
-        or cl_res.memgrn_total_weight_recovery_max_error >= 1e-8
+        cl_res.memdyn_relaxation_recovery_max_error >= 1e-11
+        or cl_res.memdyn_direct_weight_recovery_max_error >= 1e-11
+        or cl_res.memdyn_total_weight_recovery_max_error >= 1e-8
         or cl_res.factorized_coop_single_clamp_max_error >= 1e-13
     ):
-        raise AssertionError("Closed-loop MemGRN graph weight identifiability failed")
+        raise AssertionError("Closed-loop MemDyn graph weight identifiability failed")
 
     # 8. Proposition 1(i) & 1(iii): Iso-expression lower bound & orthogonal cofactor invariance
     iso_res = verify_iso_expression_proposition()
@@ -266,7 +266,7 @@ def verify_all_theory(output_json: Path | None = None) -> dict:
         raise AssertionError("Orthogonal cofactor projection failed")
     if ortho_res.observed_weight_invariance_error >= 1e-12:
         raise AssertionError("Observed TF weight invariance violated")
-    if ortho_res.mse_memgrn_ortho >= 0.2 * ortho_res.mse_observed_only:
+    if ortho_res.mse_memdyn_ortho >= 0.2 * ortho_res.mse_observed_only:
         raise AssertionError("Expected substantial residual MSE drop from orthogonal cofactor")
 
     # 9. Theorem 1(iii): Unit-DC-gain identifiability & 2nd-order delay separation vs. Source-Local LTC
@@ -278,14 +278,14 @@ def verify_all_theory(output_json: Path | None = None) -> dict:
     if ltc_sep.ltc_amplitude_gain_distortion_ratio <= 1.15:
         raise AssertionError("Expected nonlinear amplitude distortion in Source-Local LTC")
     if (
-        ltc_sep.memgrn_amplitude_gain_max_error >= 1e-10
-        or ltc_sep.memgrn_kinetic_change_steady_state_diff >= 1e-10
+        ltc_sep.memdyn_amplitude_gain_max_error >= 1e-10
+        or ltc_sep.memdyn_kinetic_change_steady_state_diff >= 1e-10
     ):
-        raise AssertionError("MemGRN unit-DC-gain steady-state invariance failed")
+        raise AssertionError("MemDyn unit-DC-gain steady-state invariance failed")
     if ltc_sep.first_order_post_shutoff_max_slope > 1e-12:
         raise AssertionError("First-order LTC violated post-shutoff monotonicity")
     if (
-        ltc_sep.memgrn_post_shutoff_peak_gain <= 0.05
+        ltc_sep.memdyn_post_shutoff_peak_gain <= 0.05
         or ltc_sep.best_monotone_first_order_l2_floor <= 0.02
     ):
         raise AssertionError("Expected strict 2nd-order post-shutoff peak separation")
@@ -293,19 +293,19 @@ def verify_all_theory(output_json: Path | None = None) -> dict:
     # 10. Upgraded Proposition 1(iii) OOD generalization + Mamba/S6 Delta(a) cross-talk corollary
     ortho_ood = verify_ortho_ood_generalization_theorem()
     if ortho_ood.ood_counterfactual_drift_ortho >= 1e-13:
-        raise AssertionError("MemGRN-Ortho violated zero OOD counterfactual drift")
+        raise AssertionError("MemDyn-Ortho violated zero OOD counterfactual drift")
     if ortho_ood.analytical_vs_empirical_ood_risk_diff >= 1e-12:
-        raise AssertionError("MemGRN-Ortho analytical OOD risk identity mismatch")
-    if ortho_ood.ood_mse_memgrn_ortho >= 0.5 * ortho_ood.ood_mse_observed_only:
-        raise AssertionError("Expected substantial OOD MSE reduction from MemGRN-Ortho")
+        raise AssertionError("MemDyn-Ortho analytical OOD risk identity mismatch")
+    if ortho_ood.ood_mse_memdyn_ortho >= 0.5 * ortho_ood.ood_mse_observed_only:
+        raise AssertionError("Expected substantial OOD MSE reduction from MemDyn-Ortho")
     if ortho_ood.ood_counterfactual_drift_unproj <= 0.05:
         raise AssertionError("Expected unprojected cofactor attribution drift under OOD shift")
 
     ssm_ct = verify_selective_ssm_crosstalk_corollary()
     if ssm_ct.ssm_nonparent_delta_weight <= 0.5 or ssm_ct.ssm_ko_trajectory_l2_error <= 0.01:
         raise AssertionError("Expected selective SSM Delta(a) cross-talk under knockout")
-    if ssm_ct.memgrn_ko_trajectory_l2_error >= 1e-13:
-        raise AssertionError("MemGRN violated selective SSM counterfactual invariance")
+    if ssm_ct.memdyn_ko_trajectory_l2_error >= 1e-13:
+        raise AssertionError("MemDyn violated selective SSM counterfactual invariance")
 
     summary = {
         "crosstalk_coupled_ko_l2_error": ct_res.coupled_ko_trajectory_l2_error,
@@ -325,37 +325,37 @@ def verify_all_theory(output_json: Path | None = None) -> dict:
         "closed_loop_trapping_radius": cl_res.theoretical_y_trapping_radius,
         "closed_loop_coupled_gauge_traj_diff": cl_res.coupled_gauge_trajectory_max_diff,
         "closed_loop_coupled_gauge_attr_disagreement": cl_res.coupled_gauge_attribution_disagreement,
-        "closed_loop_memgrn_relax_id_error": cl_res.memgrn_relaxation_recovery_max_error,
-        "closed_loop_memgrn_direct_id_error": cl_res.memgrn_direct_weight_recovery_max_error,
-        "closed_loop_memgrn_total_id_error": cl_res.memgrn_total_weight_recovery_max_error,
+        "closed_loop_memgrn_relax_id_error": cl_res.memdyn_relaxation_recovery_max_error,
+        "closed_loop_memgrn_direct_id_error": cl_res.memdyn_direct_weight_recovery_max_error,
+        "closed_loop_memgrn_total_id_error": cl_res.memdyn_total_weight_recovery_max_error,
         "closed_loop_factorized_coop_single_clamp_err": cl_res.factorized_coop_single_clamp_max_error,
         "vs_local_ltc_scale_gauge_traj_diff": ltc_sep.ltc_scale_gauge_trajectory_max_diff,
         "vs_local_ltc_scale_gauge_weight_disagreement": ltc_sep.ltc_scale_gauge_weight_disagreement,
         "vs_local_ltc_amp_gain_distortion_ratio": ltc_sep.ltc_amplitude_gain_distortion_ratio,
-        "vs_local_ltc_memgrn_dc_gain_max_error": ltc_sep.memgrn_amplitude_gain_max_error,
-        "vs_local_ltc_memgrn_kinetic_invariance_diff": ltc_sep.memgrn_kinetic_change_steady_state_diff,
+        "vs_local_ltc_memgrn_dc_gain_max_error": ltc_sep.memdyn_amplitude_gain_max_error,
+        "vs_local_ltc_memgrn_kinetic_invariance_diff": ltc_sep.memdyn_kinetic_change_steady_state_diff,
         "vs_local_ltc_first_order_max_post_slope": ltc_sep.first_order_post_shutoff_max_slope,
-        "vs_local_ltc_memgrn_post_peak_gain": ltc_sep.memgrn_post_shutoff_peak_gain,
-        "vs_local_ltc_memgrn_post_peak_time": ltc_sep.memgrn_post_shutoff_peak_time,
+        "vs_local_ltc_memgrn_post_peak_gain": ltc_sep.memdyn_post_shutoff_peak_gain,
+        "vs_local_ltc_memgrn_post_peak_time": ltc_sep.memdyn_post_shutoff_peak_time,
         "vs_local_ltc_monotone_first_order_l2_floor": ltc_sep.best_monotone_first_order_l2_floor,
         "iso_expr_washout_diff": iso_res.washout_value_diff,
         "iso_expr_memory_diff_at_washout": iso_res.memory_state_diff_at_washout,
         "iso_expr_state_only_lower_bound": iso_res.state_only_universal_lower_bound,
         "ortho_cofactor_weight_invariance_err": ortho_res.observed_weight_invariance_error,
         "ortho_unprojected_weight_theft_rel": ortho_res.unprojected_observed_weight_theft_rel_error,
-        "ortho_mse_before_after": [ortho_res.mse_observed_only, ortho_res.mse_memgrn_ortho],
+        "ortho_mse_before_after": [ortho_res.mse_observed_only, ortho_res.mse_memdyn_ortho],
         "ortho_ood_counterfactual_drift": ortho_ood.ood_counterfactual_drift_ortho,
         "ortho_ood_unproj_drift": ortho_ood.ood_counterfactual_drift_unproj,
         "ortho_ood_risk_identity_diff": ortho_ood.analytical_vs_empirical_ood_risk_diff,
         "ortho_ood_mse_obs_ortho_unproj": [
             ortho_ood.ood_mse_observed_only,
-            ortho_ood.ood_mse_memgrn_ortho,
+            ortho_ood.ood_mse_memdyn_ortho,
             ortho_ood.ood_mse_unproj_ridge,
         ],
         "selective_ssm_nonparent_delta_weight": ssm_ct.ssm_nonparent_delta_weight,
         "selective_ssm_ko_l2_error": ssm_ct.ssm_ko_trajectory_l2_error,
         "selective_ssm_false_nonparent_attr_l2": ssm_ct.ssm_false_nonparent_attribution_l2,
-        "selective_ssm_memgrn_ko_l2_error": ssm_ct.memgrn_ko_trajectory_l2_error,
+        "selective_ssm_memgrn_ko_l2_error": ssm_ct.memdyn_ko_trajectory_l2_error,
         "max_swap_quadrature_error": max_swap_err,
         "swap_singular_values_4to1": [sv_sum, sv_diff],
         "swap_waveform_inversion_error": inversion_err,

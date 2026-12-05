@@ -1,6 +1,9 @@
 """MemDyn: Learning Interacting Dynamical Systems with Source-Isolated Adaptive Memory."""
 
-__version__ = "0.1.0"
+from __future__ import annotations
+
+from typing import Any
+import warnings
 
 from .api import (
     ClosedLoopMemDyn,
@@ -21,11 +24,9 @@ from .baselines import (
     build_jax_rollout,
     counterfactual_source_attribution,
     extract_memdyn_up_down,
-    extract_memgrn_up_down,
     fit_closed_loop_network,
     fit_dynamical_model,
     fit_two_stage_memdyn_ortho,
-    fit_two_stage_memgrn_ortho,
 )
 from .discrete_baselines import (
     DiscreteModelFamily,
@@ -37,23 +38,17 @@ from .discrete_baselines import (
 from .dynamics import (
     MemDynConfig,
     MemDynParams,
-    MemGRNConfig,
-    MemGRNParams,
     RateInputMode,
     adaptive_rate_law,
     adaptive_rate_pair,
     compute_exact_contributions,
     initialize_memdyn_params,
-    initialize_memgrn_params,
     memdyn_vector_field,
     memory_reset_splice_decomposition,
     project_orthogonal_cofactor_basis,
     rollout_closed_loop_memdyn_rk4,
-    rollout_closed_loop_memgrn_rk4,
     rollout_memdyn_midpoint,
     rollout_memdyn_rk4,
-    rollout_memgrn_midpoint,
-    rollout_memgrn_rk4,
 )
 from .identification import (
     ScheduleBoundResult,
@@ -87,6 +82,37 @@ from .theory import (
     verify_unit_dc_gain_and_second_order_vs_local_ltc,
 )
 
+__version__ = "1.0.0"
+
+_LEGACY_ALIASES: dict[str, tuple[str, Any]] = {
+    "MemGRNConfig": ("MemDynConfig", MemDynConfig),
+    "MemGRNParams": ("MemDynParams", MemDynParams),
+    "extract_memgrn_up_down": ("extract_memdyn_up_down", extract_memdyn_up_down),
+    "fit_two_stage_memgrn_ortho": ("fit_two_stage_memdyn_ortho", fit_two_stage_memdyn_ortho),
+    "initialize_memgrn_params": ("initialize_memdyn_params", initialize_memdyn_params),
+    "memgrn_vector_field": ("memdyn_vector_field", memdyn_vector_field),
+    "rollout_closed_loop_memgrn_rk4": (
+        "rollout_closed_loop_memdyn_rk4",
+        rollout_closed_loop_memdyn_rk4,
+    ),
+    "rollout_memgrn_midpoint": ("rollout_memdyn_midpoint", rollout_memdyn_midpoint),
+    "rollout_memgrn_rk4": ("rollout_memdyn_rk4", rollout_memdyn_rk4),
+}
+
+
+def __getattr__(name: str) -> Any:
+    if name in _LEGACY_ALIASES:
+        canonical, obj = _LEGACY_ALIASES[name]
+        warnings.warn(
+            f"'memdyn.{name}' is deprecated and will be removed in memdyn 2.0; "
+            f"use 'memdyn.{canonical}' instead.",
+            DeprecationWarning,
+            stacklevel=2,
+        )
+        return obj
+    raise AttributeError(f"module 'memdyn' has no attribute {name!r}")
+
+
 __all__ = [
     "__version__",
     "ClosedLoopIdentifiabilityAuditResult",
@@ -103,8 +129,6 @@ __all__ = [
     "MemDynModel",
     "MemDynOrtho",
     "MemDynParams",
-    "MemGRNConfig",
-    "MemGRNParams",
     "ModelSpec",
     "OrthoOODGeneralizationAuditResult",
     "OrthogonalCofactorAuditResult",
@@ -128,16 +152,13 @@ __all__ = [
     "discrete_counterfactual_attribution",
     "exact_swap_cancellation_accuracy",
     "extract_memdyn_up_down",
-    "extract_memgrn_up_down",
     "fit_closed_loop_network",
     "fit_discrete_closed_loop",
     "fit_discrete_open_loop",
     "fit_dynamical_model",
     "fit_two_stage_memdyn_ortho",
-    "fit_two_stage_memgrn_ortho",
     "general_s_coupled_ridge_weights",
     "initialize_memdyn_params",
-    "initialize_memgrn_params",
     "invert_swap_waveforms",
     "memdyn_vector_field",
     "memory_reset_splice_decomposition",
@@ -145,11 +166,8 @@ __all__ = [
     "paired_schedule_certificate",
     "project_orthogonal_cofactor_basis",
     "rollout_closed_loop_memdyn_rk4",
-    "rollout_closed_loop_memgrn_rk4",
     "rollout_memdyn_midpoint",
     "rollout_memdyn_rk4",
-    "rollout_memgrn_midpoint",
-    "rollout_memgrn_rk4",
     "state_only_iso_expression_lower_bound",
     "swap_singular_values",
     "template_margin_lower_bound",

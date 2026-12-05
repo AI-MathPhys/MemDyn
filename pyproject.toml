@@ -29,7 +29,7 @@ keywords = [
   "jax",
 ]
 classifiers = [
-  "Development Status :: 4 - Beta",
+  "Development Status :: 5 - Production/Stable",
   "Intended Audience :: Science/Research",
   "Operating System :: OS Independent",
   "Programming Language :: Python :: 3",
@@ -75,6 +75,7 @@ Homepage = "https://github.com/AI-MathPhys/MemDyn"
 Repository = "https://github.com/AI-MathPhys/MemDyn"
 Issues = "https://github.com/AI-MathPhys/MemDyn/issues"
 Paper = "https://github.com/AI-MathPhys/MemDyn/blob/main/manuscript/MemDyn_manuscript.pdf"
+Changelog = "https://github.com/AI-MathPhys/MemDyn/blob/main/CHANGELOG.md"
 Reproducibility = "https://github.com/AI-MathPhys/MemDyn/blob/main/REPRODUCIBILITY.md"
 
 [tool.setuptools.dynamic]

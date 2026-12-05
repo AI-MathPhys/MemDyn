@@ -1,4 +1,9 @@
-"""Pinned biological dataset fetchers and leakage-free preprocessing for MemGRN."""
+"""Pinned biological dataset fetchers and leakage-free preprocessing for MemDyn.
+
+Requires optional experiment dependencies::
+
+    pip install "memdyn[experiments]"
+"""
 
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
@@ -12,10 +17,17 @@ import xml.etree.ElementTree as ET
 import zipfile
 
 import numpy as np
-import pandas as pd
-import requests
 from scipy.interpolate import PchipInterpolator
 from scipy.io import loadmat
+
+try:
+    import pandas as pd
+    import requests
+except ModuleNotFoundError as exc:
+    raise ImportError(
+        f"memdyn.datasets requires optional experiment dependencies (missing '{exc.name}'). "
+        "Install with: pip install 'memdyn[experiments]'"
+    ) from exc
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -982,7 +994,13 @@ def fetch_and_prepare_marson_cd4t_perturbseq(
         col_mask = np.asarray(z["collectri_edge_mask"], dtype=bool)
         hashes[cache_npz.name] = sha256_file(cache_npz)
     else:
-        import anndata as ad
+        try:
+            import anndata as ad
+        except ModuleNotFoundError as exc:
+            raise ImportError(
+                "Loading Marson CD4+ T Perturb-seq .h5ad requires 'anndata'. "
+                "Install with: pip install 'memdyn[experiments]'"
+            ) from exc
 
         h5_path = raw_dir / "GWCD4i.DE_stats.h5ad"
         if not h5_path.exists():

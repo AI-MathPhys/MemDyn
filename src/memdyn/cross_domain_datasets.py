@@ -30,7 +30,14 @@ import pickle
 import zipfile
 
 import numpy as np
-import pandas as pd
+
+try:
+    import pandas as pd
+except ModuleNotFoundError as exc:
+    raise ImportError(
+        "memdyn.cross_domain_datasets requires optional experiment dependencies "
+        f"(missing '{exc.name}'). Install with: pip install 'memdyn[experiments]'"
+    ) from exc
 
 
 def _sha256_file(path: Path) -> str:
@@ -321,7 +328,6 @@ def load_metr_la_traffic(
     with adj_path.open("rb") as f:
         sensor_ids_all, _, adj_full = pickle.load(f, encoding="latin1")
     adj_full = np.asarray(adj_full, dtype=np.float64)
-    n_all = len(sensor_ids_all)
     off_adj = adj_full.copy()
     np.fill_diagonal(off_adj, 0.0)
 

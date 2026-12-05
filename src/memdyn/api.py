@@ -23,7 +23,9 @@ built atop the differentiable JAX RK4 engines in :mod:`memdyn.baselines`:
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Any
+import json
+from pathlib import Path
+from typing import Any, Literal
 
 import jax.numpy as jnp
 from jax.flatten_util import ravel_pytree
@@ -38,12 +40,248 @@ from .baselines import (
     TrainedModel,
     _init_closed_loop_tree,
     _init_tree,
+    build_closed_loop_jax_rollout,
+    build_jax_rollout,
     counterfactual_source_attribution,
     extract_memdyn_up_down,
     fit_closed_loop_network,
     fit_dynamical_model,
     fit_two_stage_memdyn_ortho,
 )
+
+_CHECKPOINT_SCHEMA_VERSION = 1
+ScoreMetric = Literal["r2", "mse", "rmse"]
+
+
+def _write_checkpoint(
+    path: str | Path,
+    metadata: dict[str, Any],
+    arrays: dict[str, np.ndarray],
+) -> Path:
+    """Save a pickle-free ``.npz`` checkpoint with embedded UTF-8 JSON metadata."""
+    out = Path(path)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    payload = {
+        "schema_version": _CHECKPOINT_SCHEMA_VERSION,
+        **metadata,
+    }
+    meta_bytes = np.frombuffer(json.dumps(payload, sort_keys=True).encode("utf-8"), dtype=np.uint8)
+    with out.open("wb") as fh:
+        np.savez(fh, _meta=meta_bytes, **arrays)
+    return out
+
+
+def _read_checkpoint(
+    path: str | Path,
+    expected_class: str,
+) -> tuple[dict[str, Any], dict[str, np.ndarray]]:
+    """Load and validate a pickle-free ``.npz`` checkpoint."""
+    src = Path(path)
+    with np.load(src, allow_pickle=False) as z:
+        if "_meta" not in z.files:
+            raise ValueError(f"Invalid MemDyn checkpoint {src}: missing '_meta' header.")
+        meta = json.loads(bytes(z["_meta"].astype(np.uint8).tolist()).decode("utf-8"))
+        arrays = {k: np.array(z[k]) for k in z.files if k != "_meta"}
+    if meta.get("schema_version") != _CHECKPOINT_SCHEMA_VERSION:
+        raise ValueError(
+            f"Unsupported checkpoint schema_version={meta.get('schema_version')!r} in {src}."
+        )
+    if meta.get("model_class") != expected_class:
+        raise ValueError(
+            f"Checkpoint {src} contains {meta.get('model_class')!r}, expected {expected_class!r}."
+        )
+    return meta, arrays
+
+
+def _model_spec_to_dict(spec: ModelSpec) -> dict[str, Any]:
+    return {
+        "family": spec.family.value,
+        "n_sources": int(spec.n_sources),
+        "n_targets": int(spec.n_targets),
+        "n_channels": int(spec.n_channels),
+        "hidden_width": int(spec.hidden_width),
+        "latent_dim": int(spec.latent_dim),
+        "ortho_dim": int(spec.ortho_dim),
+        "module_dim": int(spec.module_dim),
+        "coop_rank": None if spec.coop_rank is None else int(spec.coop_rank),
+        "use_cooperativity": spec.use_cooperativity,
+        "readout_rank": None if spec.readout_rank is None else int(spec.readout_rank),
+        "base_rates": None if spec.base_rates is None else [float(r) for r in spec.base_rates],
+        "rate_min": float(spec.rate_min),
+        "rate_max": float(spec.rate_max),
+    }
+
+
+def _model_spec_from_dict(d: dict[str, Any]) -> ModelSpec:
+    return ModelSpec(
+        family=DynamicalModelFamily(d["family"]),
+        n_sources=int(d["n_sources"]),
+        n_targets=int(d["n_targets"]),
+        n_channels=int(d["n_channels"]),
+        hidden_width=int(d["hidden_width"]),
+        latent_dim=int(d["latent_dim"]),
+        ortho_dim=int(d["ortho_dim"]),
+        module_dim=int(d["module_dim"]),
+        coop_rank=d["coop_rank"],
+        use_cooperativity=d["use_cooperativity"],
+        readout_rank=d["readout_rank"],
+        base_rates=None if d["base_rates"] is None else tuple(float(r) for r in d["base_rates"]),
+        rate_min=float(d["rate_min"]),
+        rate_max=float(d["rate_max"]),
+    )
+
+
+def _closed_spec_to_dict(spec: ClosedLoopSpec) -> dict[str, Any]:
+    return {
+        "family": spec.family.value,
+        "n_genes": int(spec.n_genes),
+        "regulator_indices": (
+            None if spec.regulator_indices is None else [int(i) for i in spec.regulator_indices]
+        ),
+        "n_ext_inputs": int(spec.n_ext_inputs),
+        "hollow": bool(spec.hollow),
+        "use_self_memory": bool(spec.use_self_memory),
+        "use_cooperativity": bool(spec.use_cooperativity),
+        "coop_rank": int(spec.coop_rank),
+        "readout_rank": None if spec.readout_rank is None else int(spec.readout_rank),
+        "base_rates": None if spec.base_rates is None else [float(r) for r in spec.base_rates],
+        "n_channels": int(spec.n_channels),
+        "hidden_width": int(spec.hidden_width),
+        "module_dim": int(spec.module_dim),
+        "latent_dim": int(spec.latent_dim),
+        "rate_min": float(spec.rate_min),
+        "rate_max": float(spec.rate_max),
+    }
+
+
+def _closed_spec_from_dict(d: dict[str, Any]) -> ClosedLoopSpec:
+    return ClosedLoopSpec(
+        family=ClosedLoopModelFamily(d["family"]),
+        n_genes=int(d["n_genes"]),
+        regulator_indices=(
+            None if d["regulator_indices"] is None else tuple(int(i) for i in d["regulator_indices"])
+        ),
+        n_ext_inputs=int(d["n_ext_inputs"]),
+        hollow=bool(d["hollow"]),
+        use_self_memory=bool(d["use_self_memory"]),
+        use_cooperativity=bool(d["use_cooperativity"]),
+        coop_rank=int(d["coop_rank"]),
+        readout_rank=d["readout_rank"],
+        base_rates=None if d["base_rates"] is None else tuple(float(r) for r in d["base_rates"]),
+        n_channels=int(d["n_channels"]),
+        hidden_width=int(d["hidden_width"]),
+        module_dim=int(d["module_dim"]),
+        latent_dim=int(d["latent_dim"]),
+        rate_min=float(d["rate_min"]),
+        rate_max=float(d["rate_max"]),
+    )
+
+
+def _build_open_predict_fn(
+    spec: ModelSpec,
+    theta: np.ndarray,
+    *,
+    dt_step: float,
+    obs_stride: int,
+):
+    forward, _, _ = build_jax_rollout(spec, dt=dt_step, obs_stride=obs_stride)
+    th_j = jnp.asarray(theta, dtype=jnp.float32)
+
+    def predict_fn(stage_u_np: np.ndarray, y0_np: np.ndarray | None = None) -> np.ndarray:
+        batch = stage_u_np.shape[1]
+        y0_arr = (
+            np.zeros((batch, spec.n_targets), dtype=np.float32)
+            if y0_np is None
+            else np.asarray(y0_np, dtype=np.float32)
+        )
+        out = forward(th_j, jnp.asarray(stage_u_np, dtype=jnp.float32), jnp.asarray(y0_arr))
+        return np.asarray(out, dtype=np.float64)
+
+    return predict_fn
+
+
+def _build_closed_predict_fn(
+    spec: ClosedLoopSpec,
+    theta: np.ndarray,
+    *,
+    basal_levels: np.ndarray,
+    dt_step: float,
+    n_steps: int,
+    obs_step_indices: tuple[int, ...],
+    clamp_steps: int,
+):
+    forward, _, _ = build_closed_loop_jax_rollout(
+        spec,
+        basal_levels=basal_levels,
+        dt=dt_step,
+        n_steps=n_steps,
+        obs_step_indices=obs_step_indices,
+        clamp_steps=clamp_steps,
+    )
+    th_j = jnp.asarray(theta, dtype=jnp.float32)
+
+    def predict_ko_fn(
+        ko_np: np.ndarray,
+        y0_np: np.ndarray | None = None,
+        u_ext_np: np.ndarray | None = None,
+        y_clamp_np: np.ndarray | None = None,
+    ) -> np.ndarray:
+        ko_arr = np.asarray(ko_np, dtype=np.float32)
+        unbatched = ko_arr.ndim == 1
+        if unbatched:
+            ko_arr = ko_arr[None, :]
+        y0_arr = (
+            np.zeros((ko_arr.shape[0], spec.n_genes), dtype=np.float32)
+            if y0_np is None
+            else np.asarray(y0_np, dtype=np.float32)
+        )
+        u_arr = None if u_ext_np is None else jnp.asarray(u_ext_np, dtype=jnp.float32)
+        yc_arr = None if y_clamp_np is None else jnp.asarray(y_clamp_np, dtype=jnp.float32)
+        pred = np.asarray(
+            forward(th_j, jnp.asarray(ko_arr), jnp.asarray(y0_arr), u_arr, yc_arr),
+            dtype=np.float64,
+        )
+        return pred[0] if unbatched else pred
+
+    return predict_ko_fn
+
+
+def _compute_trajectory_score(
+    y_true: np.ndarray,
+    y_pred: np.ndarray,
+    *,
+    mask: np.ndarray | None = None,
+    metric: ScoreMetric = "r2",
+    skip_initial: bool = True,
+) -> float:
+    yt = np.asarray(y_true, dtype=np.float64)
+    yp = np.asarray(y_pred, dtype=np.float64)
+    if yt.ndim == 2:
+        yt = yt[None, :, :]
+    if yp.ndim == 2:
+        yp = yp[None, :, :]
+    if yt.shape != yp.shape:
+        raise ValueError(f"y_true shape {yt.shape} does not match prediction shape {yp.shape}")
+    w = np.ones_like(yt) if mask is None else np.asarray(mask, dtype=np.float64).copy()
+    if w.ndim == 2:
+        w = w[None, :, :]
+    if skip_initial and yt.shape[1] > 1:
+        w[:, 0, :] = 0.0
+    w_sum = float(np.sum(w))
+    if w_sum <= 0.0:
+        raise ValueError("Evaluation mask has zero total weight.")
+    mse = float(np.sum(w * (yt - yp) ** 2) / w_sum)
+    if metric == "mse":
+        return mse
+    if metric == "rmse":
+        return float(np.sqrt(mse))
+    if metric == "r2":
+        mean_y = float(np.sum(w * yt) / w_sum)
+        var_y = float(np.sum(w * (yt - mean_y) ** 2) / w_sum)
+        if var_y <= 0.0:
+            return 1.0 if mse == 0.0 else 0.0
+        return float(1.0 - mse / var_y)
+    raise ValueError(f"Unknown metric {metric!r}; expected one of 'r2', 'mse', 'rmse'.")
 
 
 def build_stage_grid(inputs: np.ndarray, substeps: int = 4) -> np.ndarray:
@@ -449,6 +687,92 @@ class MemDynModel:
             max_model_time=max_model_time,
         )
 
+    def score(
+        self,
+        u: np.ndarray,
+        y: np.ndarray,
+        *,
+        y0: np.ndarray | None = None,
+        mask: np.ndarray | None = None,
+        metric: ScoreMetric = "r2",
+        skip_initial: bool = True,
+    ) -> float:
+        """Evaluate trajectory predictions against ``y`` (default ``metric='r2'``)."""
+        y_arr = np.asarray(y, dtype=np.float64)
+        init_y0 = (y_arr[0] if y_arr.ndim == 2 else y_arr[:, 0, :]) if y0 is None else y0
+        pred = self.predict(u, y0=init_y0)
+        return _compute_trajectory_score(
+            y_arr, pred, mask=mask, metric=metric, skip_initial=skip_initial
+        )
+
+    def save(self, path: str | Path) -> Path:
+        """Save this fitted :class:`MemDynModel` to a pickle-free ``.npz`` checkpoint."""
+        fit = self._require_fit()
+        meta = {
+            "model_class": "MemDynModel",
+            "init": {
+                "n_channels": self.n_channels,
+                "hidden_width": self.hidden_width,
+                "cooperativity": self.cooperativity,
+                "coop_rank": self.coop_rank,
+                "readout_rank": self.readout_rank,
+                "asymmetric_rates": self.asymmetric_rates,
+                "constant_rates": self.constant_rates,
+                "base_rates": None if self.base_rates is None else list(self.base_rates),
+                "rate_min": self.rate_min,
+                "rate_max": self.rate_max,
+            },
+            "spec": _model_spec_to_dict(fit.spec),
+            "substeps": int(self.substeps_),
+            "dt_knot": float(self.dt_knot_),
+            "best_val_loss": float(fit.best_val_loss),
+            "chosen_reg": float(fit.chosen_reg),
+            "chosen_seed": int(fit.chosen_seed),
+        }
+        return _write_checkpoint(path, meta, {"theta": np.asarray(fit.theta, dtype=np.float32)})
+
+    @classmethod
+    def load(cls, path: str | Path) -> "MemDynModel":
+        """Load a fitted :class:`MemDynModel` saved via :meth:`save`."""
+        meta, arrays = _read_checkpoint(path, "MemDynModel")
+        init_kw = dict(meta["init"])
+        if init_kw.get("base_rates") is not None:
+            init_kw["base_rates"] = tuple(float(r) for r in init_kw["base_rates"])
+        model = cls(**init_kw)
+        spec = _model_spec_from_dict(meta["spec"])
+        theta = np.asarray(arrays["theta"], dtype=np.float32)
+        model.substeps_ = int(meta["substeps"])
+        model.dt_knot_ = float(meta["dt_knot"])
+        predict_fn = _build_open_predict_fn(
+            spec,
+            theta,
+            dt_step=model.dt_knot_ / float(model.substeps_),
+            obs_stride=model.substeps_,
+        )
+        model.fitted_ = TrainedModel(
+            spec=spec,
+            theta=theta,
+            n_params=int(theta.size),
+            best_val_loss=float(meta["best_val_loss"]),
+            chosen_reg=float(meta["chosen_reg"]),
+            chosen_seed=int(meta["chosen_seed"]),
+            predict_fn=predict_fn,
+        )
+        return model
+
+    def __repr__(self) -> str:
+        status = (
+            f"fitted, {self.fitted_.spec.n_sources}->{self.fitted_.spec.n_targets}, "
+            f"n_params={self.fitted_.n_params}"
+            if self.fitted_ is not None
+            else "unfitted"
+        )
+        return (
+            f"MemDynModel(n_channels={self.n_channels}, hidden_width={self.hidden_width}, "
+            f"cooperativity={self.cooperativity}, family={self._resolve_family().value!r}, "
+            f"{status})"
+        )
+
 
 class MemDynOrtho:
     """Two-stage orthogonalized MemDyn for partially observed dynamical systems.
@@ -548,13 +872,29 @@ class MemDynOrtho:
     def predict(self, u: np.ndarray, y0: np.ndarray | None = None) -> np.ndarray:
         """Predict combined trajectory ``y_obs + beta * y_lat_perp``."""
         base, fit = self._require_fit()
-        return fit.predict_fn(build_stage_grid(u, substeps=base.substeps_), y0)
+        arr = np.asarray(u, dtype=np.float64)
+        unbatched = arr.ndim == 2
+        if unbatched:
+            arr = arr[None, :, :]
+        y0_arr = None if y0 is None else np.asarray(y0, dtype=np.float64)
+        if y0_arr is not None and y0_arr.ndim == 1:
+            y0_arr = y0_arr[None, :]
+        pred = fit.predict_fn(build_stage_grid(arr, substeps=base.substeps_), y0_arr)
+        return pred[0] if unbatched else pred
 
     def predict_observed(self, u: np.ndarray, y0: np.ndarray | None = None) -> np.ndarray:
         """Predict strictly from the frozen Stage-1 observed-source branch."""
         base, fit = self._require_fit()
         assert fit.predict_observed_only_fn is not None
-        return fit.predict_observed_only_fn(build_stage_grid(u, substeps=base.substeps_), y0)
+        arr = np.asarray(u, dtype=np.float64)
+        unbatched = arr.ndim == 2
+        if unbatched:
+            arr = arr[None, :, :]
+        y0_arr = None if y0 is None else np.asarray(y0, dtype=np.float64)
+        if y0_arr is not None and y0_arr.ndim == 1:
+            y0_arr = y0_arr[None, :]
+        pred = fit.predict_observed_only_fn(build_stage_grid(arr, substeps=base.substeps_), y0_arr)
+        return pred[0] if unbatched else pred
 
     def attribute(
         self,
@@ -567,13 +907,181 @@ class MemDynOrtho:
         base, fit = self._require_fit()
         fn = fit.predict_observed_only_fn if observed_only else fit.predict_fn
         assert fn is not None
+        arr = np.asarray(u, dtype=np.float64)
+        if arr.ndim == 2:
+            arr = arr[None, :, :]
+        y0_arr = None if y0 is None else np.asarray(y0, dtype=np.float64)
+        if y0_arr is not None and y0_arr.ndim == 1:
+            y0_arr = y0_arr[None, :]
         return counterfactual_source_attribution(
-            fn, build_stage_grid(u, substeps=base.substeps_), y0
+            fn, build_stage_grid(arr, substeps=base.substeps_), y0_arr
         )
 
     @property
     def n_params(self) -> int:
         return self._require_fit()[1].n_params
+
+    def score(
+        self,
+        u: np.ndarray,
+        y: np.ndarray,
+        *,
+        y0: np.ndarray | None = None,
+        mask: np.ndarray | None = None,
+        metric: ScoreMetric = "r2",
+        skip_initial: bool = True,
+        observed_only: bool = False,
+    ) -> float:
+        """Evaluate combined (or frozen Stage-1) predictions against ``y``."""
+        y_arr = np.asarray(y, dtype=np.float64)
+        init_y0 = (y_arr[0] if y_arr.ndim == 2 else y_arr[:, 0, :]) if y0 is None else y0
+        pred = (
+            self.predict_observed(u, y0=init_y0) if observed_only else self.predict(u, y0=init_y0)
+        )
+        return _compute_trajectory_score(
+            y_arr, pred, mask=mask, metric=metric, skip_initial=skip_initial
+        )
+
+    def save(self, path: str | Path) -> Path:
+        """Save this fitted :class:`MemDynOrtho` to a pickle-free ``.npz`` checkpoint."""
+        base, fit = self._require_fit()
+        assert base.fitted_ is not None
+        if fit.ortho_state is None:
+            raise RuntimeError("Missing orthogonalization state required for serialization.")
+        ost = fit.ortho_state
+        meta = {
+            "model_class": "MemDynOrtho",
+            "init": {
+                "base_kwargs": {
+                    k: (list(v) if isinstance(v, tuple) else v)
+                    for k, v in self.base_kwargs.items()
+                },
+                "latent_dim": int(self.latent_dim),
+                "per_target_blend": bool(self.per_target_blend),
+            },
+            "base_init": {
+                "n_channels": base.n_channels,
+                "hidden_width": base.hidden_width,
+                "cooperativity": base.cooperativity,
+                "coop_rank": base.coop_rank,
+                "readout_rank": base.readout_rank,
+                "asymmetric_rates": base.asymmetric_rates,
+                "constant_rates": base.constant_rates,
+                "base_rates": None if base.base_rates is None else list(base.base_rates),
+                "rate_min": base.rate_min,
+                "rate_max": base.rate_max,
+            },
+            "base_spec": _model_spec_to_dict(base.fitted_.spec),
+            "base_best_val_loss": float(base.fitted_.best_val_loss),
+            "base_chosen_reg": float(base.fitted_.chosen_reg),
+            "base_chosen_seed": int(base.fitted_.chosen_seed),
+            "resid_spec": _model_spec_to_dict(ost["resid_spec"]),
+            "ortho_spec": _model_spec_to_dict(fit.spec),
+            "blend_is_vector": bool(ost["blend_is_vector"]),
+            "substeps": int(base.substeps_),
+            "dt_knot": float(base.dt_knot_),
+            "best_val_loss": float(fit.best_val_loss),
+            "chosen_reg": float(fit.chosen_reg),
+            "chosen_seed": int(fit.chosen_seed),
+        }
+        return _write_checkpoint(
+            path,
+            meta,
+            {
+                "base_theta": np.asarray(base.fitted_.theta, dtype=np.float32),
+                "resid_theta": np.asarray(ost["resid_theta"], dtype=np.float32),
+                "alpha_proj": np.asarray(ost["alpha_proj"], dtype=np.float64),
+                "blend_w": np.asarray(ost["blend_w"], dtype=np.float64),
+            },
+        )
+
+    @classmethod
+    def load(cls, path: str | Path) -> "MemDynOrtho":
+        """Load a fitted :class:`MemDynOrtho` saved via :meth:`save`."""
+        meta, arrays = _read_checkpoint(path, "MemDynOrtho")
+        init_kw = dict(meta["init"])
+        bkw = dict(init_kw.get("base_kwargs") or {})
+        if bkw.get("base_rates") is not None:
+            bkw["base_rates"] = tuple(float(r) for r in bkw["base_rates"])
+        init_kw["base_kwargs"] = bkw
+        model = cls(**init_kw)
+
+        base_init = dict(meta["base_init"])
+        if base_init.get("base_rates") is not None:
+            base_init["base_rates"] = tuple(float(r) for r in base_init["base_rates"])
+        base = MemDynModel(**base_init)
+        base.substeps_ = int(meta["substeps"])
+        base.dt_knot_ = float(meta["dt_knot"])
+        dt_step = base.dt_knot_ / float(base.substeps_)
+
+        base_spec = _model_spec_from_dict(meta["base_spec"])
+        base_theta = np.asarray(arrays["base_theta"], dtype=np.float32)
+        base_pred_fn = _build_open_predict_fn(
+            base_spec, base_theta, dt_step=dt_step, obs_stride=base.substeps_
+        )
+        base.fitted_ = TrainedModel(
+            spec=base_spec,
+            theta=base_theta,
+            n_params=int(base_theta.size),
+            best_val_loss=float(meta["base_best_val_loss"]),
+            chosen_reg=float(meta["base_chosen_reg"]),
+            chosen_seed=int(meta["base_chosen_seed"]),
+            predict_fn=base_pred_fn,
+        )
+
+        resid_spec = _model_spec_from_dict(meta["resid_spec"])
+        resid_theta = np.asarray(arrays["resid_theta"], dtype=np.float32)
+        resid_pred_fn = _build_open_predict_fn(
+            resid_spec, resid_theta, dt_step=dt_step, obs_stride=base.substeps_
+        )
+        alpha_proj = np.asarray(arrays["alpha_proj"], dtype=np.float64)
+        blend_is_vec = bool(meta["blend_is_vector"])
+        blend_w: np.ndarray | float = (
+            np.asarray(arrays["blend_w"], dtype=np.float64)
+            if blend_is_vec
+            else float(np.asarray(arrays["blend_w"], dtype=np.float64))
+        )
+
+        def predict_total(stage_u_np: np.ndarray, y0_np: np.ndarray | None = None) -> np.ndarray:
+            y_o = base_pred_fn(stage_u_np, y0_np)
+            r_raw = resid_pred_fn(stage_u_np, None)
+            r_perp = r_raw - alpha_proj[None, None, :] * y_o
+            if isinstance(blend_w, np.ndarray):
+                return y_o + blend_w[None, None, :] * r_perp
+            return y_o + blend_w * r_perp
+
+        ortho_spec = _model_spec_from_dict(meta["ortho_spec"])
+        model.base_model_ = base
+        model.fitted_ = TrainedModel(
+            spec=ortho_spec,
+            theta=np.concatenate([base_theta, resid_theta]),
+            n_params=int(base_theta.size + resid_theta.size),
+            best_val_loss=float(meta["best_val_loss"]),
+            chosen_reg=float(meta["chosen_reg"]),
+            chosen_seed=int(meta["chosen_seed"]),
+            predict_fn=predict_total,
+            predict_observed_only_fn=base_pred_fn,
+            ortho_state={
+                "resid_spec": resid_spec,
+                "resid_theta": resid_theta,
+                "alpha_proj": alpha_proj,
+                "blend_w": np.asarray(blend_w, dtype=np.float64),
+                "blend_is_vector": blend_is_vec,
+            },
+        )
+        return model
+
+    def __repr__(self) -> str:
+        status = (
+            f"fitted, {self.fitted_.spec.n_sources}->{self.fitted_.spec.n_targets}, "
+            f"n_params={self.fitted_.n_params}"
+            if self.fitted_ is not None
+            else "unfitted"
+        )
+        return (
+            f"MemDynOrtho(latent_dim={self.latent_dim}, "
+            f"per_target_blend={self.per_target_blend}, {status})"
+        )
 
 
 class ClosedLoopMemDyn:
@@ -613,6 +1121,11 @@ class ClosedLoopMemDyn:
         self.rate_min = rate_min
         self.rate_max = rate_max
         self.fitted_: TrainedClosedLoopModel | None = None
+        self.basal_levels_: np.ndarray | None = None
+        self.dt_step_: float = 0.1
+        self.n_steps_: int = 0
+        self.obs_step_indices_: tuple[int, ...] = ()
+        self.clamp_steps_: int = 0
 
     def _require_fit(self) -> TrainedClosedLoopModel:
         if self.fitted_ is None:
@@ -681,6 +1194,12 @@ class ClosedLoopMemDyn:
             rate_min=self.rate_min,
             rate_max=self.rate_max,
         )
+        dt_step = float(dt) / float(substeps)
+        self.basal_levels_ = basal_arr.copy()
+        self.dt_step_ = dt_step
+        self.n_steps_ = int(n_steps)
+        self.obs_step_indices_ = obs_idx
+        self.clamp_steps_ = int(clamp_steps)
         self.fitted_ = fit_closed_loop_network(
             spec=spec,
             basal_levels=basal_arr,
@@ -690,7 +1209,7 @@ class ClosedLoopMemDyn:
             val_ko=vko,
             val_y=vy,
             val_weights=vw,
-            dt=float(dt) / float(substeps),
+            dt=dt_step,
             n_steps=n_steps,
             obs_step_indices=obs_idx,
             train_y0=y0_arr,
@@ -749,6 +1268,117 @@ class ClosedLoopMemDyn:
             is_closed_loop=True,
             dt_sim=dt_sim,
             max_model_time=max_model_time,
+        )
+
+    def score(
+        self,
+        ko_mask: np.ndarray,
+        y: np.ndarray,
+        *,
+        y0: np.ndarray | None = None,
+        y_clamp: np.ndarray | None = None,
+        mask: np.ndarray | None = None,
+        metric: ScoreMetric = "r2",
+        skip_initial: bool = True,
+    ) -> float:
+        """Evaluate autonomous rollout predictions against ``y`` (default ``metric='r2'``)."""
+        y_arr = np.asarray(y, dtype=np.float64)
+        init_y0 = (y_arr[0] if y_arr.ndim == 2 else y_arr[:, 0, :]) if y0 is None else y0
+        pred = self.predict(ko_mask, y0=init_y0, y_clamp=y_clamp)
+        return _compute_trajectory_score(
+            y_arr, pred, mask=mask, metric=metric, skip_initial=skip_initial
+        )
+
+    def save(self, path: str | Path) -> Path:
+        """Save this fitted :class:`ClosedLoopMemDyn` to a pickle-free ``.npz`` checkpoint."""
+        fit = self._require_fit()
+        assert self.basal_levels_ is not None
+        meta = {
+            "model_class": "ClosedLoopMemDyn",
+            "init": {
+                "n_channels": self.n_channels,
+                "hidden_width": self.hidden_width,
+                "hollow": self.hollow,
+                "self_memory": self.self_memory,
+                "cooperativity": self.cooperativity,
+                "coop_rank": self.coop_rank,
+                "readout_rank": self.readout_rank,
+                "constant_rates": self.constant_rates,
+                "regulator_indices": (
+                    None if self.regulator_indices is None else list(self.regulator_indices)
+                ),
+                "base_rates": None if self.base_rates is None else list(self.base_rates),
+                "rate_min": self.rate_min,
+                "rate_max": self.rate_max,
+            },
+            "spec": _closed_spec_to_dict(fit.spec),
+            "dt_step": float(self.dt_step_),
+            "n_steps": int(self.n_steps_),
+            "obs_step_indices": [int(i) for i in self.obs_step_indices_],
+            "clamp_steps": int(self.clamp_steps_),
+            "best_val_loss": float(fit.best_val_loss),
+            "chosen_reg": float(fit.chosen_reg),
+            "chosen_seed": int(fit.chosen_seed),
+        }
+        return _write_checkpoint(
+            path,
+            meta,
+            {
+                "theta": np.asarray(fit.theta, dtype=np.float32),
+                "basal_levels": np.asarray(self.basal_levels_, dtype=np.float64),
+                "interaction_matrix": np.asarray(fit.interaction_matrix, dtype=np.float64),
+            },
+        )
+
+    @classmethod
+    def load(cls, path: str | Path) -> "ClosedLoopMemDyn":
+        """Load a fitted :class:`ClosedLoopMemDyn` saved via :meth:`save`."""
+        meta, arrays = _read_checkpoint(path, "ClosedLoopMemDyn")
+        init_kw = dict(meta["init"])
+        if init_kw.get("regulator_indices") is not None:
+            init_kw["regulator_indices"] = tuple(int(i) for i in init_kw["regulator_indices"])
+        if init_kw.get("base_rates") is not None:
+            init_kw["base_rates"] = tuple(float(r) for r in init_kw["base_rates"])
+        model = cls(**init_kw)
+        spec = _closed_spec_from_dict(meta["spec"])
+        theta = np.asarray(arrays["theta"], dtype=np.float32)
+        basal = np.asarray(arrays["basal_levels"], dtype=np.float64)
+        graph = np.asarray(arrays["interaction_matrix"], dtype=np.float64)
+        model.basal_levels_ = basal
+        model.dt_step_ = float(meta["dt_step"])
+        model.n_steps_ = int(meta["n_steps"])
+        model.obs_step_indices_ = tuple(int(i) for i in meta["obs_step_indices"])
+        model.clamp_steps_ = int(meta["clamp_steps"])
+        predict_ko_fn = _build_closed_predict_fn(
+            spec,
+            theta,
+            basal_levels=basal,
+            dt_step=model.dt_step_,
+            n_steps=model.n_steps_,
+            obs_step_indices=model.obs_step_indices_,
+            clamp_steps=model.clamp_steps_,
+        )
+        model.fitted_ = TrainedClosedLoopModel(
+            spec=spec,
+            theta=theta,
+            n_params=int(theta.size),
+            best_val_loss=float(meta["best_val_loss"]),
+            chosen_reg=float(meta["chosen_reg"]),
+            chosen_seed=int(meta["chosen_seed"]),
+            predict_ko_fn=predict_ko_fn,
+            interaction_matrix=graph,
+        )
+        return model
+
+    def __repr__(self) -> str:
+        status = (
+            f"fitted, n_nodes={self.fitted_.spec.n_genes}, n_params={self.fitted_.n_params}"
+            if self.fitted_ is not None
+            else "unfitted"
+        )
+        return (
+            f"ClosedLoopMemDyn(n_channels={self.n_channels}, hollow={self.hollow}, "
+            f"self_memory={self.self_memory}, cooperativity={self.cooperativity}, {status})"
         )
 
 

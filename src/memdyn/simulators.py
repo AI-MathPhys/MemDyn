@@ -1,4 +1,4 @@
-"""Controlled synthetic dynamical network generators for MemGRN benchmarks."""
+"""Controlled synthetic dynamical network generators for MemDyn benchmarks."""
 
 from dataclasses import dataclass
 

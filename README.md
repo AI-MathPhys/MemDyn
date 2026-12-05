@@ -149,7 +149,7 @@ Runnable scripts in [`examples/`](https://github.com/AI-MathPhys/MemDyn/tree/mai
 
 | Module | Scope | Key Public Exports |
 | :--- | :--- | :--- |
-| [`api.py`](https://github.com/AI-MathPhys/MemDyn/blob/main/src/memdyn/api.py) | High-level ergonomic API | `MemDynModel`, `ClosedLoopMemDyn`, `MemDynOrtho`, `HysteresisPortrait`, `compute_hysteresis_portrait`, `build_stage_grid` |
+| [`api.py`](https://github.com/AI-MathPhys/MemDyn/blob/main/src/memdyn/api.py) | High-level ergonomic API | `MemDynModel`, `ClosedLoopMemDyn`, `MemDynOrtho` (with `.fit`, `.predict`, `.score`, `.save`/`.load`), `HysteresisPortrait`, `compute_hysteresis_portrait`, `build_stage_grid` |
 | [`dynamics.py`](https://github.com/AI-MathPhys/MemDyn/blob/main/src/memdyn/dynamics.py) | Reference NumPy RK4 & midpoint ODEs | `MemDynConfig`, `MemDynParams`, `RateInputMode`, `rollout_memdyn_rk4`, `rollout_closed_loop_memdyn_rk4`, `compute_exact_contributions`, `memory_reset_splice_decomposition`, `project_orthogonal_cofactor_basis` |
 | [`baselines.py`](https://github.com/AI-MathPhys/MemDyn/blob/main/src/memdyn/baselines.py) | Differentiable JAX continuous-time suite | `DynamicalModelFamily` (16 families), `ClosedLoopModelFamily` (10 families), `ModelSpec`, `ClosedLoopSpec`, `build_jax_rollout`, `build_closed_loop_jax_rollout`, `fit_dynamical_model`, `fit_closed_loop_network`, `fit_two_stage_memdyn_ortho`, `counterfactual_source_attribution` |
 | [`discrete_baselines.py`](https://github.com/AI-MathPhys/MemDyn/blob/main/src/memdyn/discrete_baselines.py) | Pure-JAX discrete comparators | `DiscreteModelFamily` (`DLINEAR`, `GRU`, `TRANSFORMER`), `fit_discrete_open_loop`, `fit_discrete_closed_loop`, `discrete_counterfactual_attribution` |
@@ -159,8 +159,8 @@ Runnable scripts in [`examples/`](https://github.com/AI-MathPhys/MemDyn/tree/mai
 | [`multitf_benchmark.py`](https://github.com/AI-MathPhys/MemDyn/blob/main/src/memdyn/multitf_benchmark.py) | 8-source correlation-shift generator | `MultiTFWorld`, `generate_multitf_world` |
 | [`powergrid.py`](https://github.com/AI-MathPhys/MemDyn/blob/main/src/memdyn/powergrid.py) | IEEE 39-bus Kron-reduced simulator | `PowerGridWorld`, `compute_ieee39_kron_admittance`, `generate_ieee39_powergrid_world` |
 | [`simulators.py`](https://github.com/AI-MathPhys/MemDyn/blob/main/src/memdyn/simulators.py) | Occupancy & mass-action buffers | `SyntheticNetwork`, `build_synthetic_network`, `simulate_occupancy_network`, `simulate_buffered_network` |
-| [`datasets.py`](https://github.com/AI-MathPhys/MemDyn/blob/main/src/memdyn/datasets.py) | Biological dataset loaders | `fetch_and_prepare_hipsc_perturbseq`, `fetch_and_prepare_marson_cd4t_perturbseq`, `fetch_and_prepare_emt_withdrawal`, Msn2, macrophage & NF-κB loaders |
-| [`cross_domain_datasets.py`](https://github.com/AI-MathPhys/MemDyn/blob/main/src/memdyn/cross_domain_datasets.py) | Physical/social/financial loaders | `load_beijing_air_quality`, `load_metr_la_traffic`, `load_binance_market_contagion`, `load_reddit_temporal_network` |
+| [`datasets.py`](https://github.com/AI-MathPhys/MemDyn/blob/main/src/memdyn/datasets.py) | Biological dataset loaders *(requires `[experiments]`)* | `fetch_and_prepare_hipsc_perturbseq`, `fetch_and_prepare_marson_cd4t_perturbseq`, `fetch_and_prepare_emt_withdrawal`, Msn2, macrophage & NF-κB loaders |
+| [`cross_domain_datasets.py`](https://github.com/AI-MathPhys/MemDyn/blob/main/src/memdyn/cross_domain_datasets.py) | Physical/social/financial loaders *(requires `[experiments]`)* | `load_beijing_air_quality`, `load_metr_la_traffic`, `load_binance_market_contagion`, `load_reddit_temporal_network` |
 | [`cli.py`](https://github.com/AI-MathPhys/MemDyn/blob/main/src/memdyn/cli.py) | Diagnostic CLI | `memdyn-info [--check]` / `python -m memdyn [--check]` |
 
 ---

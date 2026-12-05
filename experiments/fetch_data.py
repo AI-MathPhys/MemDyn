@@ -50,7 +50,7 @@ import zipfile
 REPO_ROOT = Path(__file__).resolve().parents[1]
 RESULTS_DIR = REPO_ROOT / "results"
 DEFAULT_DATA_DIR = REPO_ROOT / "data" / "raw"
-USER_AGENT = "memdyn-data-fetch/0.1 (+https://github.com/AI-MathPhys/MemDyn)"
+USER_AGENT = "memdyn-data-fetch/1.0 (+https://github.com/AI-MathPhys/MemDyn)"
 
 BINANCE_SYMBOLS: tuple[str, ...] = (
     "BTCUSDT", "ETHUSDT", "SOLUSDT", "BNBUSDT",
@@ -103,7 +103,7 @@ DATASETS: dict[str, DatasetSpec] = {
         paper_usage="Table 1, Fig. 2d/g, Fig. S3b — 7.09M 5-min readings, autonomous 1-h rollout & road graph AP",
         source_host="GitHub (DCRNN) + Hugging Face Hub (witgaw/METR-LA)",
         doi_or_url="https://huggingface.co/datasets/witgaw/METR-LA",
-        dataset_license="MIT (DCRNN adj_mx.pkl) / Public research benchmark (METR-LA parquet)",
+        dataset_license="MIT (DCRNN adj_mx.pkl & witgaw/METR-LA parquet, DOI 10.57967/hf/6886)",
         permissive=True,
         approx_size="~254 MB",
         default_auto=True,
@@ -147,13 +147,13 @@ DATASETS: dict[str, DatasetSpec] = {
         title="Yeast Msn2 Live-Cell Single-Cell Promoter Microscopy (7 promoters)",
         paper_usage="Table 1, Fig. 2f/g, Fig. S5 — 16 single pulses -> 10 unseen pulse trains & chromatin washout",
         source_host="GitHub (via memdyn.datasets)",
-        doi_or_url="https://doi.org/10.1038/msb.2013.56",
-        dataset_license="Open scientific archive (CC BY / published supplemental repository)",
-        permissive=True,
+        doi_or_url="https://doi.org/10.15252/msb.20209821",
+        dataset_license="CC BY-NC-SA 3.0 (2013 data) / CC BY 4.0 (2021 paper; no repo LICENSE)",
+        permissive=False,
         approx_size="~79 MB",
         default_auto=True,
         design_lock="msn2_joint_and_cross_readout/design_lock.json",
-        citation="Hansen & O'Shea (2013) Mol. Syst. Biol. 9:704; Hansen & Zechner (2021) Cell Syst.",
+        citation="Hansen & O'Shea (2013) Mol. Syst. Biol. 9:704; Hansen & Zechner (2021) Mol. Syst. Biol. (DOI 10.15252/msb.20209821)",
         notes="Auto-fetched on demand by memdyn.datasets.",
     ),
     "macrophage": DatasetSpec(
@@ -163,12 +163,12 @@ DATASETS: dict[str, DatasetSpec] = {
         paper_usage="Fig. S7a, Table A1 — causal TF AUROC & top-1 regulator attribution",
         source_host="GitHub (via memdyn.datasets)",
         doi_or_url="https://doi.org/10.1016/j.cels.2017.01.012",
-        dataset_license="Open scientific archive (published supplemental repository)",
-        permissive=True,
+        dataset_license="CC BY 4.0 (Sheu 2023) / Elsevier OA User License v1.0 (Cheng 2017; fetch upstream)",
+        permissive=False,
         approx_size="~1.2 MB",
         default_auto=True,
         design_lock="macrophage_multitf/design_lock.json",
-        citation="Cheng et al. (2017) Cell Syst. 4(3):330-343; Sheu et al. (2023)",
+        citation="Cheng et al. (2017) Cell Syst. 4(3):330-343; Sheu et al. (2023) Cell Syst. (DOI 10.1016/j.cels.2022.12.012)",
         notes="Auto-fetched on demand by memdyn.datasets.",
     ),
     "nfkb": DatasetSpec(
@@ -177,13 +177,13 @@ DATASETS: dict[str, DatasetSpec] = {
         title="Mouse Fibroblast NF-kB Washout RNA-seq (177 genes; IL1, LPS, TNF)",
         paper_usage="Table 4 / Appendix — MemDyn-Ortho unmeasured cofactor washout transfer",
         source_host="GitHub (via memdyn.datasets)",
-        doi_or_url="https://doi.org/10.1016/j.celrep.2020.107960",
-        dataset_license="Open scientific archive (published supplemental repository)",
-        permissive=True,
+        doi_or_url="https://doi.org/10.1016/j.cels.2019.12.004",
+        dataset_license="Elsevier OA User License v1.0 (published supplemental repository; fetch upstream)",
+        permissive=False,
         approx_size="~0.3 MB",
         default_auto=True,
         design_lock="nfkb_ortho/design_lock.json",
-        citation="Sen et al. (2020) Cell Reports",
+        citation="Sen et al. (2020) Cell Systems 10(2):169-182 (DOI 10.1016/j.cels.2019.12.004)",
         notes="Auto-fetched on demand by memdyn.datasets.",
     ),
     "hipsc_perturbseq": DatasetSpec(
@@ -223,8 +223,8 @@ DATASETS: dict[str, DatasetSpec] = {
         paper_usage="Table 1, Fig. 2e, Fig. S4b, Table A16 — 221,398 cells, S=128 TFs x 256 genes, 0/8/48 h",
         source_host="CZI AWS S3 (s3://genome-scale-tcell-perturb-seq) + OmniPath (CollecTRI)",
         doi_or_url="https://doi.org/10.1016/j.cell.2026.08.002",
-        dataset_license="Public open-access research archive (CC BY / GEO GSE314342)",
-        permissive=True,
+        dataset_license="CC BY-NC 4.0 (paper) / CC BY 4.0 (CollecTRI) / Public GEO GSE314342",
+        permissive=False,
         approx_size="~16 GB (GWCD4i.DE_stats.h5ad)",
         default_auto=False,
         design_lock="cd4t_closed_loop/design_lock.json",
