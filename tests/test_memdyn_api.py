@@ -24,7 +24,7 @@ from memdyn.cli import main as cli_main
 
 
 def test_version_clean_exports_and_deprecated_aliases() -> None:
-    assert memdyn.__version__ == "1.0.0"
+    assert memdyn.__version__ == "1.0.1"
     assert all("memgrn" not in sym.lower() for sym in memdyn.__all__)
 
     with pytest.warns(DeprecationWarning, match="MemDynConfig"):

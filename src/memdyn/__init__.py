@@ -82,7 +82,7 @@ from .theory import (
     verify_unit_dc_gain_and_second_order_vs_local_ltc,
 )
 
-__version__ = "1.0.0"
+__version__ = "1.0.1"
 
 _LEGACY_ALIASES: dict[str, tuple[str, Any]] = {
     "MemGRNConfig": ("MemDynConfig", MemDynConfig),

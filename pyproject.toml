@@ -75,6 +75,7 @@ Homepage = "https://github.com/AI-MathPhys/MemDyn"
 Repository = "https://github.com/AI-MathPhys/MemDyn"
 Issues = "https://github.com/AI-MathPhys/MemDyn/issues"
 Paper = "https://github.com/AI-MathPhys/MemDyn/blob/main/manuscript/MemDyn_manuscript.pdf"
+Zenodo = "https://doi.org/10.5281/zenodo.24874726"
 Changelog = "https://github.com/AI-MathPhys/MemDyn/blob/main/CHANGELOG.md"
 Reproducibility = "https://github.com/AI-MathPhys/MemDyn/blob/main/REPRODUCIBILITY.md"
 

@@ -3,6 +3,10 @@
 All notable changes to **`memdyn`** are documented in this file.
 This project follows [Semantic Versioning](https://semver.org/).
 
+## [1.0.1] - 2026-12-05
+
+- Added published Zenodo archive DOI badge (`10.5281/zenodo.24874726`), citation DOI, and companion processed dataset archive links to `README.md`, `CITATION.cff`, and `pyproject.toml` (no code or API changes from `1.0.0`).
+
 ## [1.0.0] - 2026-12-05
 
 First stable SemVer release freezing the public `memdyn` API.

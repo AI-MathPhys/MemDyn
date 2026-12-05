@@ -1,6 +1,7 @@
 # MemDyn: Memory-Augmented Dynamics (`memdyn`)
 
 [![PyPI](https://img.shields.io/pypi/v/memdyn.svg)](https://pypi.org/project/memdyn/)
+[![Zenodo DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24874726.svg)](https://doi.org/10.5281/zenodo.24874726)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](https://github.com/AI-MathPhys/MemDyn/blob/main/LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)](https://github.com/AI-MathPhys/MemDyn/blob/main/pyproject.toml)
 [![JAX](https://img.shields.io/badge/backend-JAX-orange.svg)](https://github.com/AI-MathPhys/MemDyn/blob/main/pyproject.toml)
@@ -9,7 +10,7 @@
 Pure-Python library (`memdyn`) built on **JAX**, **NumPy**, and **SciPy** for learning interpretable, continuous-time interacting dynamical systems with **source-isolated, unit-DC-gain adaptive memory**. Includes the complete experimental suite (`experiments/`), checksum-verified dataset collector (`experiments/fetch_data.py`), 22 SHA-256-locked result archives (`results/`), publication figures (`figures/`), and LaTeX benchmark tables (`output/tables/`) accompanying:
 
 > **MemDyn: Learning Interacting Dynamical Systems with Source-Isolated Adaptive Memory**  
-> Aurélien Pélissier · [Manuscript PDF (40 pp.)](https://github.com/AI-MathPhys/MemDyn/blob/main/manuscript/MemDyn_manuscript.pdf) · [Reproducibility Map](https://github.com/AI-MathPhys/MemDyn/blob/main/REPRODUCIBILITY.md) · [Dataset Licenses](https://github.com/AI-MathPhys/MemDyn/blob/main/DATA_LICENSES.md)
+> Aurélien Pélissier · [Manuscript PDF (40 pp.)](https://github.com/AI-MathPhys/MemDyn/blob/main/manuscript/MemDyn_manuscript.pdf) · [Zenodo Archive (`10.5281/zenodo.24874726`)](https://doi.org/10.5281/zenodo.24874726) · [Reproducibility Map](https://github.com/AI-MathPhys/MemDyn/blob/main/REPRODUCIBILITY.md) · [Dataset Licenses](https://github.com/AI-MathPhys/MemDyn/blob/main/DATA_LICENSES.md)
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/AI-MathPhys/MemDyn/main/figures/MemDyn_overview.png" width="95%" alt="MemDyn: Modeling History-Dependent Network Dynamics"/>
@@ -187,7 +188,7 @@ pytest -q
 
 ### Step 2 — Collect Public Empirical Datasets (Required Only to Re-Run From Raw Data)
 
-Raw third-party datasets are **not** redistributed in this repository; each remains governed by its upstream license in [`DATA_LICENSES.md`](https://github.com/AI-MathPhys/MemDyn/blob/main/DATA_LICENSES.md). Use [`experiments/fetch_data.py`](https://github.com/AI-MathPhys/MemDyn/blob/main/experiments/fetch_data.py) to inspect licenses, download from official upstream hosts, and verify SHA-256 checksums:
+Raw third-party datasets are **not** redistributed in this repository; each remains governed by its upstream license in [`DATA_LICENSES.md`](https://github.com/AI-MathPhys/MemDyn/blob/main/DATA_LICENSES.md). Pre-processed, multi-license dataset bundles (`39.96 MB` total archive including the compact `917 KB` derived `GSE314342` CD4+ T-cell cache; excluding Elsevier OA User License v1.0 datasets) are archived on [Zenodo (`10.5281/zenodo.24874726`)](https://doi.org/10.5281/zenodo.24874726) as drop-in ZIPs with per-dataset `LICENSE.txt`, `ATTRIBUTION.md`, and `MANIFEST.json`. Alternatively, use [`experiments/fetch_data.py`](https://github.com/AI-MathPhys/MemDyn/blob/main/experiments/fetch_data.py) to inspect licenses, download directly from official upstream hosts, and verify SHA-256 checksums:
 
 ```bash
 # Inspect all 10 datasets, sizes, and upstream license terms
@@ -283,6 +284,7 @@ MemDyn/
   title   = {MemDyn: Learning Interacting Dynamical Systems with Source-Isolated Adaptive Memory},
   author  = {P{\'e}lissier, Aur{\'e}lien},
   year    = {2026},
+  doi     = {10.5281/zenodo.24874726},
   url     = {https://github.com/AI-MathPhys/MemDyn}
 }
 ```
