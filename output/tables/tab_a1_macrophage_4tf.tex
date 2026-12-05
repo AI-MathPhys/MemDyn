@@ -1,0 +1,14 @@
+\begin{tabular}{lrrrr}
+\toprule
+Architecture (4 TFs, 477 genes) & GRS AUROC $\uparrow$ & Top-1 TF $\uparrow$ & De-corr.\ MSE $\downarrow$ & 14-stim.\ MSE $\downarrow$ \\
+\midrule
+\textbf{MemGRN (ours)} & 0.775 & \textbf{66.7\%} & 0.379 & 0.343 \\
+MemGRN ($\Gamma = 0$ ablation) & 0.775 & 66.0\% & 0.379 & 0.344 \\
+Local Constant ($gW$) & 0.760 & 66.0\% & \textbf{0.365} & 0.331 \\
+Source-Local LTC & 0.755 & 65.8\% & 0.400 & 0.359 \\
+Coupled Adaptive ($gW$) & \textbf{0.776} & 66.0\% & 0.404 & 0.335 \\
+Coupled Constant (SSM) & 0.769 & \textbf{66.7\%} & 0.377 & \textbf{0.325} \\
+Coupled LTC & 0.737 & 66.5\% & 0.404 & 0.359 \\
+PerturbODE & 0.697 & 59.5\% & 0.481 & 0.394 \\
+\bottomrule
+\end{tabular}

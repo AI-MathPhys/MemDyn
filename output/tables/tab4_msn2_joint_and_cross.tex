@@ -1,0 +1,18 @@
+\begin{tabular}{lrrrrr}
+\toprule
+Joint source-CV ($S{=}1$) & Params & Val.\ $\downarrow$ & 10-train MSE $\downarrow$ & Sym.\ wins & $p_{\mathrm{Holm}}$ \\
+\midrule
+Coupled Adaptive ($gW$) & 129 & 0.0425 & \textbf{0.0223}$\pm$0.0056 & 0/10 & 0.021 \\
+Source-Local LTC & 56 & 0.0574 & 0.0283$\pm$0.0067 & 2/10 & 0.059 \\
+Latent Neural ODE & 686 & \textbf{0.0232} & 0.0329$\pm$0.0125 & 1/10 & 0.336 \\
+Neural CDE & 686 & 0.0589 & 0.0332$\pm$0.0099 & 5/10 & 1.000 \\
+\textbf{MemGRN (sym., ours)} & 66 & 0.0652 & 0.0346$\pm$0.0081 & -- & -- \\
+\textbf{MemGRN (asym., ours)} & 81 & 0.0658 & 0.0399$\pm$0.0084 & 8/10 & 0.244 \\
+PerturbODE & 194 & 0.0953 & 0.0471$\pm$0.0210 & 4/10 & 1.000 \\
+Coupled LTC & 56 & 0.0640 & 0.0517$\pm$0.0248 & 4/10 & 1.000 \\
+Selective SSM (Mamba) & 53 & 0.1298 & 0.1254$\pm$0.0197 & 10/10 & 0.021 \\
+Depthwise SSM & 53 & 0.1299 & 0.1256$\pm$0.0197 & 10/10 & 0.021 \\
+CfC & 80 & 0.1684 & 0.1411$\pm$0.0363 & 10/10 & 0.021 \\
+Local Constant ($gW$) & 38 & 0.1594 & 0.1765$\pm$0.0402 & 10/10 & 0.021 \\
+\bottomrule
+\end{tabular}

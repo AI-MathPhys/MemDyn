@@ -1,0 +1,25 @@
+\begin{tabular}{llrrrr}
+\toprule
+Suite & Model & MSE $\downarrow$ & Attr./\texttt{IL1}/Idio $\downarrow$ & AP/\texttt{TNF}/$R^2$ & Drift / Params \\
+\midrule
+6/8 GT & \textbf{MemGRN-Ortho (2-st.)} & \textbf{0.2884} & \textbf{0.1689} & \textbf{0.780} & 0\%/25\% \\
+ & MemGRN-Ortho (joint) & 0.3101 & 0.1822 & 0.748 & 54\%/52\% \\
+ & MemGRN + Unproj.\ (j.) & 0.3123 & 0.1856 & 0.738 & 37.3\% \\
+ & MemGRN (obs.\ only) & 0.3457 & 0.1979 & 0.697 & 0.0\% \\
+ & Depthwise SSM & 0.3560 & 0.2033 & 0.667 & 27.7\% \\
+ & Latent Neural ODE & 0.4661 & 0.2475 & 0.553 & 57.8\% \\
+ & PerturbODE & 0.5268 & 0.2700 & 0.536 & 69.0\% \\
+\midrule
+Fibro. & \textbf{MemGRN-Ortho (ours)} & 1.119 & 0.529 & \textbf{0.420} & 0.0\% \\
+ & Latent Neural ODE & \textbf{0.768} & \textbf{0.407} & 0.559 & 60.2\% \\
+ & MemGRN (NF-$\kappa$B) & 1.376 & 0.876 & 0.759 & 0.0\% \\
+ & PerturbODE & 1.088 & 0.783 & 0.765 & 56.5\% \\
+\midrule
+Finance & \textbf{MemGRN-Ortho (ours)} & \underline{0.954} & 0.756 & \underline{0.130} & 2860 \\
+ & MemGRN (14 altcoins) & 0.957 & 0.752 & 0.127 & 1658 \\
+ & Latent Neural ODE & 0.970 & \underline{0.744} & 0.116 & 3218 \\
+ & MemGRN + Unproj. & 1.039 & 0.782 & 0.052 & 2410 \\
+ & Depthwise SSM ($+\Gamma$) & 1.081 & 0.882 & 0.015 & 1386 \\
+ & DLinear (discrete) & \textbf{0.779} & \textbf{0.648} & \textbf{0.290} & 5014 \\
+\bottomrule
+\end{tabular}

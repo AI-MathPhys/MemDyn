@@ -1,0 +1,13 @@
+\begin{tabular}{llrrr}
+\toprule
+Study & Condition / model & Primary MSE $\downarrow$ & Refined / Carryover & First 40m / Post-off \\
+\midrule
+\texttt{RTN2} switch & Constant rates & 0.0846 & 0.0808 & 0.0923 \\
+ & Discrete switch only & 0.0968 & 0.0920 & 0.0925 \\
+ & Continuous neural rate & 0.0240 & 0.0176 & 0.0159 \\
+ & Switch + neural rate & 0.0208 & 0.0167 & 0.0140 \\
+\midrule
+Filter reset & 6 pulses (intact / reset) & 0.0345 / 0.6359 & +0.287 & +0.373 \\
+ & 8 pulses (intact / reset) & 0.0800 / 1.1262 & +0.660 & +0.418 \\
+\bottomrule
+\end{tabular}

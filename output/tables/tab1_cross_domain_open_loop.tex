@@ -1,0 +1,23 @@
+\begin{tabular}{lrrrrr}
+\toprule
+Architecture (Open-loop) & Beijing $u$ $\downarrow$ & Beijing $\Delta u$ $\downarrow$ & Storm $\Delta u$ $\downarrow$ & Fin.\ Aug $\downarrow$ & Idio.\ $\downarrow$ \\
+\midrule
+\textbf{MemGRN ($\Gamma = 0$, ours)} & \underline{0.653}$\pm$0.031 & 0.498$\pm$0.025 & 0.613 & 1.007 & 0.775 \\
+\textbf{MemGRN (ours)} & 0.674$\pm$0.038 & 0.504$\pm$0.025 & 0.621 & 1.115 & 0.924 \\
+Depthwise SSM ($+\Gamma$) & 0.708$\pm$0.034 & 0.509$\pm$0.025 & 0.625 & 1.071 & 0.902 \\
+Local Const.\ ($+\Gamma$) & 0.743$\pm$0.033 & 0.509$\pm$0.025 & 0.626 & 1.148 & 0.963 \\
+Source-Local LTC ($+\Gamma$) & 0.807$\pm$0.038 & 0.517$\pm$0.025 & 0.636 & 1.151 & 0.951 \\
+PerturbODE & 0.776$\pm$0.035 & 0.504$\pm$0.025 & 0.622 & 1.072 & 0.837 \\
+\midrule
+CfC & 0.680$\pm$0.034 & \textbf{0.493}$\pm$0.024 & \textbf{0.603} & 0.936 & 0.750 \\
+Latent Neural ODE & 0.659$\pm$0.035 & 0.502$\pm$0.024 & 0.610 & \underline{0.927} & \underline{0.740} \\
+Neural CDE & 0.691$\pm$0.031 & 0.510$\pm$0.025 & 0.621 & 0.995 & 0.817 \\
+Selective SSM (Mamba) & 0.697$\pm$0.034 & 0.509$\pm$0.025 & 0.621 & 1.101 & 0.884 \\
+Coupled Adaptive ($gW$) & 0.742$\pm$0.042 & 0.521$\pm$0.026 & 0.635 & 0.979 & 0.790 \\
+Coupled LTC & 0.861$\pm$0.057 & 0.497$\pm$0.024 & 0.608 & 1.390 & 1.182 \\
+\midrule
+DLinear (discrete) & \textbf{0.565}$\pm$0.026 & 0.566$\pm$0.027 & 0.711 & \textbf{0.807} & \textbf{0.669} \\
+GRU (discrete) & 0.596$\pm$0.028 & 0.531$\pm$0.026 & 0.641 & 0.961 & 0.779 \\
+Transformer (discrete) & 0.573$\pm$0.025 & 0.543$\pm$0.024 & 0.656 & 0.950 & 0.722 \\
+\bottomrule
+\end{tabular}

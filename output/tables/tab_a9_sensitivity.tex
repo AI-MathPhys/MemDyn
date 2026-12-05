@@ -1,0 +1,19 @@
+\begin{tabular}{llrrr}
+\toprule
+Axis & Setting & MemGRN MSE $\downarrow$ & Attr.\ / LTC-Loc $\downarrow$ & Params / Cpl-Ad. \\
+\midrule
+Channels & MemGRN ($R=1$) & 0.2078$\pm$0.020 & 0.1806 & 1216 \\
+ & MemGRN ($R=2$) & 0.1776$\pm$0.019 & 0.1683 & 1520 \\
+ & MemGRN ($R=3$) & 0.1600$\pm$0.017 & 0.1603 & 1824 \\
+ & MemGRN ($R=5$) & 0.1329$\pm$0.015 & 0.1473 & 2432 \\
+\midrule
+Noise & $\sigma=0.015$ & \textbf{0.1600} & 0.1864 & 0.2187 \\
+ & $\sigma=0.050$ & \textbf{0.1604} & 0.1866 & 0.2119 \\
+ & $\sigma=0.100$ & \textbf{0.1607} & 0.1885 & 0.1953 \\
+ & $\sigma=0.150$ & \textbf{0.1616} & 0.1887 & 0.1984 \\
+\midrule
+Dropout & drop 0\% & \textbf{0.1600} & 0.1864 & 0.2187 \\
+ & drop 25\% & \textbf{0.1582} & 0.1836 & 0.1907 \\
+ & drop 50\% & \textbf{0.1715} & 0.2046 & 0.1968 \\
+\bottomrule
+\end{tabular}

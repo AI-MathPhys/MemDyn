@@ -1,0 +1,21 @@
+\begin{tabular}{lrrrrr}
+\toprule
+Closed-loop model & METR207 $\downarrow$ & Road AP $\uparrow$ & Grid $N{-}2$ $\downarrow$ & Grid AP $\uparrow$ & Reddit $\downarrow$ \\
+\midrule
+\textbf{MemGRN (+sm, ours)} & \textbf{0.1309} & 2.55$\times$ & 0.0259 & 0.848 & 1.1203 \\
+Local Const.\ (+sm) & 0.1318 & 2.55$\times$ & \textbf{0.0259} & 0.849 & 1.1121 \\
+Depthwise SSM (+sm) & 0.1346 & 1.89$\times$ & 0.0411 & 0.822 & 1.1419 \\
+Source-Local LTC (+sm) & 0.1386 & 2.13$\times$ & 0.0404 & 0.804 & 1.1086 \\
+\midrule
+Latent Neural ODE & 0.1318 & 2.62$\times$ & 0.0355 & \textbf{0.853} & 1.1375 \\
+Selective SSM (Mamba) & 0.1329 & \textbf{2.80$\times$} & 0.0399 & 0.816 & \underline{1.0985} \\
+PerturbODE & 0.1350 & 1.80$\times$ & 0.0416 & 0.829 & 1.1039 \\
+Coupled Adaptive & 0.1357 & 2.79$\times$ & 0.0358 & 0.848 & 1.1599 \\
+CfC & 0.1377 & 1.90$\times$ & 0.0397 & 0.805 & 1.1146 \\
+\midrule
+DLinear (discrete) & 0.1391 & 1.09$\times$ & -- & -- & \textbf{0.8591} \\
+GRU (discrete) & 0.1613 & 1.91$\times$ & -- & -- & 1.3143 \\
+Transformer (discrete) & 0.1790 & 1.13$\times$ & -- & -- & 1.2375 \\
+Persistence ($y_t = y_0$) & 0.1611 & 1.00$\times$ & -- & -- & -- \\
+\bottomrule
+\end{tabular}

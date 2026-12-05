@@ -1,0 +1,23 @@
+{
+  "source_sha256": {
+    "fair_open_loop/scores.json": "9e3b984cbad0c02536dba370585cca920f62742e77b53602f26adf32cf6e7f35",
+    "fair_closed_loop/scores.json": "7630e29459694a0e1b7556db6f07bcb94cdde8f64ef544f4ecd27518a3b07681",
+    "hipsc_closed_loop/scores.json": "6fc6193776bc7e16eab02320990b2a54ea1eacf1844e3703836309445c35938e",
+    "cyclic_double_ko/scores.json": "6d2bab11d1a25ff1dc13fc58b6353062b068e2bcb59cc5a2ec07c49fd989e0c8",
+    "msn2_joint_and_cross_readout/scores.json": "f8b0c449f755f415f7fedd7b59fd29206d3de9bdc44b420df4c01f10a0df147c",
+    "cross_domain_portraits/scores.json": "c31ec4a5a21b8277d80e35b6ef145e5a17cbec85be5f42ceb7bda4e8af48de9e",
+    "macrophage_multitf/scores.json": "53d61c25e4f992c68924073c05192eadb3c5984b3f122de3b2cf5c378b32e627",
+    "nfkb_ortho/scores.json": "871a28512ea51ccffaf5fc5f44e0f5842f2320037cdb0b2e63bf314dffb5b663",
+    "sensitivity_ablations/scores.json": "01dcf2c39aa1cd3d3b623fd471d8d38a6ba1a0024ceb9b8e45dcc481e31cfc3a",
+    "stage3/neural_rate_pulse/test_scores.json": "cd327da5ad64b89f471b9b4917f9b347ef0ccbc18ffd543b1fa33ab9754f2382",
+    "stage3/neural_rate_buffer/test_scores.json": "d985808065db994c558780f18a79a1e1a0e695d51f2ac208704c71f41b361c3c",
+    "stage3/msn2_six_promoter_rates/scores.json": "168f4a737b8ce7be655a301159f08c38b734f99582a725dafa8d3f5aabaff440",
+    "stage3/strength_swap_replication/scores.json": "93c962b64de44d1b2890387dc44f02b10e9cab3803d0091d459fc645000cc3c6",
+    "stage3/paired_time_certificate/test_scores.json": "15f4700eb4fdf837307537f8db70d96a9962ec6fe3f5757e0712c9f33da8f7dd",
+    "stage3/paired_time_certificate/certificate.json": "70dbcddc1ca3e76ecf8bbfb501ff33d4d4178bfbe6b6b4e3615237ac5a869d06",
+    "stage3/multiscale_gw/scores.json": "2190459bb321728af4d550c710efd0f577ab412751ee9da6c109eed41d7b33eb",
+    "stage3/mixed_directed_memory/scores.json": "cf7a826ddff746fcb6ce5dd7448697bfd94b7ba5d047a4bfa920fff2770ae161",
+    "stage3/msn2_rtn2_switch_neural/scores.json": "62dc3bdf8eb7c37dc4960396b7bf4174b339aa40a26207b6afd28f90167f560b",
+    "stage3/msn2_memory_reset/scores.json": "5720a049e694d9b4b3e4fb37355bf1ebbf0e5b0203cacb72ec13193fdfbdcbdb"
+  }
+}

@@ -1,0 +1,16 @@
+\begin{tabular}{llrrr}
+\toprule
+Benchmark & Model & Tail error $\downarrow$ & Sign acc. $\uparrow$ & Edge AP $\uparrow$ \\
+\midrule
+Multiscale suite & \textbf{Multiscale MemGRN} & 2.43\% & 100.0\% & 1.000 \\
+ & History time basis & 14.55\% & 41.7\% & 1.000 \\
+ & Single-rate hybrid & 19.54\% & 16.7\% & 1.000 \\
+ & Linear state space & 46.54\% & 8.3\% & 0.973 \\
+\midrule
+Shared driver & \textbf{MemGRN + oscillator} & 0.38\% & 100.0\% & 1.000 \\
+ & Latent Neural ODE & 3.27\% & 100.0\% & 0.994 \\
+ & Linear state space & 3.68\% & 100.0\% & 1.000 \\
+ & MemGRN (no oscillator) & 27.44\% & 96.7\% & 0.451 \\
+ & Memoryless + oscillator & 100.00\% & 0.0\% & 0.167 \\
+\bottomrule
+\end{tabular}

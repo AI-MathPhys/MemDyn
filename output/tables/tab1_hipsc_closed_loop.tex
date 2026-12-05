@@ -1,0 +1,16 @@
+\begin{tabular}{lrrrrr}
+\toprule
+Closed-loop model (hiPSC) & Params & Unseen KO $\downarrow$ & Top-25 $\downarrow$ & Day 5 $\downarrow$ & PSC ChIP $\uparrow$ \\
+\midrule
+\textbf{MemGRN (ours)} & 7131 & 0.7009 & 0.8823 & 0.5958 & 1.07$\times$ \\
+Local Constant & 5316 & 0.7026 & 0.8912 & 0.5672 & 1.03$\times$ \\
+Source-Local LTC & 10085 & 0.7051 & 0.8724 & 0.5961 & 1.03$\times$ \\
+Selective SSM (Mamba) & 5995 & \textbf{0.6803} & \textbf{0.8416} & \textbf{0.5645} & 1.05$\times$ \\
+Coupled Adaptive & 12644 & 0.7128 & 0.9167 & 0.5798 & 1.06$\times$ \\
+Coupled LTC & 5475 & 0.7163 & 0.8954 & 0.6157 & 1.03$\times$ \\
+CfC & 7195 & 0.7217 & 0.9322 & 0.9924 & 1.10$\times$ \\
+PerturbODE & 5035 & 0.7051 & 0.8840 & 0.6449 & 1.09$\times$ \\
+Latent Neural ODE & 3486 & 0.7493 & 1.0108 & 1.3932 & \textbf{1.11$\times$} \\
+RENGE & 2386 & 0.7705 & 1.1124 & 0.6789 & 1.05$\times$ \\
+\bottomrule
+\end{tabular}

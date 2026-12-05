@@ -1,0 +1,23 @@
+\begin{tabular}{lllll}
+\toprule
+Architecture & Memory mechanism & Source-isol. & Mem.\ scaling & Key property / limit \\
+\midrule
+\textbf{MemGRN (ours)} & 2-stage base+hyst. & Yes & $O(SR)$ & Unit DC; 2nd-order \\
+\textbf{MemGRN-Ortho} & MemGRN + $\Psi_\perp$ & Yes & $O(SR + K^2)$ & Zero Stage-1 drift \\
+Local Constant ($gW$) & 2-stage fixed $\lambda$ & Yes & $O(SR)$ & No rate adaptation \\
+Source-Local LTC & 1-stage LTC cell & Yes & $O(SR^2)$ & 1st-order; scale-ent. \\
+Depthwise SSM & Per-src $\Delta_i(a_i)$ & Yes & $O(SR)$ & 1st-order selective \\
+Coupled Constant (SSM) & Linear mixed $(z,h)$ & No & $O(S^2 R)$ & Cross-src leakage \\
+Coupled Adaptive ($gW$) & Mixed rates + mix & No & $O(S^2 R^2)$ & Cross-src leakage \\
+Coupled LTC & Dense LTC network & No & $O(M^2)$ & Cross-src; $GL(M)$ \\
+Selective SSM (Mamba) & Diag.\ $A$, $\Delta(a)$ & No ($\Delta$) & $O(SM)$ & Gate cross-talk \\
+CfC & Closed-form / rel.\ ODE & No & $O(M^2)$ & Cross-src; $GL(M)$ \\
+Neural CDE & Controlled $da/dt$ & No & $O(S M^2)$ & Black-box state \\
+PerturbODE & State-only modules & N/A & $O(N M)$ & Iso-state floor \\
+Latent Neural ODE & Neural MLP ODE & No & $O(M^2)$ & Black-box state \\
+RENGE & Static KO powers & N/A & $O(S N)$ & No unseen KO dyn. \\
+DLinear (discrete) & Trend/seas.\ lags & Ch.-ind. & $O(T^2 + SN)$ & Fixed grid; no graph \\
+GRU (discrete) & Gated RNN cell & No & $O(M^2)$ & Fixed grid; black-box \\
+Transformer (discrete) & Causal self-attn. & No & $O(M^2 + T^2)$ & Fixed grid; black-box \\
+\bottomrule
+\end{tabular}

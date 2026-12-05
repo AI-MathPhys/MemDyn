@@ -1,0 +1,23 @@
+\begin{tabular}{lrrrrr}
+\toprule
+Architecture (24w / Thm.~1(iii)) & Params & Add./Peak $\downarrow$ & Coop./Amp.\ $\downarrow$ & Attr./Wt.\ $\downarrow$ & AP $\uparrow$ \\
+\midrule
+\textbf{MemGRN (ours)} & 1824 & 0.211$\pm$0.024 & 0.160$\pm$0.014 & 0.1726 & 0.752 \\
+Depthwise SSM ($+\Gamma$) & 1608 & \textbf{0.197}$\pm$0.025 & 0.157$\pm$0.012 & \textbf{0.1679} & \textbf{0.756} \\
+Source-Local LTC ($+\Gamma$) & 1632 & 0.208$\pm$0.023 & \textbf{0.156}$\pm$0.014 & 0.1729 & 0.735 \\
+Local Const.\ ($+\Gamma$) & 1488 & 0.274$\pm$0.036 & 0.210$\pm$0.017 & 0.1965 & 0.681 \\
+MemGRN ($\Gamma = 0$) & 1152 & 0.221$\pm$0.027 & 0.169$\pm$0.015 & 0.1763 & 0.736 \\
+\midrule
+Neural CDE & 3064 & 0.239$\pm$0.030 & 0.181$\pm$0.021 & 0.1833 & 0.727 \\
+Selective SSM (Mamba) & 1440 & 0.268$\pm$0.030 & 0.191$\pm$0.015 & 0.1915 & 0.688 \\
+Coupled Adaptive ($gW$) & 1656 & 0.268$\pm$0.031 & 0.211$\pm$0.021 & 0.1967 & 0.714 \\
+PerturbODE & 902 & 0.399$\pm$0.045 & 0.347$\pm$0.043 & 0.2415 & 0.522 \\
+Coupled LTC & 1632 & 0.441$\pm$0.063 & 0.361$\pm$0.050 & 0.2700 & 0.486 \\
+CfC & 3168 & 0.483$\pm$0.037 & 0.436$\pm$0.042 & 0.2758 & 0.431 \\
+\midrule
+\textbf{MemGRN (Thm.~1(iii))} & 252 & \textbf{1.35$\times 10^{-5}$} & 0.36\% & 5.81\% & -- \\
+Depthwise SSM (m.) & 276 & 2.71$\times 10^{-5}$ & 2.89\% & 7.41\% & -- \\
+Source-Local LTC (m.) & 288 & 4.77$\times 10^{-5}$ & 9.17\% & \textbf{4.69\%} & -- \\
+Local Constant (m.) & 216 & 1.90$\times 10^{-5}$ & \textbf{0.00\%} & 8.01\% & -- \\
+\bottomrule
+\end{tabular}

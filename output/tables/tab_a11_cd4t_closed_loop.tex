@@ -1,0 +1,19 @@
+\begin{tabular}{lrrrrr}
+\toprule
+Model ($S{=}128$ TFs, $256$ genes) & Mem.\ p. & Tot.\ p. & 48h MSE $\downarrow$ & Col.\ AP $\uparrow$ & Raw AP $\uparrow$ \\
+\midrule
+\textbf{MemGRN (ours)} & 4,628 & 57,236 & 0.6472 & 1.22$\times$ & 1.27$\times$ \\
+Local Constant & 384 & 52,992 & 0.6472 & 1.15$\times$ & 1.27$\times$ \\
+Depthwise SSM & 2,304 & 54,912 & 0.6472 & 1.10$\times$ & 1.23$\times$ \\
+Source-Local LTC & 2,688 & 55,296 & 0.6472 & 1.09$\times$ & 1.17$\times$ \\
+Selective SSM (Mamba) & 18,576 & 64,016 & 0.6470 & 1.14$\times$ & \textbf{1.30$\times$} \\
+CfC & 25,536 & 70,976 & 0.6470 & 1.06$\times$ & 1.26$\times$ \\
+Coupled LTC ($M{=}48$) & 8,592 & 54,032 & \textbf{0.6469} & 1.03$\times$ & 1.29$\times$ \\
+Coupled Adaptive ($O(S^2R^2)$) & 55,941 & 187,397 & 0.6494 & \textbf{1.26$\times$} & 1.21$\times$ \\
+PerturbODE & 18,480 & 51,632 & 0.6470 & 0.99$\times$ & 1.18$\times$ \\
+Latent Neural ODE & 10,848 & 56,288 & 0.6470 & 1.04$\times$ & 1.26$\times$ \\
+RENGE (graph only) & 0 & 32,768 & -- & 1.07$\times$ & 1.05$\times$ \\
+Persistence ($y_{48}=y_8$) & 0 & 0 & 0.9213 & 1.00$\times$ & 1.00$\times$ \\
+Zero baseline & 0 & 0 & 0.7544 & 1.00$\times$ & 1.00$\times$ \\
+\bottomrule
+\end{tabular}

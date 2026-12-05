@@ -1,0 +1,1382 @@
+{
+  "design_sha256": "81acac78f72bdf5678141da77074d8ce5f05dd718530d2664d9e561441a8a5d2",
+  "elapsed_seconds": 1126.1900825500488,
+  "summary": {
+    "memgrn_ortho": {
+      "n_params": 7416,
+      "withdrawal_mse": 0.4116559590369657,
+      "withdrawal_mse_se": 0.09074877620421992,
+      "withdrawal_r2": 0.3643880086751699,
+      "withdrawal_r": 0.7322878449087806,
+      "top30_withdrawal_mse": 0.2961283142634404,
+      "top30_withdrawal_mse_se": 0.07836123255337867,
+      "post_withdrawal_peak_mse": 0.7200444029835519,
+      "collectri_auroc": 0.5316802636338063,
+      "collectri_ap": 0.23141033397151867,
+      "collectri_ap_over_random": 1.2637498477965572,
+      "collectri_raw_auroc": 0.5393963750351646,
+      "collectri_raw_ap_over_random": 1.1683625860068532,
+      "chip_auroc": 0.5442898135860541,
+      "chip_ap_over_random": 1.1188225142370254,
+      "obs_tf_attr_drift_vs_memgrn": 0.0
+    },
+    "memgrn": {
+      "n_params": 4776,
+      "withdrawal_mse": 0.410321910678147,
+      "withdrawal_mse_se": 0.09084962392223292,
+      "withdrawal_r2": 0.3663137286467196,
+      "withdrawal_r": 0.7333697187734483,
+      "top30_withdrawal_mse": 0.29672258072149604,
+      "top30_withdrawal_mse_se": 0.07853239797816343,
+      "post_withdrawal_peak_mse": 0.7138624139881806,
+      "collectri_auroc": 0.5316802636338063,
+      "collectri_ap": 0.23141033397151867,
+      "collectri_ap_over_random": 1.2637498477965572,
+      "collectri_raw_auroc": 0.5393963750351646,
+      "collectri_raw_ap_over_random": 1.1683625860068532,
+      "chip_auroc": 0.5442898135860541,
+      "chip_ap_over_random": 1.1188225142370254,
+      "obs_tf_attr_drift_vs_memgrn": 0.0
+    },
+    "memgrn_additive": {
+      "n_params": 4176,
+      "withdrawal_mse": 0.435454506288812,
+      "withdrawal_mse_se": 0.0861573087905381,
+      "withdrawal_r2": 0.24221701496043874,
+      "withdrawal_r": 0.7244501133179391,
+      "top30_withdrawal_mse": 0.312056239599942,
+      "top30_withdrawal_mse_se": 0.06894558816217533,
+      "post_withdrawal_peak_mse": 0.7439060710954806,
+      "collectri_auroc": 0.5410923120202548,
+      "collectri_ap": 0.2147715972367067,
+      "collectri_ap_over_random": 1.1728844112567456,
+      "collectri_raw_auroc": 0.5371699553912309,
+      "collectri_raw_ap_over_random": 1.1463057619152497,
+      "chip_auroc": 0.5522452354318509,
+      "chip_ap_over_random": 1.1209949120037557,
+      "obs_tf_attr_drift_vs_memgrn": 0.6077650647201102
+    },
+    "local_const": {
+      "n_params": 3760,
+      "withdrawal_mse": 0.4127054069657293,
+      "withdrawal_mse_se": 0.08502401570500794,
+      "withdrawal_r2": 0.40930762573968554,
+      "withdrawal_r": 0.7020919373361323,
+      "top30_withdrawal_mse": 0.3577477699109476,
+      "top30_withdrawal_mse_se": 0.09585423408352885,
+      "post_withdrawal_peak_mse": 0.7675871916965744,
+      "collectri_auroc": 0.5132500100470201,
+      "collectri_ap": 0.21253845717525566,
+      "collectri_ap_over_random": 1.1606890595439112,
+      "collectri_raw_auroc": 0.5142466744363622,
+      "collectri_raw_ap_over_random": 1.0518961212892777,
+      "chip_auroc": 0.5302410249640442,
+      "chip_ap_over_random": 1.0925639086047063,
+      "obs_tf_attr_drift_vs_memgrn": 0.5465252096471261
+    },
+    "local_const_coop": {
+      "n_params": 4360,
+      "withdrawal_mse": 0.40434233431229827,
+      "withdrawal_mse_se": 0.08142370502198634,
+      "withdrawal_r2": 0.3786585917222544,
+      "withdrawal_r": 0.7378098739874497,
+      "top30_withdrawal_mse": 0.29193875600198615,
+      "top30_withdrawal_mse_se": 0.06279897204367584,
+      "post_withdrawal_peak_mse": 0.7338361372485446,
+      "collectri_auroc": 0.5518948679821565,
+      "collectri_ap": 0.2643543718428437,
+      "collectri_ap_over_random": 1.4436598031178054,
+      "collectri_raw_auroc": 0.5407306192983161,
+      "collectri_raw_ap_over_random": 1.1895950712208017,
+      "chip_auroc": 0.5617153140133541,
+      "chip_ap_over_random": 1.2082619247256743,
+      "obs_tf_attr_drift_vs_memgrn": 0.3665933279403826
+    },
+    "ltc_local": {
+      "n_params": 3976,
+      "withdrawal_mse": 0.3946468254867415,
+      "withdrawal_mse_se": 0.08204994450911203,
+      "withdrawal_r2": 0.4268186172399505,
+      "withdrawal_r": 0.7133952924943395,
+      "top30_withdrawal_mse": 0.3302596717257143,
+      "top30_withdrawal_mse_se": 0.07286298765595807,
+      "post_withdrawal_peak_mse": 0.6258711326653242,
+      "collectri_auroc": 0.553614917815376,
+      "collectri_ap": 0.25760713288412346,
+      "collectri_ap_over_random": 1.4068126059300636,
+      "collectri_raw_auroc": 0.5636297874050556,
+      "collectri_raw_ap_over_random": 1.3368961748562478,
+      "chip_auroc": 0.5393081214782494,
+      "chip_ap_over_random": 1.1828977721992653,
+      "obs_tf_attr_drift_vs_memgrn": 1.0097760624236327
+    },
+    "ltc_local_coop": {
+      "n_params": 4576,
+      "withdrawal_mse": 0.363852247034486,
+      "withdrawal_mse_se": 0.07763896666077946,
+      "withdrawal_r2": 0.4637136420731551,
+      "withdrawal_r": 0.715693173210428,
+      "top30_withdrawal_mse": 0.27777321122865395,
+      "top30_withdrawal_mse_se": 0.06698082209216931,
+      "post_withdrawal_peak_mse": 0.6640135533138996,
+      "collectri_auroc": 0.565438251014749,
+      "collectri_ap": 0.25217207970104694,
+      "collectri_ap_over_random": 1.3771313574093103,
+      "collectri_raw_auroc": 0.5328135674958807,
+      "collectri_raw_ap_over_random": 1.1197211577981157,
+      "chip_auroc": 0.546228296289091,
+      "chip_ap_over_random": 1.1287704856325869,
+      "obs_tf_attr_drift_vs_memgrn": 0.8074393294504034
+    },
+    "coupled_adaptive": {
+      "n_params": 5160,
+      "withdrawal_mse": 0.43670716280897737,
+      "withdrawal_mse_se": 0.11054365759272582,
+      "withdrawal_r2": 0.20139530352010226,
+      "withdrawal_r": 0.7280834104107994,
+      "top30_withdrawal_mse": 0.31927819197885604,
+      "top30_withdrawal_mse_se": 0.07597394089497997,
+      "post_withdrawal_peak_mse": 0.6976700106400828,
+      "collectri_auroc": 0.561395330145079,
+      "collectri_ap": 0.2508759272185955,
+      "collectri_ap_over_random": 1.3700529678045454,
+      "collectri_raw_auroc": 0.5766587630108909,
+      "collectri_raw_ap_over_random": 1.2979443598516487,
+      "chip_auroc": 0.5879647321211448,
+      "chip_ap_over_random": 1.2424485798079619,
+      "obs_tf_attr_drift_vs_memgrn": 0.8033885193052319
+    },
+    "ltc_coupled": {
+      "n_params": 5560,
+      "withdrawal_mse": 0.4716669782347427,
+      "withdrawal_mse_se": 0.13782973468613238,
+      "withdrawal_r2": 0.2985533252667386,
+      "withdrawal_r": 0.7214480854899628,
+      "top30_withdrawal_mse": 0.3766419695048766,
+      "top30_withdrawal_mse_se": 0.1419144822546685,
+      "post_withdrawal_peak_mse": 0.849770410151544,
+      "collectri_auroc": 0.49252903588795566,
+      "collectri_ap": 0.23123795030395392,
+      "collectri_ap_over_random": 1.262808447168898,
+      "collectri_raw_auroc": 0.49678093477474583,
+      "collectri_raw_ap_over_random": 1.0290065524155974,
+      "chip_auroc": 0.5455057077546257,
+      "chip_ap_over_random": 1.1910647476903429,
+      "obs_tf_attr_drift_vs_memgrn": 0.81100742382891
+    },
+    "selective_ssm": {
+      "n_params": 5128,
+      "withdrawal_mse": 0.3842035521672912,
+      "withdrawal_mse_se": 0.08616404036203842,
+      "withdrawal_r2": 0.34888741025424663,
+      "withdrawal_r": 0.7521379299853171,
+      "top30_withdrawal_mse": 0.25593639924858375,
+      "top30_withdrawal_mse_se": 0.06512513376057195,
+      "post_withdrawal_peak_mse": 0.606790208823425,
+      "collectri_auroc": 0.5491218904472933,
+      "collectri_ap": 0.25806122693663386,
+      "collectri_ap_over_random": 1.4092924488994616,
+      "collectri_raw_auroc": 0.5981191978459188,
+      "collectri_raw_ap_over_random": 1.6371297387045192,
+      "chip_auroc": 0.45808639101766874,
+      "chip_ap_over_random": 0.942074333713174,
+      "obs_tf_attr_drift_vs_memgrn": 0.8109947309557402
+    },
+    "cfc": {
+      "n_params": 9016,
+      "withdrawal_mse": 0.41124020934722416,
+      "withdrawal_mse_se": 0.08618849479655943,
+      "withdrawal_r2": 0.3130925513127401,
+      "withdrawal_r": 0.7315589490210602,
+      "top30_withdrawal_mse": 0.3101733307685011,
+      "top30_withdrawal_mse_se": 0.07696175614153698,
+      "post_withdrawal_peak_mse": 0.7561482347642592,
+      "collectri_auroc": 0.5715146887433187,
+      "collectri_ap": 0.2502638810299129,
+      "collectri_ap_over_random": 1.366710535923836,
+      "collectri_raw_auroc": 0.566418840172005,
+      "collectri_raw_ap_over_random": 1.3333737755306272,
+      "chip_auroc": 0.6065088551835306,
+      "chip_ap_over_random": 1.3731179140737761,
+      "obs_tf_attr_drift_vs_memgrn": 0.8691716447685527
+    },
+    "neural_cde": {
+      "n_params": 6820,
+      "withdrawal_mse": 0.35903168815475545,
+      "withdrawal_mse_se": 0.08271211218382153,
+      "withdrawal_r2": 0.38356316172240157,
+      "withdrawal_r": 0.7425042219012914,
+      "top30_withdrawal_mse": 0.25291944728377064,
+      "top30_withdrawal_mse_se": 0.06261580381613273,
+      "post_withdrawal_peak_mse": 0.6674012741366668,
+      "collectri_auroc": 0.5503194952377125,
+      "collectri_ap": 0.2281857107232619,
+      "collectri_ap_over_random": 1.2461399292192508,
+      "collectri_raw_auroc": 0.5602298758188321,
+      "collectri_raw_ap_over_random": 1.2514624504707126,
+      "chip_auroc": 0.5486322927595239,
+      "chip_ap_over_random": 1.1520902237410844,
+      "obs_tf_attr_drift_vs_memgrn": 0.6579418458580295
+    },
+    "perturb_ode": {
+      "n_params": 3742,
+      "withdrawal_mse": 0.43485901462606735,
+      "withdrawal_mse_se": 0.09674119307434745,
+      "withdrawal_r2": 0.29415905681423204,
+      "withdrawal_r": 0.7261518768697992,
+      "top30_withdrawal_mse": 0.32036361051086615,
+      "top30_withdrawal_mse_se": 0.09509592811955525,
+      "post_withdrawal_peak_mse": 0.8173580398129936,
+      "collectri_auroc": 0.601478921351927,
+      "collectri_ap": 0.26371299469051745,
+      "collectri_ap_over_random": 1.4401571925613887,
+      "collectri_raw_auroc": 0.5827512759715469,
+      "collectri_raw_ap_over_random": 1.2906125298762088,
+      "chip_auroc": 0.6488497641165313,
+      "chip_ap_over_random": 1.5498583573654523,
+      "obs_tf_attr_drift_vs_memgrn": 0.8042236405941081
+    },
+    "latent_ode": {
+      "n_params": 3256,
+      "withdrawal_mse": 0.5196422910034064,
+      "withdrawal_mse_se": 0.10815029200535489,
+      "withdrawal_r2": 0.13816237074346827,
+      "withdrawal_r": 0.6642256876869685,
+      "top30_withdrawal_mse": 0.39114254779663926,
+      "top30_withdrawal_mse_se": 0.11064113322983353,
+      "post_withdrawal_peak_mse": 0.9755522558241922,
+      "collectri_auroc": 0.5431499417272837,
+      "collectri_ap": 0.2601336232998961,
+      "collectri_ap_over_random": 1.4206099667635046,
+      "collectri_raw_auroc": 0.5554314190411124,
+      "collectri_raw_ap_over_random": 1.2706879382754248,
+      "chip_auroc": 0.6728827808541831,
+      "chip_ap_over_random": 1.6558709131349016,
+      "obs_tf_attr_drift_vs_memgrn": 0.819420470220862
+    }
+  },
+  "wilcoxon_12_conditions": {
+    "memgrn_ortho": {
+      "ortho_wins_12": 0,
+      "ortho_wilcoxon_p": 1.0,
+      "memgrn_wins_12": 7,
+      "memgrn_wilcoxon_p": 0.2119140625
+    },
+    "memgrn": {
+      "ortho_wins_12": 5,
+      "ortho_wilcoxon_p": 0.809814453125,
+      "memgrn_wins_12": 0,
+      "memgrn_wilcoxon_p": 1.0
+    },
+    "memgrn_additive": {
+      "ortho_wins_12": 7,
+      "ortho_wilcoxon_p": 0.169677734375,
+      "memgrn_wins_12": 7,
+      "memgrn_wilcoxon_p": 0.169677734375
+    },
+    "local_const": {
+      "ortho_wins_12": 7,
+      "ortho_wilcoxon_p": 0.338623046875,
+      "memgrn_wins_12": 7,
+      "memgrn_wilcoxon_p": 0.36669921875
+    },
+    "local_const_coop": {
+      "ortho_wins_12": 6,
+      "ortho_wilcoxon_p": 0.48486328125,
+      "memgrn_wins_12": 7,
+      "memgrn_wilcoxon_p": 0.36669921875
+    },
+    "ltc_local": {
+      "ortho_wins_12": 6,
+      "ortho_wilcoxon_p": 0.51513671875,
+      "memgrn_wins_12": 7,
+      "memgrn_wilcoxon_p": 0.48486328125
+    },
+    "ltc_local_coop": {
+      "ortho_wins_12": 4,
+      "ortho_wilcoxon_p": 0.968017578125,
+      "memgrn_wins_12": 4,
+      "memgrn_wilcoxon_p": 0.953857421875
+    },
+    "coupled_adaptive": {
+      "ortho_wins_12": 6,
+      "ortho_wilcoxon_p": 0.48486328125,
+      "memgrn_wins_12": 6,
+      "memgrn_wilcoxon_p": 0.48486328125
+    },
+    "ltc_coupled": {
+      "ortho_wins_12": 8,
+      "ortho_wilcoxon_p": 0.2119140625,
+      "memgrn_wins_12": 8,
+      "memgrn_wilcoxon_p": 0.150634765625
+    },
+    "selective_ssm": {
+      "ortho_wins_12": 4,
+      "ortho_wilcoxon_p": 0.809814453125,
+      "memgrn_wins_12": 4,
+      "memgrn_wilcoxon_p": 0.809814453125
+    },
+    "cfc": {
+      "ortho_wins_12": 7,
+      "ortho_wilcoxon_p": 0.454833984375,
+      "memgrn_wins_12": 7,
+      "memgrn_wilcoxon_p": 0.48486328125
+    },
+    "neural_cde": {
+      "ortho_wins_12": 5,
+      "ortho_wilcoxon_p": 0.911865234375,
+      "memgrn_wins_12": 5,
+      "memgrn_wilcoxon_p": 0.911865234375
+    },
+    "perturb_ode": {
+      "ortho_wins_12": 7,
+      "ortho_wilcoxon_p": 0.133056640625,
+      "memgrn_wins_12": 7,
+      "memgrn_wilcoxon_p": 0.150634765625
+    },
+    "latent_ode": {
+      "ortho_wins_12": 12,
+      "ortho_wilcoxon_p": 0.000244140625,
+      "memgrn_wins_12": 12,
+      "memgrn_wilcoxon_p": 0.000244140625
+    }
+  },
+  "by_cell_line": {
+    "memgrn_ortho": {
+      "A549": {
+        "n_params": 7416,
+        "withdrawal_mse": 0.4110597385146208,
+        "withdrawal_r2": 0.5651532525593409,
+        "withdrawal_r": 0.7467802249137651,
+        "top30_withdrawal_mse": 0.2984129161691149,
+        "post_withdrawal_peak_mse": 0.9595742601494388,
+        "per_ligand_wdr_mse": [
+          0.6125715720087186,
+          0.2766640805924473,
+          0.34394356294269657
+        ],
+        "per_ligand_top30_mse": [
+          0.4153293208907012,
+          0.22330341306307908,
+          0.25660601455356447
+        ]
+      },
+      "DU145": {
+        "n_params": 7416,
+        "withdrawal_mse": 0.27690692453279925,
+        "withdrawal_r2": 0.6200784309943714,
+        "withdrawal_r": 0.8431402686770719,
+        "top30_withdrawal_mse": 0.28098669723356534,
+        "post_withdrawal_peak_mse": 0.2813328399439207,
+        "per_ligand_wdr_mse": [
+          0.44951416852377474,
+          0.10005707082851628,
+          0.28114953424610684
+        ],
+        "per_ligand_top30_mse": [
+          0.5311293577498987,
+          0.1025155276785831,
+          0.20931520627221425
+        ]
+      },
+      "MCF7": {
+        "n_params": 7416,
+        "withdrawal_mse": 0.4093769667488325,
+        "withdrawal_r2": -0.4285714835597709,
+        "withdrawal_r": 0.4888121080737443,
+        "top30_withdrawal_mse": 0.13245904130590433,
+        "post_withdrawal_peak_mse": 0.888019042843412,
+        "per_ligand_wdr_mse": [
+          0.6476764269471134,
+          0.09024357713209834,
+          0.4902108961672857
+        ],
+        "per_ligand_top30_mse": [
+          0.11838431980846771,
+          0.03855690639789958,
+          0.24043589771134577
+        ]
+      },
+      "OVCA420": {
+        "n_params": 7416,
+        "withdrawal_mse": 0.5492802063516105,
+        "withdrawal_r2": 0.7008918347067383,
+        "withdrawal_r": 0.8504187779705413,
+        "top30_withdrawal_mse": 0.472654602345177,
+        "post_withdrawal_peak_mse": 0.751251468997436,
+        "per_ligand_wdr_mse": [
+          1.222334891734521,
+          0.15434327635055087,
+          0.2711624509697598
+        ],
+        "per_ligand_top30_mse": [
+          1.039329539922747,
+          0.10863712315160802,
+          0.26999714396117597
+        ]
+      }
+    },
+    "memgrn": {
+      "A549": {
+        "n_params": 4776,
+        "withdrawal_mse": 0.4051255028617927,
+        "withdrawal_r2": 0.571430887731064,
+        "withdrawal_r": 0.7510719223807074,
+        "top30_withdrawal_mse": 0.29897161055008203,
+        "post_withdrawal_peak_mse": 0.9425828618410058,
+        "per_ligand_wdr_mse": [
+          0.6044996154596515,
+          0.27289371937043083,
+          0.3379831737552959
+        ],
+        "per_ligand_top30_mse": [
+          0.4187132113606996,
+          0.23191446896665305,
+          0.24628715132289353
+        ]
+      },
+      "DU145": {
+        "n_params": 4776,
+        "withdrawal_mse": 0.27715645048441573,
+        "withdrawal_r2": 0.6197360766411688,
+        "withdrawal_r": 0.8430234017624841,
+        "top30_withdrawal_mse": 0.28158841930220224,
+        "post_withdrawal_peak_mse": 0.2814756902442493,
+        "per_ligand_wdr_mse": [
+          0.45023991927785967,
+          0.10010320149508382,
+          0.2811262306803037
+        ],
+        "per_ligand_top30_mse": [
+          0.5327772980221733,
+          0.10271418638707731,
+          0.20927377349735632
+        ]
+      },
+      "MCF7": {
+        "n_params": 4776,
+        "withdrawal_mse": 0.40871233843758603,
+        "withdrawal_r2": -0.42625218098602424,
+        "withdrawal_r": 0.489061521194208,
+        "top30_withdrawal_mse": 0.1329197257960741,
+        "post_withdrawal_peak_mse": 0.8803552515909336,
+        "per_ligand_wdr_mse": [
+          0.6447742969981328,
+          0.0897045707819643,
+          0.49165814753266096
+        ],
+        "per_ligand_top30_mse": [
+          0.11860028860747344,
+          0.03879353288204691,
+          0.24136535589870198
+        ]
+      },
+      "OVCA420": {
+        "n_params": 4776,
+        "withdrawal_mse": 0.5502933509287935,
+        "withdrawal_r2": 0.7003401312006701,
+        "withdrawal_r": 0.8503220297563934,
+        "top30_withdrawal_mse": 0.47341056723762565,
+        "post_withdrawal_peak_mse": 0.7510358522765336,
+        "per_ligand_wdr_mse": [
+          1.2250771215818583,
+          0.15381403796443088,
+          0.2719888932400915
+        ],
+        "per_ligand_top30_mse": [
+          1.0410248065222008,
+          0.10836168438466981,
+          0.2708452108060066
+        ]
+      }
+    },
+    "memgrn_additive": {
+      "A549": {
+        "n_params": 4176,
+        "withdrawal_mse": 0.38046611941387765,
+        "withdrawal_r2": 0.5975172486210067,
+        "withdrawal_r": 0.7703547949886626,
+        "top30_withdrawal_mse": 0.3075736755739759,
+        "post_withdrawal_peak_mse": 0.7893315254025587,
+        "per_ligand_wdr_mse": [
+          0.483800479721021,
+          0.24537197185305007,
+          0.4122259066675616
+        ],
+        "per_ligand_top30_mse": [
+          0.33763669321565554,
+          0.30167368204397105,
+          0.28341065146230116
+        ]
+      },
+      "DU145": {
+        "n_params": 4176,
+        "withdrawal_mse": 0.3548286730785995,
+        "withdrawal_r2": 0.5131683094178491,
+        "withdrawal_r": 0.817484925926948,
+        "top30_withdrawal_mse": 0.363705837905426,
+        "post_withdrawal_peak_mse": 0.36165856053144724,
+        "per_ligand_wdr_mse": [
+          0.5844762050650415,
+          0.16240565734165788,
+          0.317604156829099
+        ],
+        "per_ligand_top30_mse": [
+          0.70418243628518,
+          0.16831654413703503,
+          0.218618533294063
+        ]
+      },
+      "MCF7": {
+        "n_params": 4176,
+        "withdrawal_mse": 0.5411468612560594,
+        "withdrawal_r2": -0.8883988040357598,
+        "withdrawal_r": 0.44920204163101723,
+        "top30_withdrawal_mse": 0.1764853506796949,
+        "post_withdrawal_peak_mse": 1.0504687601891867,
+        "per_ligand_wdr_mse": [
+          0.9536471406264598,
+          0.1446826012105819,
+          0.5251108419311362
+        ],
+        "per_ligand_top30_mse": [
+          0.22773477085343852,
+          0.08225021135468039,
+          0.21947106983096576
+        ]
+      },
+      "OVCA420": {
+        "n_params": 4176,
+        "withdrawal_mse": 0.46537637140671156,
+        "withdrawal_r2": 0.746581305838659,
+        "withdrawal_r": 0.8607586907251285,
+        "top30_withdrawal_mse": 0.4004600942406713,
+        "post_withdrawal_peak_mse": 0.7741654382587299,
+        "per_ligand_wdr_mse": [
+          1.0193776895501123,
+          0.1335378672339324,
+          0.2432135574360898
+        ],
+        "per_ligand_top30_mse": [
+          0.8776682846658075,
+          0.0940559460368095,
+          0.22965605201939698
+        ]
+      }
+    },
+    "local_const": {
+      "A549": {
+        "n_params": 3760,
+        "withdrawal_mse": 0.39886685743594474,
+        "withdrawal_r2": 0.5780517054658506,
+        "withdrawal_r": 0.7596216663010805,
+        "top30_withdrawal_mse": 0.32564039717326626,
+        "post_withdrawal_peak_mse": 0.8187279695504502,
+        "per_ligand_wdr_mse": [
+          0.4829324711466385,
+          0.25926099445751377,
+          0.4544071067036818
+        ],
+        "per_ligand_top30_mse": [
+          0.33573329435871707,
+          0.323019716260101,
+          0.3181681809009807
+        ]
+      },
+      "DU145": {
+        "n_params": 3760,
+        "withdrawal_mse": 0.3532942647899869,
+        "withdrawal_r2": 0.5152735467841176,
+        "withdrawal_r": 0.800165895397676,
+        "top30_withdrawal_mse": 0.3508910722905522,
+        "post_withdrawal_peak_mse": 0.39451582631776405,
+        "per_ligand_wdr_mse": [
+          0.5539054001846996,
+          0.19759376274736706,
+          0.3083836314378939
+        ],
+        "per_ligand_top30_mse": [
+          0.6383336282972701,
+          0.19741015721382296,
+          0.21692943136056328
+        ]
+      },
+      "MCF7": {
+        "n_params": 3760,
+        "withdrawal_mse": 0.3282538222530479,
+        "withdrawal_r2": -0.14548225212658306,
+        "withdrawal_r": 0.4311163785538782,
+        "top30_withdrawal_mse": 0.16670680551735684,
+        "post_withdrawal_peak_mse": 0.7533193879749293,
+        "per_ligand_wdr_mse": [
+          0.4280200838895613,
+          0.08606063245434356,
+          0.4706807504152387
+        ],
+        "per_ligand_top30_mse": [
+          0.1942086862022017,
+          0.07673522209874302,
+          0.22917650825112582
+        ]
+      },
+      "OVCA420": {
+        "n_params": 3760,
+        "withdrawal_mse": 0.5704066833839377,
+        "withdrawal_r2": 0.6893875028353571,
+        "withdrawal_r": 0.8174638090918945,
+        "top30_withdrawal_mse": 0.5877528046626149,
+        "post_withdrawal_peak_mse": 1.103785582943154,
+        "per_ligand_wdr_mse": [
+          1.2284766574138684,
+          0.16249287861545045,
+          0.3202505141224943
+        ],
+        "per_ligand_top30_mse": [
+          1.3070723140460603,
+          0.10931704229350767,
+          0.34686905764827675
+        ]
+      }
+    },
+    "local_const_coop": {
+      "A549": {
+        "n_params": 4360,
+        "withdrawal_mse": 0.4116578280297713,
+        "withdrawal_r2": 0.564520553085339,
+        "withdrawal_r": 0.7466266919327441,
+        "top30_withdrawal_mse": 0.3061172338273049,
+        "post_withdrawal_peak_mse": 0.9439303018199852,
+        "per_ligand_wdr_mse": [
+          0.6094398522942204,
+          0.28982554204811967,
+          0.33570808974697386
+        ],
+        "per_ligand_top30_mse": [
+          0.4237370807097594,
+          0.24625146928786362,
+          0.24836315148429158
+        ]
+      },
+      "DU145": {
+        "n_params": 4360,
+        "withdrawal_mse": 0.29592651468701714,
+        "withdrawal_r2": 0.5939831914281303,
+        "withdrawal_r": 0.8526714923180576,
+        "top30_withdrawal_mse": 0.30482929485784643,
+        "post_withdrawal_peak_mse": 0.27870092188011425,
+        "per_ligand_wdr_mse": [
+          0.4438125256013992,
+          0.12351188452744796,
+          0.3204551339322044
+        ],
+        "per_ligand_top30_mse": [
+          0.5504196749979483,
+          0.11470089871728448,
+          0.24936731085830666
+        ]
+      },
+      "MCF7": {
+        "n_params": 4360,
+        "withdrawal_mse": 0.38995570153478654,
+        "withdrawal_r2": -0.3607985800674751,
+        "withdrawal_r": 0.4981067498298212,
+        "top30_withdrawal_mse": 0.15821209222957078,
+        "post_withdrawal_peak_mse": 0.9297116897687924,
+        "per_ligand_wdr_mse": [
+          0.5815998636656929,
+          0.07688405219188056,
+          0.5113831887467861
+        ],
+        "per_ligand_top30_mse": [
+          0.14294932951325784,
+          0.03430644955948124,
+          0.2973804976159731
+        ]
+      },
+      "OVCA420": {
+        "n_params": 4360,
+        "withdrawal_mse": 0.5198292929976182,
+        "withdrawal_r2": 0.7169292024430236,
+        "withdrawal_r": 0.8538345618691757,
+        "top30_withdrawal_mse": 0.39859640309322264,
+        "post_withdrawal_peak_mse": 0.7830016355252868,
+        "per_ligand_wdr_mse": [
+          1.1133585244412505,
+          0.1550510019057309,
+          0.29107835264587323
+        ],
+        "per_ligand_top30_mse": [
+          0.8175893821784287,
+          0.10812830377574781,
+          0.27007152332549145
+        ]
+      }
+    },
+    "ltc_local": {
+      "A549": {
+        "n_params": 3976,
+        "withdrawal_mse": 0.4023740380545965,
+        "withdrawal_r2": 0.5743415729916302,
+        "withdrawal_r": 0.7741727183549214,
+        "top30_withdrawal_mse": 0.3727685653980813,
+        "post_withdrawal_peak_mse": 0.580702441082457,
+        "per_ligand_wdr_mse": [
+          0.4638360068635856,
+          0.4049108425482854,
+          0.33837526475191837
+        ],
+        "per_ligand_top30_mse": [
+          0.3172852975642275,
+          0.4141315550355688,
+          0.3868888435944475
+        ]
+      },
+      "DU145": {
+        "n_params": 3976,
+        "withdrawal_mse": 0.2953717533878304,
+        "withdrawal_r2": 0.5947443344857344,
+        "withdrawal_r": 0.838961773600318,
+        "top30_withdrawal_mse": 0.30004400911481083,
+        "post_withdrawal_peak_mse": 0.29960771593668806,
+        "per_ligand_wdr_mse": [
+          0.5050922974176312,
+          0.091877188825579,
+          0.28914577392028096
+        ],
+        "per_ligand_top30_mse": [
+          0.583145435440233,
+          0.09355952175680354,
+          0.22342707014739602
+        ]
+      },
+      "MCF7": {
+        "n_params": 3976,
+        "withdrawal_mse": 0.33348965881352033,
+        "withdrawal_r2": -0.1637533504306059,
+        "withdrawal_r": 0.39186606743925206,
+        "top30_withdrawal_mse": 0.20185942663025466,
+        "post_withdrawal_peak_mse": 0.7933038396074118,
+        "per_ligand_wdr_mse": [
+          0.37993252758604407,
+          0.08763533591508137,
+          0.5329011129394357
+        ],
+        "per_ligand_top30_mse": [
+          0.23310144956015388,
+          0.08890925487835655,
+          0.28356757545225364
+        ]
+      },
+      "OVCA420": {
+        "n_params": 3976,
+        "withdrawal_mse": 0.5473518516910187,
+        "withdrawal_r2": 0.7019419119130432,
+        "withdrawal_r": 0.8485806105828666,
+        "top30_withdrawal_mse": 0.44636668575971034,
+        "post_withdrawal_peak_mse": 0.8298705340347402,
+        "per_ligand_wdr_mse": [
+          1.1666386613434567,
+          0.17950663304833334,
+          0.2959102606812662
+        ],
+        "per_ligand_top30_mse": [
+          0.9872252778539118,
+          0.10563634517578058,
+          0.24623843424943878
+        ]
+      }
+    },
+    "ltc_local_coop": {
+      "A549": {
+        "n_params": 4576,
+        "withdrawal_mse": 0.4040308002763181,
+        "withdrawal_r2": 0.5725889380437234,
+        "withdrawal_r": 0.7529041701928001,
+        "top30_withdrawal_mse": 0.2899206669884631,
+        "post_withdrawal_peak_mse": 0.8683405398128745,
+        "per_ligand_wdr_mse": [
+          0.631597575109267,
+          0.2448718970040633,
+          0.3356229287156241
+        ],
+        "per_ligand_top30_mse": [
+          0.40540414220924376,
+          0.16343686746731326,
+          0.3009209912888322
+        ]
+      },
+      "DU145": {
+        "n_params": 4576,
+        "withdrawal_mse": 0.23331644135348914,
+        "withdrawal_r2": 0.6798854032870969,
+        "withdrawal_r": 0.8577045783606213,
+        "top30_withdrawal_mse": 0.22322388390533876,
+        "post_withdrawal_peak_mse": 0.2675993707515006,
+        "per_ligand_wdr_mse": [
+          0.4203239681739623,
+          0.07487881180634524,
+          0.2047465440801599
+        ],
+        "per_ligand_top30_mse": [
+          0.4936410284802406,
+          0.05432950385987453,
+          0.121701119375901
+        ]
+      },
+      "MCF7": {
+        "n_params": 4576,
+        "withdrawal_mse": 0.3233013996696346,
+        "withdrawal_r2": -0.12820016189715822,
+        "withdrawal_r": 0.39529296449347534,
+        "top30_withdrawal_mse": 0.16206067139952782,
+        "post_withdrawal_peak_mse": 0.7904826959146699,
+        "per_ligand_wdr_mse": [
+          0.37529743771622415,
+          0.0825894707150867,
+          0.5120172905775929
+        ],
+        "per_ligand_top30_mse": [
+          0.1809171420227472,
+          0.05271945384844815,
+          0.25254541832738814
+        ]
+      },
+      "OVCA420": {
+        "n_params": 4576,
+        "withdrawal_mse": 0.49476034683850195,
+        "withdrawal_r2": 0.7305803888589582,
+        "withdrawal_r": 0.8568709797948152,
+        "top30_withdrawal_mse": 0.43588762262128605,
+        "post_withdrawal_peak_mse": 0.7296316067765531,
+        "per_ligand_wdr_mse": [
+          1.0356930246149445,
+          0.17182951769998434,
+          0.2767584982005769
+        ],
+        "per_ligand_top30_mse": [
+          0.8779713409184854,
+          0.13546756253085318,
+          0.29422396441451965
+        ]
+      }
+    },
+    "coupled_adaptive": {
+      "A549": {
+        "n_params": 5160,
+        "withdrawal_mse": 0.28379282060899913,
+        "withdrawal_r2": 0.6997847917804669,
+        "withdrawal_r": 0.8341447731155769,
+        "top30_withdrawal_mse": 0.284683091821766,
+        "post_withdrawal_peak_mse": 0.5401252704784182,
+        "per_ligand_wdr_mse": [
+          0.39946733750189767,
+          0.2549911209529496,
+          0.19692000337215024
+        ],
+        "per_ligand_top30_mse": [
+          0.29678995609188213,
+          0.3078597948788595,
+          0.2493995244945564
+        ]
+      },
+      "DU145": {
+        "n_params": 5160,
+        "withdrawal_mse": 0.2745770123395807,
+        "withdrawal_r2": 0.6232751148533484,
+        "withdrawal_r": 0.8499290668144016,
+        "top30_withdrawal_mse": 0.2821421272029256,
+        "post_withdrawal_peak_mse": 0.28006861492867596,
+        "per_ligand_wdr_mse": [
+          0.4529218641086595,
+          0.10975061724372162,
+          0.26105855566636094
+        ],
+        "per_ligand_top30_mse": [
+          0.5453394585158854,
+          0.11275646624686265,
+          0.18833045684602867
+        ]
+      },
+      "MCF7": {
+        "n_params": 5160,
+        "withdrawal_mse": 0.6350625313239774,
+        "withdrawal_r2": -1.2161291333308881,
+        "withdrawal_r": 0.3821492740021397,
+        "top30_withdrawal_mse": 0.22090983575515727,
+        "post_withdrawal_peak_mse": 1.1092107730420697,
+        "per_ligand_wdr_mse": [
+          1.1891353389496246,
+          0.12489382577169818,
+          0.5911584292506091
+        ],
+        "per_ligand_top30_mse": [
+          0.3003663404448196,
+          0.11020723924963984,
+          0.2521559275710123
+        ]
+      },
+      "OVCA420": {
+        "n_params": 5160,
+        "withdrawal_mse": 0.5533962869633523,
+        "withdrawal_r2": 0.6986504407774818,
+        "withdrawal_r": 0.8461105277110792,
+        "top30_withdrawal_mse": 0.48937771313557527,
+        "post_withdrawal_peak_mse": 0.8612753841111672,
+        "per_ligand_wdr_mse": [
+          1.20809697921596,
+          0.1483412713238177,
+          0.30375061035027945
+        ],
+        "per_ligand_top30_mse": [
+          1.0606627179313837,
+          0.10233800628136049,
+          0.30513241519398165
+        ]
+      }
+    },
+    "ltc_coupled": {
+      "A549": {
+        "n_params": 5560,
+        "withdrawal_mse": 0.39756289395996086,
+        "withdrawal_r2": 0.5794311260784408,
+        "withdrawal_r": 0.758092418200231,
+        "top30_withdrawal_mse": 0.3344911188448316,
+        "post_withdrawal_peak_mse": 0.9181595766289609,
+        "per_ligand_wdr_mse": [
+          0.6286564168797144,
+          0.2165707555856714,
+          0.3474615094144966
+        ],
+        "per_ligand_top30_mse": [
+          0.4869413394006071,
+          0.19999953070111706,
+          0.3165324864327709
+        ]
+      },
+      "DU145": {
+        "n_params": 5560,
+        "withdrawal_mse": 0.28782860069752375,
+        "withdrawal_r2": 0.6050936834960039,
+        "withdrawal_r": 0.8273392087126553,
+        "top30_withdrawal_mse": 0.28272630222623646,
+        "post_withdrawal_peak_mse": 0.35575994602713756,
+        "per_ligand_wdr_mse": [
+          0.4599429625931434,
+          0.14128752349369073,
+          0.2622553160057372
+        ],
+        "per_ligand_top30_mse": [
+          0.5150959946731223,
+          0.12612065146961263,
+          0.20696226053597444
+        ]
+      },
+      "MCF7": {
+        "n_params": 5560,
+        "withdrawal_mse": 0.45369314619270606,
+        "withdrawal_r2": -0.5832182647810451,
+        "withdrawal_r": 0.47545652601572913,
+        "top30_withdrawal_mse": 0.1548025761072638,
+        "post_withdrawal_peak_mse": 0.9103315592127874,
+        "per_ligand_wdr_mse": [
+          0.7020608602711951,
+          0.06638192908487088,
+          0.5926366492220522
+        ],
+        "per_ligand_top30_mse": [
+          0.16784490683161074,
+          0.037718800728191525,
+          0.25884402076198904
+        ]
+      },
+      "OVCA420": {
+        "n_params": 5560,
+        "withdrawal_mse": 0.74758327208878,
+        "withdrawal_r2": 0.5929067562735548,
+        "withdrawal_r": 0.8249041890312356,
+        "top30_withdrawal_mse": 0.7345478808411744,
+        "post_withdrawal_peak_mse": 1.2148305587372905,
+        "per_ligand_wdr_mse": [
+          1.8388973612106845,
+          0.1664957592391157,
+          0.23735669581653981
+        ],
+        "per_ligand_top30_mse": [
+          1.8719373913131045,
+          0.12327369327059082,
+          0.20843255793982857
+        ]
+      }
+    },
+    "selective_ssm": {
+      "A549": {
+        "n_params": 5128,
+        "withdrawal_mse": 0.28749739456846135,
+        "withdrawal_r2": 0.6958658433017211,
+        "withdrawal_r": 0.8362746007294214,
+        "top30_withdrawal_mse": 0.2257194094869729,
+        "post_withdrawal_peak_mse": 0.4843194343520843,
+        "per_ligand_wdr_mse": [
+          0.41299045838362713,
+          0.21279027052092195,
+          0.236711454800835
+        ],
+        "per_ligand_top30_mse": [
+          0.268048835932226,
+          0.10627589237088765,
+          0.30283350015780497
+        ]
+      },
+      "DU145": {
+        "n_params": 5128,
+        "withdrawal_mse": 0.27785853814177286,
+        "withdrawal_r2": 0.6187727990170623,
+        "withdrawal_r": 0.8503644279279826,
+        "top30_withdrawal_mse": 0.2744998182025474,
+        "post_withdrawal_peak_mse": 0.26754699653702035,
+        "per_ligand_wdr_mse": [
+          0.4335992229802125,
+          0.09512087869832217,
+          0.30485551274678396
+        ],
+        "per_ligand_top30_mse": [
+          0.5088225221233085,
+          0.09446858910897635,
+          0.2202083433753573
+        ]
+      },
+      "MCF7": {
+        "n_params": 5128,
+        "withdrawal_mse": 0.47200300878235824,
+        "withdrawal_r2": -0.6471127915572015,
+        "withdrawal_r": 0.46571945430986433,
+        "top30_withdrawal_mse": 0.1242348456722412,
+        "post_withdrawal_peak_mse": 0.9422729811347611,
+        "per_ligand_wdr_mse": [
+          0.8281696008142652,
+          0.07941662533227255,
+          0.5084228002005372
+        ],
+        "per_ligand_top30_mse": [
+          0.13289498445424758,
+          0.04746644400714584,
+          0.19234310855533024
+        ]
+      },
+      "OVCA420": {
+        "n_params": 5128,
+        "withdrawal_mse": 0.4994552671765721,
+        "withdrawal_r2": 0.7280237902554045,
+        "withdrawal_r": 0.8561932369740001,
+        "top30_withdrawal_mse": 0.3992915236325734,
+        "post_withdrawal_peak_mse": 0.7330214232698345,
+        "per_ligand_wdr_mse": [
+          1.0625512359084412,
+          0.1317848478092028,
+          0.3040297178120724
+        ],
+        "per_ligand_top30_mse": [
+          0.8453252708900226,
+          0.07358322463608913,
+          0.2789660753716084
+        ]
+      }
+    },
+    "cfc": {
+      "A549": {
+        "n_params": 9016,
+        "withdrawal_mse": 0.30414728340601166,
+        "withdrawal_r2": 0.6782524666367629,
+        "withdrawal_r": 0.8218919933184378,
+        "top30_withdrawal_mse": 0.2907450686673571,
+        "post_withdrawal_peak_mse": 0.609246435306163,
+        "per_ligand_wdr_mse": [
+          0.4527381060132704,
+          0.17133603201278486,
+          0.28836771219197965
+        ],
+        "per_ligand_top30_mse": [
+          0.33975267563442496,
+          0.16670902115598565,
+          0.3657735092116609
+        ]
+      },
+      "DU145": {
+        "n_params": 9016,
+        "withdrawal_mse": 0.2987924851253557,
+        "withdrawal_r2": 0.590051025457581,
+        "withdrawal_r": 0.8046988854736874,
+        "top30_withdrawal_mse": 0.27427317106843385,
+        "post_withdrawal_peak_mse": 0.38182271216714514,
+        "per_ligand_wdr_mse": [
+          0.428220966649834,
+          0.16600909127306343,
+          0.3021473974531698
+        ],
+        "per_ligand_top30_mse": [
+          0.4333222719224865,
+          0.14155442299411314,
+          0.24794281828870177
+        ]
+      },
+      "MCF7": {
+        "n_params": 9016,
+        "withdrawal_mse": 0.491839367921636,
+        "withdrawal_r2": -0.7163342165657283,
+        "withdrawal_r": 0.44884229125466485,
+        "top30_withdrawal_mse": 0.17649347025940867,
+        "post_withdrawal_peak_mse": 1.1460243917798607,
+        "per_ligand_wdr_mse": [
+          0.6583981962528,
+          0.16402454118289608,
+          0.653095366329212
+        ],
+        "per_ligand_top30_mse": [
+          0.1397373981099298,
+          0.1398052115328622,
+          0.24993780113543404
+        ]
+      },
+      "OVCA420": {
+        "n_params": 9016,
+        "withdrawal_mse": 0.5501817009358934,
+        "withdrawal_r2": 0.7004009297223448,
+        "withdrawal_r": 0.8508026260374509,
+        "top30_withdrawal_mse": 0.4991816130788049,
+        "post_withdrawal_peak_mse": 0.8874993998038678,
+        "per_ligand_wdr_mse": [
+          1.1728720508996213,
+          0.15628669137871598,
+          0.3213863605293424
+        ],
+        "per_ligand_top30_mse": [
+          1.0886531434530007,
+          0.10509201155952931,
+          0.3037996842238847
+        ]
+      }
+    },
+    "neural_cde": {
+      "A549": {
+        "n_params": 6820,
+        "withdrawal_mse": 0.23943650859669588,
+        "withdrawal_r2": 0.7467078937040746,
+        "withdrawal_r": 0.86146738581675,
+        "top30_withdrawal_mse": 0.21269783661271865,
+        "post_withdrawal_peak_mse": 0.5048678618511717,
+        "per_ligand_wdr_mse": [
+          0.41243826694530544,
+          0.14711544360907375,
+          0.15875581523570842
+        ],
+        "per_ligand_top30_mse": [
+          0.2877822199166522,
+          0.12774234243852636,
+          0.22256894748297734
+        ]
+      },
+      "DU145": {
+        "n_params": 6820,
+        "withdrawal_mse": 0.246702576538583,
+        "withdrawal_r2": 0.6615193711229577,
+        "withdrawal_r": 0.8192274331289714,
+        "top30_withdrawal_mse": 0.20991836204986797,
+        "post_withdrawal_peak_mse": 0.388235769327301,
+        "per_ligand_wdr_mse": [
+          0.34850042548237464,
+          0.1610896332944896,
+          0.23051767083888478
+        ],
+        "per_ligand_top30_mse": [
+          0.3261117662162208,
+          0.13856722668539165,
+          0.1650760932479914
+        ]
+      },
+      "MCF7": {
+        "n_params": 6820,
+        "withdrawal_mse": 0.4606543591776294,
+        "withdrawal_r2": -0.6075102772023224,
+        "withdrawal_r": 0.43414309919785266,
+        "top30_withdrawal_mse": 0.15676686653765734,
+        "post_withdrawal_peak_mse": 0.992048463350969,
+        "per_ligand_wdr_mse": [
+          0.7192819179943268,
+          0.10218110904007591,
+          0.5605000504984856
+        ],
+        "per_ligand_top30_mse": [
+          0.16382840154362643,
+          0.09182322724660918,
+          0.2146489708227363
+        ]
+      },
+      "OVCA420": {
+        "n_params": 6820,
+        "withdrawal_mse": 0.48933330830611355,
+        "withdrawal_r2": 0.7335356592648963,
+        "withdrawal_r": 0.8551789694615913,
+        "top30_withdrawal_mse": 0.4322947239348386,
+        "post_withdrawal_peak_mse": 0.7844530020172258,
+        "per_ligand_wdr_mse": [
+          1.0401318337304637,
+          0.12166884841083704,
+          0.30619924277703986
+        ],
+        "per_ligand_top30_mse": [
+          0.8920028633906882,
+          0.09130111732742435,
+          0.3135801910864034
+        ]
+      }
+    },
+    "perturb_ode": {
+      "A549": {
+        "n_params": 3742,
+        "withdrawal_mse": 0.37116978025666586,
+        "withdrawal_r2": 0.6073515438994168,
+        "withdrawal_r": 0.7753322047752673,
+        "top30_withdrawal_mse": 0.2510151211187425,
+        "post_withdrawal_peak_mse": 0.8557445944784594,
+        "per_ligand_wdr_mse": [
+          0.5632179909966268,
+          0.14411583406207565,
+          0.40617551571129523
+        ],
+        "per_ligand_top30_mse": [
+          0.34950666429214955,
+          0.10860424651420925,
+          0.29493445254986894
+        ]
+      },
+      "DU145": {
+        "n_params": 3742,
+        "withdrawal_mse": 0.28822786004654893,
+        "withdrawal_r2": 0.6045458920726665,
+        "withdrawal_r": 0.799256235210079,
+        "top30_withdrawal_mse": 0.2550469127605327,
+        "post_withdrawal_peak_mse": 0.43710134121849875,
+        "per_ligand_wdr_mse": [
+          0.4179077940137133,
+          0.16902178464639256,
+          0.2777540014795408
+        ],
+        "per_ligand_top30_mse": [
+          0.43744435391988495,
+          0.11847785473641541,
+          0.2092185296252978
+        ]
+      },
+      "MCF7": {
+        "n_params": 3742,
+        "withdrawal_mse": 0.4913727379412374,
+        "withdrawal_r2": -0.7147058536202857,
+        "withdrawal_r": 0.4787647944140285,
+        "top30_withdrawal_mse": 0.20605564481127756,
+        "post_withdrawal_peak_mse": 1.0295866343767126,
+        "per_ligand_wdr_mse": [
+          0.7217417157613172,
+          0.23023598650958735,
+          0.5221405115528076
+        ],
+        "per_ligand_top30_mse": [
+          0.16168282140099177,
+          0.1629575273546804,
+          0.2935265856781605
+        ]
+      },
+      "OVCA420": {
+        "n_params": 3742,
+        "withdrawal_mse": 0.5886656802598171,
+        "withdrawal_r2": 0.6794446449051305,
+        "withdrawal_r": 0.8512542730798219,
+        "top30_withdrawal_mse": 0.5693367633529118,
+        "post_withdrawal_peak_mse": 0.9469995891783033,
+        "per_ligand_wdr_mse": [
+          1.3330493758129531,
+          0.17186577909377812,
+          0.2610818858727202
+        ],
+        "per_ligand_top30_mse": [
+          1.3149295989329557,
+          0.12566116948066436,
+          0.26741952164511534
+        ]
+      }
+    },
+    "latent_ode": {
+      "A549": {
+        "n_params": 3256,
+        "withdrawal_mse": 0.5310335819583053,
+        "withdrawal_r2": 0.4382368199552623,
+        "withdrawal_r": 0.6605219217626116,
+        "top30_withdrawal_mse": 0.4146769931293149,
+        "post_withdrawal_peak_mse": 1.243019711036154,
+        "per_ligand_wdr_mse": [
+          0.8773572846053261,
+          0.31822246146018923,
+          0.3975209998094007
+        ],
+        "per_ligand_top30_mse": [
+          0.583769137057469,
+          0.37181294343017474,
+          0.2884488989003012
+        ]
+      },
+      "DU145": {
+        "n_params": 3256,
+        "withdrawal_mse": 0.3553637138976689,
+        "withdrawal_r2": 0.5124342232341761,
+        "withdrawal_r": 0.7765839252800079,
+        "top30_withdrawal_mse": 0.3126279036544151,
+        "post_withdrawal_peak_mse": 0.5065779105977064,
+        "per_ligand_wdr_mse": [
+          0.6185999249322971,
+          0.1561079123213921,
+          0.29138330443931776
+        ],
+        "per_ligand_top30_mse": [
+          0.5754721933896773,
+          0.13433339592257923,
+          0.22807812165098906
+        ]
+      },
+      "MCF7": {
+        "n_params": 3256,
+        "withdrawal_mse": 0.5938143656814628,
+        "withdrawal_r2": -1.072188565169418,
+        "withdrawal_r": 0.3919417347314871,
+        "top30_withdrawal_mse": 0.22496787719181757,
+        "post_withdrawal_peak_mse": 1.117062829361776,
+        "per_ligand_wdr_mse": [
+          0.8582606462208242,
+          0.17135522456785354,
+          0.7518272262557109
+        ],
+        "per_ligand_top30_mse": [
+          0.22540522345181932,
+          0.11561638051017899,
+          0.33388202761345426
+        ]
+      },
+      "OVCA420": {
+        "n_params": 3256,
+        "withdrawal_mse": 0.5983575024761886,
+        "withdrawal_r2": 0.6741670049538527,
+        "withdrawal_r": 0.8278551689737675,
+        "top30_withdrawal_mse": 0.6122974172110095,
+        "post_withdrawal_peak_mse": 1.0355485723011324,
+        "per_ligand_wdr_mse": [
+          1.351743912026048,
+          0.16426430486144872,
+          0.2790642905410689
+        ],
+        "per_ligand_top30_mse": [
+          1.4997747228108762,
+          0.11148380243504889,
+          0.225633726387103
+        ]
+      }
+    }
+  }
+}

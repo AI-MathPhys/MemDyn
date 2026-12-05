@@ -1,0 +1,19 @@
+\begin{tabular}{lrrrr}
+\toprule
+Template / subgroup / 5-pt policy & Baseline $\uparrow$ & Swap / Selected $\uparrow$ & Gain (pp) $\uparrow$ & Oracle / 98.5\% CI \\
+\midrule
+\textbf{Learned-memory $gW$ (all $96$)} & 78.88\% & \textbf{97.43\%} & +18.55 & 97.78\% \\
+Fixed-rate $gW$ (all $96$) & 77.81\% & \textbf{97.27\%} & +19.45 & 97.78\% \\
+History time basis (all $96$) & 76.52\% & \textbf{97.02\%} & +20.50 & 97.78\% \\
+Oracle templates (all $96$) & 80.15\% & \textbf{97.78\%} & +17.62 & 97.78\% \\
+\midrule
+Subgroup: Aligned signs ($48$) & 82.14\% & \textbf{97.96\%} & +15.82 & 98.20\% \\
+Subgroup: Opposing signs ($48$) & 75.62\% & \textbf{96.90\%} & +21.29 & 97.35\% \\
+Subgroup: Fast opposing ($11$) & 58.60\% & \textbf{90.61\%} & +32.01 & 92.08\% \\
+Subgroup: Biphasic pairs ($16$) & 80.36\% & \textbf{99.59\%} & +19.22 & 99.54\% \\
+\midrule
+5-pt AR(1): Learned $gW$ & 38.63\% & \textbf{40.65\%} & +2.02 & [+1.75, +2.17] \\
+5-pt AR(1): Fixed $gW$ & 38.15\% & \textbf{40.53\%} & +2.38 & [+2.09, +2.51] \\
+5-pt AR(1): History basis & 38.57\% & \textbf{40.50\%} & +1.93 & [+1.71, +2.13] \\
+\bottomrule
+\end{tabular}

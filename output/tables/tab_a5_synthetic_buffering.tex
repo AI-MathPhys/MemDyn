@@ -1,0 +1,20 @@
+\begin{tabular}{llrrrr}
+\toprule
+Kinetic regime & Model & Params & Full MSE $\downarrow$ & Tail MSE $\downarrow$ & Pair ID $\uparrow$ \\
+\midrule
+Occupancy-gated ($n=8$) & Constant $gW$ & 168 & 206.57 & 301.44 & 53.71\% \\
+ & Two-rate $gW$ & 186 & 165.80 & 219.82 & 54.26\% \\
+ & \textbf{MemGRN (ours)} & 274 & \textbf{36.15} & \textbf{39.57} & \textbf{56.08\%} \\
+ & Latent Neural ODE & 1158 & 200.63 & 257.61 & 53.96\% \\
+\midrule
+Mass-action buffer ($n=12$) & Constant $gW$ & 168 & 86.28 & 166.16 & 49.61\% \\
+ & Two-rate $gW$ & 186 & 65.95 & 131.45 & 49.94\% \\
+ & \textbf{MemGRN (ours)} & 274 & \textbf{10.01} & \textbf{14.20} & \textbf{50.16\%} \\
+ & Latent Neural ODE & 1158 & 30.57 & 42.86 & 49.22\% \\
+\midrule
+Constant control ($n=12$) & Constant $gW$ & 168 & \textbf{0.82} & \textbf{0.81} & \textbf{55.00\%} \\
+ & Two-rate $gW$ & 186 & 2.09 & 3.43 & 54.91\% \\
+ & \textbf{MemGRN (ours)} & 274 & 2.04 & 3.06 & 54.91\% \\
+ & Latent Neural ODE & 1158 & 3.12 & 4.08 & 54.80\% \\
+\bottomrule
+\end{tabular}

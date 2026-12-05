@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use this software or reproduce results from the paper, please cite the work below."
+title: "MemDyn: Learning Interacting Dynamical Systems with Source-Isolated Adaptive Memory"
+type: software
+authors:
+  - family-names: "Pélissier"
+    given-names: "Aurélien"
+    email: "aurelien.pelissier.38@gmail.com"
+    orcid: "https://orcid.org/0000-0001-6638-5829"
+repository-code: "https://github.com/AI-MathPhys/MemDyn"
+url: "https://github.com/AI-MathPhys/MemDyn"
+license: MIT
+version: "0.1.0"
+date-released: "2026-12-05"
+preferred-citation:
+  type: article
+  title: "MemDyn: Learning Interacting Dynamical Systems with Source-Isolated Adaptive Memory"
+  authors:
+    - family-names: "Pélissier"
+      given-names: "Aurélien"
+      email: "aurelien.pelissier.38@gmail.com"
+      orcid: "https://orcid.org/0000-0001-6638-5829"
+  year: 2026
+  url: "https://github.com/AI-MathPhys/MemDyn"

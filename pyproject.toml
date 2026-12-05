@@ -1,0 +1,97 @@
+[build-system]
+requires = ["setuptools>=77.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "memdyn"
+dynamic = ["version"]
+description = "MemDyn (Memory-augmented Dynamics): continuous-time interacting network dynamics with source-isolated unit-DC-gain adaptive memory, explicit interaction weights, and orthogonal latent corrections in JAX."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+authors = [
+  {name = "Aurélien Pélissier", email = "aurelien.pelissier.38@gmail.com"},
+]
+keywords = [
+  "dynamical-systems",
+  "neural-ode",
+  "state-space-models",
+  "non-markovian",
+  "adaptive-memory",
+  "hysteresis",
+  "causal-discovery",
+  "system-identification",
+  "interacting-networks",
+  "perturb-seq",
+  "gene-regulatory-networks",
+  "liquid-time-constant",
+  "jax",
+]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Science/Research",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+  "Topic :: Scientific/Engineering :: Mathematics",
+  "Topic :: Scientific/Engineering :: Physics",
+  "Topic :: Scientific/Engineering :: Bio-Informatics",
+]
+dependencies = [
+  "jax>=0.4.25",
+  "numpy>=1.26",
+  "scipy>=1.12",
+]
+
+[project.optional-dependencies]
+# Dataset loaders, paper benchmark scripts, and figure/table generation (experiments/).
+experiments = [
+  "matplotlib>=3.8",
+  "pandas>=2.1",
+  "pyarrow>=14.0",
+  "requests>=2.31",
+  "scikit-learn>=1.4",
+  "anndata>=0.10",
+]
+# Testing, linting, packaging, and release verification.
+dev = [
+  "pytest>=8.0",
+  "ruff>=0.4",
+  "build>=1.2",
+  "twine>=5.0",
+]
+all = ["memdyn[experiments,dev]"]
+
+[project.scripts]
+memdyn-info = "memdyn.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/AI-MathPhys/MemDyn"
+Repository = "https://github.com/AI-MathPhys/MemDyn"
+Issues = "https://github.com/AI-MathPhys/MemDyn/issues"
+Paper = "https://github.com/AI-MathPhys/MemDyn/blob/main/manuscript/MemDyn_manuscript.pdf"
+Reproducibility = "https://github.com/AI-MathPhys/MemDyn/blob/main/REPRODUCIBILITY.md"
+
+[tool.setuptools.dynamic]
+version = {attr = "memdyn.__version__"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["memdyn*"]
+
+[tool.setuptools.package-data]
+memdyn = ["py.typed"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+pythonpath = ["src", "."]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
