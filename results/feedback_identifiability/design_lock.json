@@ -1,0 +1,61 @@
+{
+  "benchmark": "feedback_and_pairwise_identifiability_theorem1_ii",
+  "n_genes": 12,
+  "n_regulators": 8,
+  "world_seeds": [
+    7001,
+    7002,
+    7003,
+    7004,
+    7005,
+    7006,
+    7007,
+    7008,
+    7009,
+    7010,
+    7011,
+    7012
+  ],
+  "sweep_feedback_rho": [
+    0.1,
+    0.25,
+    0.4,
+    0.55,
+    0.7,
+    0.85
+  ],
+  "sweep_feedback_kd": 0.15,
+  "sweep_feedback_noise": 0.005,
+  "sweep_noise_sd": [
+    0.0,
+    0.002,
+    0.005,
+    0.01,
+    0.02,
+    0.05,
+    0.1
+  ],
+  "sweep_noise_rho": 0.7,
+  "sweep_noise_kd": 0.2,
+  "sweep_kd_amp": [
+    0.05,
+    0.1,
+    0.2,
+    0.4,
+    0.65,
+    0.85,
+    1.0
+  ],
+  "sweep_kd_rho": 0.65,
+  "sweep_kd_noise": 0.005,
+  "pairwise_noise_sd": [
+    0.0,
+    0.001,
+    0.002,
+    0.005,
+    0.01,
+    0.02,
+    0.05
+  ],
+  "pairwise_feedback_rho": 0.65
+}

@@ -53,6 +53,13 @@ GROUPS: dict[str, list[tuple[str, str]]] = {
         ("run_sensitivity_ablations.py", "Channel count R, observation noise sigma & irregular time-point dropout ablations"),
         ("export_trajectory_examples.py", "Continuous-time trajectory exports for mechanism comparison panels"),
     ],
+    "theory_validation": [
+        ("run_feedback_identifiability.py", "Theorem 1(ii) & App. A.5: direct & pairwise interaction recovery under feedback and noise"),
+        ("run_yeast_asymmetry_control.py", "Proposition 2: complementarity-constrained adaptive MemDyn control on yeast Msn2"),
+        ("run_channel_disambiguation.py", "Proposition 3 & App. A.9: resolving ambiguous channel decompositions via a second source"),
+        ("run_expressivity_rank_boundary.py", "Proposition 4 & App. A.10: rank-one pairwise expressivity boundary vs. multi-summary readout"),
+        ("build_theory_validation_figure.py", "Build 6-panel supplementary theory-validation figure (PDF/SVG/PNG)"),
+    ],
     "biology": [
         ("run_hipsc_closed_loop.py", "Longitudinal human iPSC CRISPR Perturb-seq (GSE213069, 23 TFs x 103 genes + ChIP-Atlas)"),
         ("run_msn2_joint_and_transfer.py", "Yeast Msn2 2x2 cross-readout swaps & LOPO shared-filter transfer"),

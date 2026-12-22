@@ -1,0 +1,41 @@
+{
+  "benchmark": "rank_one_pairwise_expressivity_boundary_proposition4",
+  "true_ranks": [
+    1,
+    2,
+    4
+  ],
+  "seeds": [
+    101,
+    202,
+    303
+  ],
+  "models": [
+    {
+      "name": "memdyn_R3_Q1",
+      "n_channels": 3,
+      "n_summaries": 1
+    },
+    {
+      "name": "memdyn_R6_Q1",
+      "n_channels": 6,
+      "n_summaries": 1
+    },
+    {
+      "name": "memdyn_R12_Q1",
+      "n_channels": 12,
+      "n_summaries": 1
+    },
+    {
+      "name": "memdyn_gen_R6_Q2",
+      "n_channels": 6,
+      "n_summaries": 2
+    },
+    {
+      "name": "memdyn_gen_R6_Q4",
+      "n_channels": 6,
+      "n_summaries": 4
+    }
+  ],
+  "probe_grid_size": 8
+}

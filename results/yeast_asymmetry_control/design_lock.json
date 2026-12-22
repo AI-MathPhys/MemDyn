@@ -1,0 +1,51 @@
+{
+  "benchmark": "yeast_msn2_kinetic_asymmetry_complementarity_control",
+  "primary_promoters": [
+    "ALD3",
+    "DCS2",
+    "DDR2",
+    "HXK1",
+    "SIP18",
+    "TKL2"
+  ],
+  "all_promoters": [
+    "ALD3",
+    "DCS2",
+    "DDR2",
+    "HXK1",
+    "RTN2",
+    "SIP18",
+    "TKL2"
+  ],
+  "slow_promoters": [
+    "ALD3",
+    "DDR2",
+    "SIP18",
+    "TKL2"
+  ],
+  "fast_promoters": [
+    "DCS2",
+    "HXK1"
+  ],
+  "readout_seeds": [
+    416,
+    819
+  ],
+  "n_starts_per_readout_seed": 3,
+  "substeps_per_knot": 4,
+  "total_updates": 1600,
+  "step_amplitudes": [
+    0.4,
+    0.6,
+    0.8
+  ],
+  "models": [
+    "constant",
+    "comp_memory_a0.8",
+    "std_memory",
+    "comp_both_a0.8",
+    "std_both",
+    "comp_memory_a0.4",
+    "comp_memory_a0.6"
+  ]
+}
