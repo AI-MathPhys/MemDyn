@@ -1,6 +1,6 @@
 """Sensitivity & Robustness Ablations: Channel Count R, Measurement Noise, & Irregular Dropout.
 
-Runs locked robustness checks on 6 out-of-class 8-TF cooperative worlds comparing MemGRN
+Runs locked robustness checks on 6 out-of-class 8-TF cooperative worlds comparing MemDyn
 against Source-Local LTC and Coupled Adaptive across:
   1. Channel bank size R in {1, 2, 3, 5}.
   2. Observation noise sigma in {0.015, 0.05, 0.10, 0.15}.
@@ -107,20 +107,20 @@ def main() -> None:
     seeds = list(range(6001, 6007))  # 6 cooperative worlds
     jobs: list[tuple[str, str, int, str, int, float, float]] = []
 
-    # Axis 1: Channel count R in {1, 2, 3, 5} for MemGRN
+    # Axis 1: Channel count R in {1, 2, 3, 5} for MemDyn
     for r_ch in (1, 2, 3, 5):
         for s in seeds:
-            jobs.append(("channels", f"R={r_ch}", s, "memgrn", r_ch, 0.015, 0.0))
+            jobs.append(("channels", f"R={r_ch}", s, "memdyn", r_ch, 0.015, 0.0))
 
     # Axis 2: Noise robustness sigma in {0.015, 0.05, 0.10, 0.15}
     for sig in (0.015, 0.05, 0.10, 0.15):
-        for fam in ("memgrn", "ltc_local", "coupled_adaptive"):
+        for fam in ("memdyn", "ltc_local", "coupled_adaptive"):
             for s in seeds:
                 jobs.append(("noise", f"sigma={sig:.3f}", s, fam, 3, sig, 0.0))
 
     # Axis 3: Irregular random time-point dropout in {0%, 25%, 50%}
     for dr in (0.0, 0.25, 0.50):
-        for fam in ("memgrn", "ltc_local", "coupled_adaptive"):
+        for fam in ("memdyn", "ltc_local", "coupled_adaptive"):
             for s in seeds:
                 jobs.append(("dropout", f"drop={int(100*dr)}%", s, fam, 3, 0.015, dr))
 

@@ -1,4 +1,4 @@
-"""Tests for the high-level `memdyn` public API, serialization, aliases, CLI, and guards."""
+"""Tests for the high-level `memdyn` public API, serialization, model families, CLI, and guards."""
 
 import os
 from pathlib import Path
@@ -23,27 +23,28 @@ from memdyn import (
 from memdyn.cli import main as cli_main
 
 
-def test_version_clean_exports_and_deprecated_aliases() -> None:
+def test_public_names_and_model_families() -> None:
     assert memdyn.__version__ == "1.0.1"
-    assert all("memgrn" not in sym.lower() for sym in memdyn.__all__)
-
-    with pytest.warns(DeprecationWarning, match="MemDynConfig"):
-        assert memdyn.MemGRNConfig is MemDynConfig
+    assert all(hasattr(memdyn, name) for name in memdyn.__all__)
+    assert MemDynConfig.__name__ == "MemDynConfig"
+    assert memdyn.MemDynParams.__name__ == "MemDynParams"
+    assert memdyn.rollout_memdyn_rk4.__name__ == "rollout_memdyn_rk4"
+    assert memdyn.fit_two_stage_memdyn_ortho.__name__ == "fit_two_stage_memdyn_ortho"
     with pytest.raises(AttributeError):
         _ = memdyn.NonExistentMemDynSymbol
 
     ltc = verify_unit_dc_gain_and_second_order_vs_local_ltc()
-    with pytest.warns(DeprecationWarning, match="memdyn_amplitude_gain_max_error"):
-        assert ltc.memgrn_amplitude_gain_max_error == ltc.memdyn_amplitude_gain_max_error
+    assert ltc.memdyn_amplitude_gain_max_error < 1e-8
+    for family in (DynamicalModelFamily, ClosedLoopModelFamily):
+        assert len(family.__members__) == len(family)
+        for model in family:
+            assert family(model.value) is model
+        with pytest.raises(ValueError):
+            family("unknown_model")
 
-    assert DynamicalModelFamily.MEMDYN.value == "memdyn"
-    assert DynamicalModelFamily.MEMGRN is DynamicalModelFamily.MEMDYN
     assert DynamicalModelFamily("memdyn") is DynamicalModelFamily.MEMDYN
-    assert DynamicalModelFamily("memgrn") is DynamicalModelFamily.MEMDYN
-    assert DynamicalModelFamily("memgrn_ortho") is DynamicalModelFamily.MEMDYN_ORTHO
-    assert ClosedLoopModelFamily.MEMDYN.value == "cl_memdyn"
-    assert ClosedLoopModelFamily.MEMGRN is ClosedLoopModelFamily.MEMDYN
-    assert ClosedLoopModelFamily("cl_memgrn") is ClosedLoopModelFamily.MEMDYN
+    assert DynamicalModelFamily("memdyn_ortho") is DynamicalModelFamily.MEMDYN_ORTHO
+    assert ClosedLoopModelFamily("cl_memdyn") is ClosedLoopModelFamily.MEMDYN
 
 
 def test_linear_hysteresis_gauge_invariance() -> None:

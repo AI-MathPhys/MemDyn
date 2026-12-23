@@ -1,8 +1,8 @@
 {
-  "design_sha256": "dd6c08f47793f42c8dad4fff9d107613629b491b8c449ac446d2b5ac7fe8bbb0",
+  "design_sha256": "105e77a03980c2da16f58d1be89a56b42a768de63d7f295782d7ae5d68b4f3ad",
   "elapsed_seconds": 523.3342714309692,
   "summary": {
-    "cl_memgrn": {
+    "cl_memdyn": {
       "n_params": 7131,
       "unseen_ko_mse": 0.7008607400356157,
       "unseen_ko_mse_se": 0.12437976349312234,

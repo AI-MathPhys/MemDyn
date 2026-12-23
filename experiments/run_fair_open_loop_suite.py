@@ -1,26 +1,26 @@
 """Strictly Equal-Budget Fair Open-Loop Benchmark Suite (Addressing R1-M1/M6/M7 & R2-M1..M7).
 
-Runs ALL open-loop benchmarks under strictly identical validation budgets (zero MEMGRN-only
+Runs ALL open-loop benchmarks under strictly identical validation budgets (zero MEMDYN-only
 shrinkage-grid inflation), diagonal-free cooperativity, matched cooperativity (+Gamma) across
 all source-isolated architectures, the new Depthwise (source-isolated) Selective SSM ablation,
-a genuinely jointly trained unprojected cofactor ODE (MEMGRN_UNPROJ), uniform single-backbone
-MemGRN-Ortho (LATENT_ODE Stage 2, global scalar beta, no multi-family ensemble), both Stage-1
+a genuinely jointly trained unprojected cofactor ODE (MEMDYN_UNPROJ), uniform single-backbone
+MemDyn-Ortho (LATENT_ODE Stage 2, global scalar beta, no multi-family ensemble), both Stage-1
 and full-model counterfactual attribution audits, and two-sided Holm-Bonferroni Wilcoxon tests:
 
   1. Locked 4-Season UCI Beijing Air Quality (raw u AND anchored Delta u = u(t) - u(0),
      506 episodes, plus 6-driver Partial Observability).
   2. Equal-Budget 24-World Multi-TF Correlation-Shift (12 additive + 12 cooperative) with
-     matched +Gamma controls across MemGRN, Local Constant, Source-Local LTC, & Depthwise SSM.
-  3. Ground-Truth 6-of-8 Partial Observability (12 worlds) comparing MemGRN, true joint
-     MEMGRN_UNPROJ, uniform two-stage MemGRN-Ortho, and joint Col-Proj MemGRN-Ortho on BOTH
+     matched +Gamma controls across MemDyn, Local Constant, Source-Local LTC, & Depthwise SSM.
+  3. Ground-Truth 6-of-8 Partial Observability (12 worlds) comparing MemDyn, true joint
+     MEMDYN_UNPROJ, uniform two-stage MemDyn-Ortho, and joint Col-Proj MemDyn-Ortho on BOTH
      Stage-1 observed-branch AND full-model attribution + Part B LTC/Depthwise-SSM separation.
   4. Clean Human EMT Withdrawal (GSE147405, strict source-cell-line-only TF selection, equal
-     8-trial budget, uniform single-spec MemGRN-Ortho with direct Stage-1 CollecTRI/ChIP).
+     8-trial budget, uniform single-spec MemDyn-Ortho with direct Stage-1 CollecTRI/ChIP).
   5. Equal-Budget Binance 16-Asset & 14-Altcoin Partial Observability (all ODEs + Depthwise SSM
-     + Discrete DLinear/GRU/Transformer + uniform MemGRN-Ortho & joint MEMGRN_UNPROJ).
+     + Discrete DLinear/GRU/Transformer + uniform MemDyn-Ortho & joint MEMDYN_UNPROJ).
   6. Equal-Budget Yeast Msn2 Joint Models (16 single pulses -> 10 pulse trains) transparently
-     reporting CV-selected asymmetric memgrn, memgrn_sym, Depthwise SSM, and x/10 train wins.
-  7. Complete S=8..512 Scaling Benchmark (dense MemGRN, rank-24 MemGRN, rank-24 Depthwise SSM,
+     reporting CV-selected asymmetric memdyn, memdyn_sym, Depthwise SSM, and x/10 train wins.
+  7. Complete S=8..512 Scaling Benchmark (dense MemDyn, rank-24 MemDyn, rank-24 Depthwise SSM,
      Coupled Adaptive, Coupled LTC reporting mem_params, total_params, and ms/step).
 """
 
@@ -55,7 +55,7 @@ from memdyn.baselines import (  # noqa: E402
     build_closed_loop_jax_rollout,
     counterfactual_source_attribution,
     fit_dynamical_model,
-    fit_two_stage_memgrn_ortho,
+    fit_two_stage_memdyn_ortho,
 )
 from memdyn.cross_domain_datasets import (  # noqa: E402
     load_beijing_air_quality,
@@ -144,8 +144,8 @@ def _two_sided_holm_stats(ref: np.ndarray, others: dict[str, np.ndarray]) -> dic
 # Task 1: Locked 4-Season Beijing Air Quality (Raw u AND Anchored Delta u)
 # =============================================================================
 BQ_MODELS = (
-    ("memgrn", "memgrn", 6, True),
-    ("memgrn_additive", "memgrn_additive", None, False),
+    ("memdyn", "memdyn", 6, True),
+    ("memdyn_additive", "memdyn_additive", None, False),
     ("local_const_coop", "local_const", 6, True),
     ("local_const", "local_const", None, False),
     ("ltc_local_coop", "ltc_local", 6, True),
@@ -165,9 +165,9 @@ BQ_MODELS = (
 )
 
 BQ_PO_MODELS = (
-    ("memgrn", "memgrn", 6, True),
-    ("memgrn_ortho", "memgrn_ortho_2stage", 6, True),
-    ("memgrn_unproj", "memgrn_unproj", 6, True),
+    ("memdyn", "memdyn", 6, True),
+    ("memdyn_ortho", "memdyn_ortho_2stage", 6, True),
+    ("memdyn_unproj", "memdyn_unproj", 6, True),
     ("depthwise_ssm_coop", "depthwise_ssm", 6, True),
     ("local_const_coop", "local_const", 6, True),
     ("latent_ode", "latent_ode", None, False),
@@ -241,9 +241,9 @@ def _run_beijing_job(job: tuple) -> tuple[str, int, str, dict]:
             a_f = discrete_counterfactual_attribution(fit_d.predict_fn, te_uo[:16])
             attr_full_mag = np.sqrt(np.mean(a_f[:, :, 1:, :] ** 2, axis=(1, 2)))
             attr_obs_mag = attr_full_mag
-    elif fam_str == "memgrn_ortho_2stage":
+    elif fam_str == "memdyn_ortho_2stage":
         base_spec = ModelSpec(
-            family=DynamicalModelFamily.MEMGRN,
+            family=DynamicalModelFamily.MEMDYN,
             n_sources=n_s,
             n_targets=n_t,
             n_channels=3,
@@ -271,9 +271,9 @@ def _run_beijing_job(job: tuple) -> tuple[str, int, str, dict]:
             total_updates=500,
             lr_max=0.007,
         )
-        # Uniform single-spec MemGRN-Ortho: single LATENT_ODE Stage 2, global scalar beta
-        fitted = fit_two_stage_memgrn_ortho(
-            base_memgrn=base_fit,
+        # Uniform single-spec MemDyn-Ortho: single LATENT_ODE Stage 2, global scalar beta
+        fitted = fit_two_stage_memdyn_ortho(
+            base_memdyn=base_fit,
             train_stage_u=tr_u,
             train_y=tr_y,
             train_mask=tr_m,
@@ -359,11 +359,11 @@ def _run_beijing_job(job: tuple) -> tuple[str, int, str, dict]:
 # Task 2: Equal-Budget 24-World Multi-TF with Matched +Gamma & Depthwise SSM
 # =============================================================================
 MTF_MODELS = (
-    ("memgrn", DynamicalModelFamily.MEMGRN, True),
+    ("memdyn", DynamicalModelFamily.MEMDYN, True),
     ("local_const_coop", DynamicalModelFamily.LOCAL_CONST, True),
     ("ltc_local_coop", DynamicalModelFamily.LTC_LOCAL, True),
     ("depthwise_ssm_coop", DynamicalModelFamily.DEPTHWISE_SSM, True),
-    ("memgrn_additive", DynamicalModelFamily.MEMGRN_ADDITIVE, False),
+    ("memdyn_additive", DynamicalModelFamily.MEMDYN_ADDITIVE, False),
     ("local_const", DynamicalModelFamily.LOCAL_CONST, False),
     ("ltc_local", DynamicalModelFamily.LTC_LOCAL, False),
     ("depthwise_ssm", DynamicalModelFamily.DEPTHWISE_SSM, False),
@@ -445,7 +445,7 @@ def _run_mtf_world(job: tuple[int, str]) -> dict:
 
 
 # =============================================================================
-# Task 3: Ground-Truth 6-of-8 Partial Observability (True Joint MEMGRN_UNPROJ!)
+# Task 3: Ground-Truth 6-of-8 Partial Observability (True Joint MEMDYN_UNPROJ!)
 # =============================================================================
 def _run_po6of8_world(job: tuple[int, str]) -> dict:
     seed, regime = job
@@ -468,9 +468,9 @@ def _run_po6of8_world(job: tuple[int, str]) -> dict:
     specs = {
         "local_const": ModelSpec(family=DynamicalModelFamily.LOCAL_CONST, n_sources=6, n_targets=24, n_channels=3, use_cooperativity=True),
         "depthwise_ssm": ModelSpec(family=DynamicalModelFamily.DEPTHWISE_SSM, n_sources=6, n_targets=24, n_channels=3, use_cooperativity=True),
-        "memgrn": ModelSpec(family=DynamicalModelFamily.MEMGRN, n_sources=6, n_targets=24, n_channels=3, hidden_width=5, use_cooperativity=True),
-        "memgrn_unproj": ModelSpec(family=DynamicalModelFamily.MEMGRN_UNPROJ, n_sources=6, n_targets=24, n_channels=3, hidden_width=5, ortho_dim=14, use_cooperativity=True),
-        "memgrn_ortho_joint": ModelSpec(family=DynamicalModelFamily.MEMGRN_ORTHO, n_sources=6, n_targets=24, n_channels=3, hidden_width=5, ortho_dim=14, use_cooperativity=False),
+        "memdyn": ModelSpec(family=DynamicalModelFamily.MEMDYN, n_sources=6, n_targets=24, n_channels=3, hidden_width=5, use_cooperativity=True),
+        "memdyn_unproj": ModelSpec(family=DynamicalModelFamily.MEMDYN_UNPROJ, n_sources=6, n_targets=24, n_channels=3, hidden_width=5, ortho_dim=14, use_cooperativity=True),
+        "memdyn_ortho_joint": ModelSpec(family=DynamicalModelFamily.MEMDYN_ORTHO, n_sources=6, n_targets=24, n_channels=3, hidden_width=5, ortho_dim=14, use_cooperativity=False),
         "perturb_ode": ModelSpec(family=DynamicalModelFamily.PERTURB_ODE, n_sources=6, n_targets=24, module_dim=14),
         "latent_ode": ModelSpec(family=DynamicalModelFamily.LATENT_ODE, n_sources=6, n_targets=24, latent_dim=14),
     }
@@ -493,9 +493,9 @@ def _run_po6of8_world(job: tuple[int, str]) -> dict:
             total_updates=950,
             lr_max=0.009,
         )
-    # Uniform single-spec two-stage MemGRN-Ortho (LATENT_ODE Stage 2, global scalar beta)
-    fits["memgrn_ortho_2stage"] = fit_two_stage_memgrn_ortho(
-        base_memgrn=fits["memgrn"],
+    # Uniform single-spec two-stage MemDyn-Ortho (LATENT_ODE Stage 2, global scalar beta)
+    fits["memdyn_ortho_2stage"] = fit_two_stage_memdyn_ortho(
+        base_memdyn=fits["memdyn"],
         train_stage_u=tr_u6,
         train_y=tr_y,
         train_mask=tr_m,
@@ -513,7 +513,7 @@ def _run_po6of8_world(job: tuple[int, str]) -> dict:
         per_target_blend=False,
     )
 
-    pure_eff = counterfactual_source_attribution(fits["memgrn"].predict_fn, te_u6, None)
+    pure_eff = counterfactual_source_attribution(fits["memdyn"].predict_fn, te_u6, None)
     pure_norm = float(np.linalg.norm(pure_eff)) + 1e-12
     out = {}
     for mk, ft in fits.items():
@@ -540,17 +540,17 @@ def _run_po6of8_world(job: tuple[int, str]) -> dict:
             "full_model_gt_attr_rmse": full_rmse,
             "full_model_gt_edge_ap": full_ap,
             "full_model_gt_edge_auroc": full_auroc,
-            "full_model_drift_vs_memgrn": full_drift,
+            "full_model_drift_vs_memdyn": full_drift,
             "obs_branch_gt_attr_rmse": obs_rmse,
             "obs_branch_gt_edge_ap": obs_ap,
             "obs_branch_gt_edge_auroc": obs_auroc,
-            "obs_branch_drift_vs_memgrn": obs_drift,
+            "obs_branch_drift_vs_memdyn": obs_drift,
         }
     return {"seed": seed, "regime": regime, "models": out}
 
 
 def _run_ltc_and_dssm_separation() -> dict:
-    """Part B: Parameter-matched MemGRN vs Source-Local LTC vs Depthwise SSM vs Local Const."""
+    """Part B: Parameter-matched MemDyn vs Source-Local LTC vs Depthwise SSM vs Local Const."""
     rng = np.random.default_rng(20261121)
     n_src, n_tgt, dt, n_steps, obs_stride = 4, 12, 0.05, 120, 4
     d_true = np.zeros((n_src, n_tgt), dtype=np.float64)
@@ -608,7 +608,7 @@ def _run_ltc_and_dssm_separation() -> dict:
     tr_m[:, 0, :], va_m[:, 0, :] = 0.0, 0.0
 
     specs = {
-        "memgrn_matched": ModelSpec(family=DynamicalModelFamily.MEMGRN_ADDITIVE, n_sources=4, n_targets=12, n_channels=2, hidden_width=4),
+        "memdyn_matched": ModelSpec(family=DynamicalModelFamily.MEMDYN_ADDITIVE, n_sources=4, n_targets=12, n_channels=2, hidden_width=4),
         "ltc_local_matched": ModelSpec(family=DynamicalModelFamily.LTC_LOCAL, n_sources=4, n_targets=12, n_channels=3),
         "depthwise_ssm_matched": ModelSpec(family=DynamicalModelFamily.DEPTHWISE_SSM, n_sources=4, n_targets=12, n_channels=3),
         "local_const_matched": ModelSpec(family=DynamicalModelFamily.LOCAL_CONST, n_sources=4, n_targets=12, n_channels=3),
@@ -639,9 +639,9 @@ def _run_ltc_and_dssm_separation() -> dict:
 # Task 4: Clean Equal-Budget Human EMT Withdrawal (GSE147405)
 # =============================================================================
 EMT_MODELS = (
-    ("memgrn_ortho", "memgrn_ortho_2stage", 6, True),
-    ("memgrn", "memgrn", 6, True),
-    ("memgrn_additive", "memgrn_additive", None, False),
+    ("memdyn_ortho", "memdyn_ortho_2stage", 6, True),
+    ("memdyn", "memdyn", 6, True),
+    ("memdyn_additive", "memdyn_additive", None, False),
     ("local_const_coop", "local_const", 6, True),
     ("ltc_local_coop", "ltc_local", 6, True),
     ("depthwise_ssm_coop", "depthwise_ssm", 6, True),
@@ -719,9 +719,9 @@ def _run_emt_job(job: tuple) -> tuple[str, str, dict]:
     # Strictly EQUAL 8-trial validation budget for EVERY model (2 seeds x 4 regs)
     seeds = (101, 202)
     reg_grid = (1e-4, 1e-3, 1e-2, 5e-2)
-    if fam_str == "memgrn_ortho_2stage":
+    if fam_str == "memdyn_ortho_2stage":
         base_spec = ModelSpec(
-            family=DynamicalModelFamily.MEMGRN, n_sources=12, n_targets=len(tgt_idx),
+            family=DynamicalModelFamily.MEMDYN, n_sources=12, n_targets=len(tgt_idx),
             n_channels=3, hidden_width=5, coop_rank=coop_rank, use_cooperativity=True,
             base_rates=(0.6, 2.0, 5.5), rate_min=0.05, rate_max=8.0,
         )
@@ -731,8 +731,8 @@ def _run_emt_job(job: tuple) -> tuple[str, str, dict]:
             seeds=seeds, reg_grid=reg_grid, gate_shrinkage_grid=(1.0,), hysteresis_shrinkage_grid=(1.0,),
             total_updates=900, lr_max=0.008,
         )
-        fitted = fit_two_stage_memgrn_ortho(
-            base_memgrn=base_fit, train_stage_u=u_all, train_y=y31, train_mask=tr_m31,
+        fitted = fit_two_stage_memdyn_ortho(
+            base_memdyn=base_fit, train_stage_u=u_all, train_y=y31, train_mask=tr_m31,
             val_stage_u=u_all, val_y=y31, val_mask=va_m31, dt=dt_days, obs_stride=2,
             latent_dim=14, seeds=seeds, reg_grid=reg_grid, total_updates=800, lr_max=0.007,
             residual_families=(DynamicalModelFamily.LATENT_ODE,), per_target_blend=False,
@@ -783,8 +783,8 @@ def _run_emt_job(job: tuple) -> tuple[str, str, dict]:
 # Task 5: Equal-Budget Binance 16-Asset & 14-Altcoin PO
 # =============================================================================
 FIN_MODELS = (
-    ("memgrn", "memgrn", 8, True),
-    ("memgrn_additive", "memgrn_additive", None, False),
+    ("memdyn", "memdyn", 8, True),
+    ("memdyn_additive", "memdyn_additive", None, False),
     ("local_const_coop", "local_const", 8, True),
     ("ltc_local_coop", "ltc_local", 8, True),
     ("depthwise_ssm_coop", "depthwise_ssm", 8, True),
@@ -801,9 +801,9 @@ FIN_MODELS = (
 )
 
 FIN_PO_MODELS = (
-    ("memgrn", "memgrn", 8, True),
-    ("memgrn_ortho", "memgrn_ortho_2stage", 8, True),
-    ("memgrn_unproj", "memgrn_unproj", 8, True),
+    ("memdyn", "memdyn", 8, True),
+    ("memdyn_ortho", "memdyn_ortho_2stage", 8, True),
+    ("memdyn_unproj", "memdyn_unproj", 8, True),
     ("depthwise_ssm_coop", "depthwise_ssm", 8, True),
     ("local_const_coop", "local_const", 8, True),
     ("latent_ode", "latent_ode", None, False),
@@ -848,9 +848,9 @@ def _run_fin_job(job: tuple) -> tuple[bool, str, dict]:
         )
         pred = fit_d.predict_fn(te_uo)
         n_params = fit_d.n_params
-    elif fam_str == "memgrn_ortho_2stage":
+    elif fam_str == "memdyn_ortho_2stage":
         base_spec = ModelSpec(
-            family=DynamicalModelFamily.MEMGRN, n_sources=n_s, n_targets=n_s,
+            family=DynamicalModelFamily.MEMDYN, n_sources=n_s, n_targets=n_s,
             n_channels=3, hidden_width=5, coop_rank=coop_rank, use_cooperativity=True,
             base_rates=(0.2, 0.8, 2.5), rate_min=0.05, rate_max=5.0,
         )
@@ -860,8 +860,8 @@ def _run_fin_job(job: tuple) -> tuple[bool, str, dict]:
             seeds=seeds, reg_grid=reg_grid, gate_shrinkage_grid=(1.0,), hysteresis_shrinkage_grid=(1.0,),
             total_updates=550, lr_max=0.006,
         )
-        fitted = fit_two_stage_memgrn_ortho(
-            base_memgrn=base_fit, train_stage_u=tr_u, train_y=tr_y, train_mask=tr_m,
+        fitted = fit_two_stage_memdyn_ortho(
+            base_memdyn=base_fit, train_stage_u=tr_u, train_y=tr_y, train_mask=tr_m,
             val_stage_u=va_u, val_y=va_y, val_mask=va_m, dt=0.25, obs_stride=2,
             latent_dim=16, seeds=seeds, reg_grid=reg_grid, total_updates=450, lr_max=0.006,
             residual_families=(DynamicalModelFamily.LATENT_ODE,), per_target_blend=False,
@@ -902,8 +902,8 @@ def _run_fin_job(job: tuple) -> tuple[bool, str, dict]:
 # Task 6: Equal-Budget Yeast Msn2 Joint Models + Depthwise SSM (CV Transparent)
 # =============================================================================
 YEAST_MODELS = (
-    "memgrn",
-    "memgrn_sym",
+    "memdyn",
+    "memdyn_sym",
     "local_const",
     "ltc_local",
     "depthwise_ssm",
@@ -1025,8 +1025,8 @@ def _run_complete_scaling() -> list[dict]:
         )
         row = {"n_tfs": s_tf, "n_genes": n_g}
         configs = [
-            ("memgrn_dense", ClosedLoopSpec(family=ClosedLoopModelFamily.MEMGRN, n_genes=n_g, regulator_indices=reg_idx, use_cooperativity=True, coop_rank=8, n_channels=3, hidden_width=4)),
-            ("memgrn_rank24", ClosedLoopSpec(family=ClosedLoopModelFamily.MEMGRN, n_genes=n_g, regulator_indices=reg_idx, use_cooperativity=True, coop_rank=8, readout_rank=24, n_channels=3, hidden_width=4)),
+            ("memdyn_dense", ClosedLoopSpec(family=ClosedLoopModelFamily.MEMDYN, n_genes=n_g, regulator_indices=reg_idx, use_cooperativity=True, coop_rank=8, n_channels=3, hidden_width=4)),
+            ("memdyn_rank24", ClosedLoopSpec(family=ClosedLoopModelFamily.MEMDYN, n_genes=n_g, regulator_indices=reg_idx, use_cooperativity=True, coop_rank=8, readout_rank=24, n_channels=3, hidden_width=4)),
             ("depthwise_ssm_rank24", ClosedLoopSpec(family=ClosedLoopModelFamily.DEPTHWISE_SSM, n_genes=n_g, regulator_indices=reg_idx, use_cooperativity=True, coop_rank=8, readout_rank=24, n_channels=3)),
             ("coupled_adaptive", ClosedLoopSpec(family=ClosedLoopModelFamily.COUPLED_ADAPTIVE, n_genes=n_g, regulator_indices=reg_idx, n_channels=3, hidden_width=4)),
             ("coupled_ltc", ClosedLoopSpec(family=ClosedLoopModelFamily.LTC_COUPLED, n_genes=n_g, regulator_indices=reg_idx, latent_dim=min(3 * s_tf, 768))),
@@ -1102,20 +1102,20 @@ def main() -> None:
                 entry["_attr_full"] = np.mean([np.asarray(fd["attr_full_mag"]) for fd in fl], axis=0)
             summ[mk] = entry
         if mode == "po6":
-            ref_a = summ["memgrn"]["_attr_obs"]
+            ref_a = summ["memdyn"]["_attr_obs"]
             rn = float(np.linalg.norm(ref_a)) + 1e-12
             for mk in model_keys:
                 ao = summ[mk].pop("_attr_obs")
                 af = summ[mk].pop("_attr_full")
-                summ[mk]["stage1_drift_vs_memgrn"] = float(np.linalg.norm(ao - ref_a) / rn)
-                summ[mk]["full_model_drift_vs_memgrn"] = float(np.linalg.norm(af - ref_a) / rn)
+                summ[mk]["stage1_drift_vs_memdyn"] = float(np.linalg.norm(ao - ref_a) / rn)
+                summ[mk]["full_model_drift_vs_memdyn"] = float(np.linalg.norm(af - ref_a) / rn)
         stats = _two_sided_holm_stats(ep_map[ref_key], {k: v for k, v in ep_map.items() if k != ref_key})
         return {"summary": summ, "holm_two_sided_vs_" + ref_key: stats}
 
     bq_results = {
-        "raw_u_4season": _agg_bq("raw_u", [m[0] for m in BQ_MODELS], "memgrn"),
-        "delta_u_4season": _agg_bq("delta_u", [m[0] for m in BQ_MODELS], "memgrn"),
-        "po6_4season": _agg_bq("po6", [m[0] for m in BQ_PO_MODELS], "memgrn_ortho"),
+        "raw_u_4season": _agg_bq("raw_u", [m[0] for m in BQ_MODELS], "memdyn"),
+        "delta_u_4season": _agg_bq("delta_u", [m[0] for m in BQ_MODELS], "memdyn"),
+        "po6_4season": _agg_bq("po6", [m[0] for m in BQ_PO_MODELS], "memdyn_ortho"),
     }
 
     # 2. Multi-TF 24-world fair
@@ -1145,8 +1145,8 @@ def main() -> None:
             }
         mtf_summary[regime] = {
             "means": means,
-            "holm_mse_vs_memgrn": _two_sided_holm_stats(mse_vecs["memgrn"], {k: v for k, v in mse_vecs.items() if k != "memgrn"}),
-            "holm_attr_vs_memgrn": _two_sided_holm_stats(attr_vecs["memgrn"], {k: v for k, v in attr_vecs.items() if k != "memgrn"}),
+            "holm_mse_vs_memdyn": _two_sided_holm_stats(mse_vecs["memdyn"], {k: v for k, v in mse_vecs.items() if k != "memdyn"}),
+            "holm_attr_vs_memdyn": _two_sided_holm_stats(attr_vecs["memdyn"], {k: v for k, v in attr_vecs.items() if k != "memdyn"}),
         }
 
     # 3. 6-of-8 PO + LTC/Depthwise-SSM separation
@@ -1170,10 +1170,10 @@ def main() -> None:
             "full_model_gt_attr_rmse": float(np.mean(fa)),
             "full_model_gt_attr_rmse_se": float(np.std(fa, ddof=1) / np.sqrt(len(fa))),
             "full_model_gt_edge_ap": float(np.mean(fap)),
-            "full_model_drift_vs_memgrn": float(np.mean([w["models"][mk]["full_model_drift_vs_memgrn"] for w in po_raw])),
+            "full_model_drift_vs_memdyn": float(np.mean([w["models"][mk]["full_model_drift_vs_memdyn"] for w in po_raw])),
             "obs_branch_gt_attr_rmse": float(np.mean(oa)),
             "obs_branch_gt_edge_ap": float(np.mean(oap)),
-            "obs_branch_drift_vs_memgrn": float(np.mean([w["models"][mk]["obs_branch_drift_vs_memgrn"] for w in po_raw])),
+            "obs_branch_drift_vs_memdyn": float(np.mean([w["models"][mk]["obs_branch_drift_vs_memdyn"] for w in po_raw])),
         }
     ltc_sep = _run_ltc_and_dssm_separation()
 
@@ -1238,12 +1238,12 @@ def main() -> None:
             fin_full_eps[mk] = ep
     fin_results = {
         "full_16asset": fin_full,
-        "full_holm_vs_memgrn": _two_sided_holm_stats(
-            fin_full_eps["memgrn"], {k: v for k, v in fin_full_eps.items() if k != "memgrn"}
+        "full_holm_vs_memdyn": _two_sided_holm_stats(
+            fin_full_eps["memdyn"], {k: v for k, v in fin_full_eps.items() if k != "memdyn"}
         ),
         "partial_14alt": fin_po,
-        "partial_holm_vs_memgrn_ortho": _two_sided_holm_stats(
-            fin_po_eps["memgrn_ortho"], {k: v for k, v in fin_po_eps.items() if k != "memgrn_ortho"}
+        "partial_holm_vs_memdyn_ortho": _two_sided_holm_stats(
+            fin_po_eps["memdyn_ortho"], {k: v for k, v in fin_po_eps.items() if k != "memdyn_ortho"}
         ),
     }
 
@@ -1253,11 +1253,11 @@ def main() -> None:
     yeast_eps = {k: np.asarray(v["per_train_mse"], dtype=np.float64) for k, v in yeast_raw.items()}
     yeast_results = {
         "models": yeast_raw,
-        "holm_vs_memgrn": _two_sided_holm_stats(
-            yeast_eps["memgrn"], {k: v for k, v in yeast_eps.items() if k != "memgrn"}
+        "holm_vs_memdyn": _two_sided_holm_stats(
+            yeast_eps["memdyn"], {k: v for k, v in yeast_eps.items() if k != "memdyn"}
         ),
-        "holm_vs_memgrn_sym": _two_sided_holm_stats(
-            yeast_eps["memgrn_sym"], {k: v for k, v in yeast_eps.items() if k != "memgrn_sym"}
+        "holm_vs_memdyn_sym": _two_sided_holm_stats(
+            yeast_eps["memdyn_sym"], {k: v for k, v in yeast_eps.items() if k != "memdyn_sym"}
         ),
     }
 
@@ -1271,7 +1271,7 @@ def main() -> None:
         "gate_shrinkage_grid_all_models": [1.0],
         "hysteresis_shrinkage_grid_all_models": [1.0],
         "diagonal_free_cooperativity": True,
-        "memgrn_ortho_spec": "single_backbone_latent_ode_global_scalar_beta",
+        "memdyn_ortho_spec": "single_backbone_latent_ode_global_scalar_beta",
         "emt_tf_selection": "strict_source_cell_lines_only",
         "stats_test": "two_sided_wilcoxon_holm_bonferroni",
     }
@@ -1286,13 +1286,13 @@ def main() -> None:
         "multitf_24world": mtf_summary,
         "partial_obs_6of8": {
             "summary": po_sum,
-            "holm_mse_vs_memgrn_ortho_2stage": _two_sided_holm_stats(
-                po_mse_vecs["memgrn_ortho_2stage"],
-                {k: v for k, v in po_mse_vecs.items() if k != "memgrn_ortho_2stage"},
+            "holm_mse_vs_memdyn_ortho_2stage": _two_sided_holm_stats(
+                po_mse_vecs["memdyn_ortho_2stage"],
+                {k: v for k, v in po_mse_vecs.items() if k != "memdyn_ortho_2stage"},
             ),
-            "holm_full_attr_vs_memgrn_ortho_2stage": _two_sided_holm_stats(
-                po_full_attr_vecs["memgrn_ortho_2stage"],
-                {k: v for k, v in po_full_attr_vecs.items() if k != "memgrn_ortho_2stage"},
+            "holm_full_attr_vs_memdyn_ortho_2stage": _two_sided_holm_stats(
+                po_full_attr_vecs["memdyn_ortho_2stage"],
+                {k: v for k, v in po_full_attr_vecs.items() if k != "memdyn_ortho_2stage"},
             ),
         },
         "ltc_and_dssm_separation": ltc_sep,

@@ -1,4 +1,4 @@
-"""Unit tests for unified MemGRN, closed-loop networks, MemGRN-Ortho, and theory."""
+"""Unit tests for unified MemDyn, closed-loop networks, MemDyn-Ortho, and theory."""
 
 import numpy as np
 import pytest
@@ -13,11 +13,11 @@ from memdyn.baselines import (
     counterfactual_source_attribution,
 )
 from memdyn.dynamics import (
-    MemGRNConfig,
+    MemDynConfig,
     RateInputMode,
-    initialize_memgrn_params,
-    rollout_closed_loop_memgrn_rk4,
-    rollout_memgrn_rk4,
+    initialize_memdyn_params,
+    rollout_closed_loop_memdyn_rk4,
+    rollout_memdyn_rk4,
 )
 from memdyn.theory import (
     minimum_norm_collinear_gate_weights,
@@ -82,7 +82,7 @@ def test_closed_loop_identifiability_and_orthogonal_cofactor_theorems() -> None:
 
 
 def test_asymmetric_source_isolation_and_closed_loop_numpy_rollout() -> None:
-    cfg = MemGRNConfig(
+    cfg = MemDynConfig(
         n_sources=3,
         n_targets=3,
         n_channels=3,
@@ -90,7 +90,7 @@ def test_asymmetric_source_isolation_and_closed_loop_numpy_rollout() -> None:
         use_pairwise_interactions=True,
         use_asymmetric_rates=True,
     )
-    params = initialize_memgrn_params(cfg, seed=7)
+    params = initialize_memdyn_params(cfg, seed=7)
     rng = np.random.default_rng(13)
     params = type(params)(
         direct_weights=params.direct_weights,
@@ -107,12 +107,12 @@ def test_asymmetric_source_isolation_and_closed_loop_numpy_rollout() -> None:
     u_a = rng.normal(0.0, 1.0, size=(30, 3, 3))
     u_b = u_a.copy()
     u_b[:, 2, :] = 0.0
-    z_a, h_a, _ = rollout_memgrn_rk4(u_a, dt=0.05, params=params, config=cfg)
-    z_b, h_b, _ = rollout_memgrn_rk4(u_b, dt=0.05, params=params, config=cfg)
+    z_a, h_a, _ = rollout_memdyn_rk4(u_a, dt=0.05, params=params, config=cfg)
+    z_b, h_b, _ = rollout_memdyn_rk4(u_b, dt=0.05, params=params, config=cfg)
     np.testing.assert_allclose(z_a[:, :2, :], z_b[:, :2, :], atol=1e-14)
     np.testing.assert_allclose(h_a[:, :2, :], h_b[:, :2, :], atol=1e-14)
 
-    z_cl, h_cl, y_cl = rollout_closed_loop_memgrn_rk4(
+    z_cl, h_cl, y_cl = rollout_closed_loop_memdyn_rk4(
         n_steps=20,
         dt=0.1,
         params=params,
@@ -172,7 +172,7 @@ def test_all_closed_loop_jax_families_wildtype_equilibrium(
 
 def test_closed_loop_external_pulse_and_cooperativity_zero_equilibrium() -> None:
     spec = ClosedLoopSpec(
-        family=ClosedLoopModelFamily.MEMGRN,
+        family=ClosedLoopModelFamily.MEMDYN,
         n_genes=6,
         regulator_indices=(0, 1, 2),
         n_ext_inputs=3,
@@ -221,12 +221,12 @@ def test_ortho_ood_generalization_and_selective_ssm_corollary() -> None:
 
 
 def test_factorized_coop_and_hysteresis_extraction() -> None:
-    from memdyn.baselines import extract_memgrn_up_down
+    from memdyn.baselines import extract_memdyn_up_down
     from jax.flatten_util import ravel_pytree
     import jax.numpy as jnp
 
     spec = ModelSpec(
-        family=DynamicalModelFamily.MEMGRN,
+        family=DynamicalModelFamily.MEMDYN,
         n_sources=6,
         n_targets=10,
         n_channels=3,
@@ -235,7 +235,7 @@ def test_factorized_coop_and_hysteresis_extraction() -> None:
     )
     fwd, unpack, th0 = build_jax_rollout(spec, dt=0.2, obs_stride=2)
     p = {k: np.asarray(v) for k, v in unpack(th0).items()}
-    r_up, r_dn, v_up, v_dn = extract_memgrn_up_down(p)
+    r_up, r_dn, v_up, v_dn = extract_memdyn_up_down(p)
     np.testing.assert_allclose(r_up, r_dn, atol=1e-7)
     np.testing.assert_allclose(v_up, v_dn, atol=1e-7)
     u_zero = np.zeros((8, 2, 6, 3), dtype=np.float32)
@@ -302,7 +302,7 @@ def test_closed_loop_hollow_coop_and_matched_source_isolated_features() -> None:
     import jax.numpy as jnp
 
     for fam in (
-        ClosedLoopModelFamily.MEMGRN,
+        ClosedLoopModelFamily.MEMDYN,
         ClosedLoopModelFamily.LOCAL_CONST,
         ClosedLoopModelFamily.LTC_LOCAL,
         ClosedLoopModelFamily.DEPTHWISE_SSM,
@@ -373,7 +373,7 @@ def test_closed_loop_diagonal_self_memory_and_hollow_graph() -> None:
     y_cl = np.zeros((12, b, n_g))
     y_cl[:6] = y[:, :6, :].transpose(1, 0, 2)
     spec = ClosedLoopSpec(
-        family=ClosedLoopModelFamily.MEMGRN,
+        family=ClosedLoopModelFamily.MEMDYN,
         n_genes=n_g,
         regulator_indices=tuple(range(n_g)),
         hollow=True,
@@ -410,8 +410,8 @@ def test_closed_loop_diagonal_self_memory_and_hollow_graph() -> None:
     assert float(np.max(np.abs(np.diag(fitted.interaction_matrix)))) == 0.0
 
 
-def test_per_target_memgrn_ortho_zero_drift_and_discrete_baselines() -> None:
-    from memdyn.baselines import fit_dynamical_model, fit_two_stage_memgrn_ortho
+def test_per_target_memdyn_ortho_zero_drift_and_discrete_baselines() -> None:
+    from memdyn.baselines import fit_dynamical_model, fit_two_stage_memdyn_ortho
     from memdyn.discrete_baselines import (
         DiscreteModelFamily,
         discrete_counterfactual_attribution,
@@ -429,7 +429,7 @@ def test_per_target_memgrn_ortho_zero_drift_and_discrete_baselines() -> None:
         u_stage[:, :, :, k] = u[:, :-1, :].transpose(1, 0, 2)
 
     base_spec = ModelSpec(
-        family=DynamicalModelFamily.MEMGRN,
+        family=DynamicalModelFamily.MEMDYN,
         n_sources=3,
         n_targets=4,
         n_channels=2,
@@ -451,8 +451,8 @@ def test_per_target_memgrn_ortho_zero_drift_and_discrete_baselines() -> None:
         reg_grid=(1e-3,),
         total_updates=5,
     )
-    ortho_fit = fit_two_stage_memgrn_ortho(
-        base_memgrn=base_fit,
+    ortho_fit = fit_two_stage_memdyn_ortho(
+        base_memdyn=base_fit,
         train_stage_u=u_stage[:, :4],
         train_y=y[:4],
         train_mask=m[:4],
@@ -508,7 +508,7 @@ def test_per_target_memgrn_ortho_zero_drift_and_discrete_baselines() -> None:
 
 
 def test_gradient_flow_zero_dead_params_and_transformer_layernorm_safety() -> None:
-    """Verify every parameter receives finite non-zero gradients (including MEMGRN_ORTHO+coop,
+    """Verify every parameter receives finite non-zero gradients (including MEMDYN_ORTHO+coop,
     closed-loop zero-basal graph extraction, and Transformer zero-input LayerNorm safety)."""
     import jax
     import jax.numpy as jnp
@@ -534,9 +534,9 @@ def test_gradient_flow_zero_dead_params_and_transformer_layernorm_safety() -> No
     mask = np.ones_like(y_true)
     mask[:, 0, :] = 0.0
 
-    # 1. MEMGRN_ORTHO with use_cooperativity=True must have non-zero gradients on coop_u/v/w
+    # 1. MEMDYN_ORTHO with use_cooperativity=True must have non-zero gradients on coop_u/v/w
     sp_ortho_coop = ModelSpec(
-        family=DynamicalModelFamily.MEMGRN_ORTHO,
+        family=DynamicalModelFamily.MEMDYN_ORTHO,
         n_sources=s_dim,
         n_targets=g_dim,
         n_channels=2,
@@ -607,7 +607,7 @@ def test_gradient_flow_zero_dead_params_and_transformer_layernorm_safety() -> No
     w_cl = np.ones_like(y_cl)
     w_cl[:, 0, :] = 0.0
     cl_spec = ClosedLoopSpec(
-        family=ClosedLoopModelFamily.MEMGRN,
+        family=ClosedLoopModelFamily.MEMDYN,
         n_genes=n_g,
         hollow=True,
         use_self_memory=True,

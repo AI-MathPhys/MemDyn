@@ -6,6 +6,8 @@ import sys
 
 import numpy as np
 
+from memdyn import ClosedLoopModelFamily, DynamicalModelFamily
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "experiments"))
 
@@ -14,6 +16,24 @@ from reproduce_all import (  # noqa: E402
     verify_msn2_frozen_readout_replay,
     verify_single_pulse_midpoint_replay,
 )
+
+
+def test_archived_model_identifiers() -> None:
+    results = ROOT / "results"
+    for suite, family in (
+        ("cyclic_double_ko", ClosedLoopModelFamily),
+        ("macrophage_multitf", DynamicalModelFamily),
+        ("nfkb_ortho", DynamicalModelFamily),
+    ):
+        design = json.loads((results / suite / "design_lock.json").read_bytes())
+        scores = json.loads((results / suite / "scores.json").read_bytes())
+        for key in design["models"]:
+            assert family(key).value == key
+            assert key in scores["summary"]
+
+    with np.load(results / "trajectory_examples.npz") as curves:
+        assert curves[f"cyc_{ClosedLoopModelFamily.MEMDYN.value}"].shape == curves["cyc_t_dense"].shape
+        assert curves[f"peak_{DynamicalModelFamily.MEMDYN.value}"].shape == curves["peak_t"].shape
 
 
 def test_msn2_replays_and_scores() -> None:
@@ -49,7 +69,7 @@ def test_biology_scores() -> None:
     mac = json.loads((mac_dir / "scores.json").read_text())
     assert mac["design_sha256"] in sha256_variants(mac_dir / "design_lock.json")
     assert (
-        mac["summary"]["memgrn"]["regulator_attribution_auroc"]
+        mac["summary"]["memdyn"]["regulator_attribution_auroc"]
         > mac["summary"]["ltc_coupled"]["regulator_attribution_auroc"]
     )
 
@@ -57,7 +77,7 @@ def test_biology_scores() -> None:
     hipsc = json.loads((hipsc_dir / "scores.json").read_text())
     assert hipsc["design_sha256"] in sha256_variants(hipsc_dir / "design_lock.json")
     assert (
-        hipsc["summary"]["cl_memgrn"]["unseen_ko_mse"]
+        hipsc["summary"]["cl_memdyn"]["unseen_ko_mse"]
         < hipsc["summary"]["renge"]["unseen_ko_mse"]
     )
 
@@ -65,8 +85,8 @@ def test_biology_scores() -> None:
     ortho = json.loads((ortho_dir / "scores.json").read_text())
     assert ortho["design_sha256"] in sha256_variants(ortho_dir / "design_lock.json")
     assert (
-        ortho["summary"]["memgrn_ortho"]["mean_post_mse"]
-        < ortho["summary"]["memgrn"]["mean_post_mse"]
+        ortho["summary"]["memdyn_ortho"]["mean_post_mse"]
+        < ortho["summary"]["memdyn"]["mean_post_mse"]
     )
 
 
@@ -75,17 +95,17 @@ def test_controlled_experiments() -> None:
     cyc = json.loads((cyc_dir / "scores.json").read_text())
     assert cyc["design_sha256"] in sha256_variants(cyc_dir / "design_lock.json")
     assert (
-        cyc["summary"]["cl_memgrn"]["double_ko_mse"]
+        cyc["summary"]["cl_memdyn"]["double_ko_mse"]
         < 0.35 * cyc["summary"]["cl_selective_ssm"]["double_ko_mse"]
     )
-    assert cyc["summary"]["cl_memgrn"]["graph_ap"] > 0.88
+    assert cyc["summary"]["cl_memdyn"]["graph_ap"] > 0.88
 
     sens_dir = ROOT / "results" / "sensitivity_ablations"
     sens = json.loads((sens_dir / "scores.json").read_text())
     assert sens["design_sha256"] in sha256_variants(sens_dir / "design_lock.json")
     assert (
-        sens["summary"]["channels"]["R=5"]["memgrn"]["test_mse"]
-        < sens["summary"]["channels"]["R=1"]["memgrn"]["test_mse"]
+        sens["summary"]["channels"]["R=5"]["memdyn"]["test_mse"]
+        < sens["summary"]["channels"]["R=1"]["memdyn"]["test_mse"]
     )
 
 
@@ -105,22 +125,22 @@ def test_matched_suites() -> None:
     assert fol["design_sha256"] in sha256_variants(fol_dir / "design_lock.json")
     additive = fol["multitf_24world"]["additive"]["means"]
     cooperative = fol["multitf_24world"]["cooperative"]["means"]
-    assert additive["memgrn"]["test_mse"] < additive["coupled_adaptive"]["test_mse"]
-    assert cooperative["memgrn"]["attribution_rmse"] < cooperative["ltc_coupled"]["attribution_rmse"]
+    assert additive["memdyn"]["test_mse"] < additive["coupled_adaptive"]["test_mse"]
+    assert cooperative["memdyn"]["attribution_rmse"] < cooperative["ltc_coupled"]["attribution_rmse"]
     assert (
-        fol["beijing_air_quality"]["delta_u_4season"]["summary"]["memgrn_additive"]["loso_mse"]
+        fol["beijing_air_quality"]["delta_u_4season"]["summary"]["memdyn_additive"]["loso_mse"]
         < fol["beijing_air_quality"]["delta_u_4season"]["summary"]["dlinear"]["loso_mse"]
     )
     assert (
-        fol["partial_obs_6of8"]["summary"]["memgrn_ortho_2stage"]["full_model_gt_attr_rmse"]
-        < fol["partial_obs_6of8"]["summary"]["memgrn_unproj"]["full_model_gt_attr_rmse"]
+        fol["partial_obs_6of8"]["summary"]["memdyn_ortho_2stage"]["full_model_gt_attr_rmse"]
+        < fol["partial_obs_6of8"]["summary"]["memdyn_unproj"]["full_model_gt_attr_rmse"]
     )
     assert (
-        fol["ltc_and_dssm_separation"]["memgrn_matched"]["delayed_peak_post_mse"]
+        fol["ltc_and_dssm_separation"]["memdyn_matched"]["delayed_peak_post_mse"]
         < 0.5 * fol["ltc_and_dssm_separation"]["ltc_local_matched"]["delayed_peak_post_mse"]
     )
     assert (
-        fol["binance_contagion"]["partial_14alt"]["memgrn_ortho"]["aug_test_mse"]
+        fol["binance_contagion"]["partial_14alt"]["memdyn_ortho"]["aug_test_mse"]
         < fol["binance_contagion"]["partial_14alt"]["latent_ode"]["aug_test_mse"]
     )
 
@@ -128,9 +148,9 @@ def test_matched_suites() -> None:
     fcl = json.loads((fcl_dir / "scores.json").read_text())
     assert fcl["design_sha256"] in sha256_variants(fcl_dir / "design_lock.json")
     m207_fair = fcl["metr_la_s207"]["summary"]
-    assert m207_fair["cl_memgrn_selfmem"]["test_mse"] == min(v["test_mse"] for v in m207_fair.values())
-    assert m207_fair["cl_memgrn_selfmem"]["mem_params"] < 0.06 * m207_fair["cl_coupled_adaptive"]["mem_params"]
-    assert fcl["powergrid_ieee39"]["summary"]["cl_memgrn_selfmem"]["double_n2_mse"] < 0.027
-    assert fcl["powergrid_ieee39"]["summary"]["cl_memgrn_selfmem"]["graph_auroc"] > 0.89
+    assert m207_fair["cl_memdyn_selfmem"]["test_mse"] == min(v["test_mse"] for v in m207_fair.values())
+    assert m207_fair["cl_memdyn_selfmem"]["mem_params"] < 0.06 * m207_fair["cl_coupled_adaptive"]["mem_params"]
+    assert fcl["powergrid_ieee39"]["summary"]["cl_memdyn_selfmem"]["double_n2_mse"] < 0.027
+    assert fcl["powergrid_ieee39"]["summary"]["cl_memdyn_selfmem"]["graph_auroc"] > 0.89
     assert not fcl["cd4t_gse314342"]["summary"]["renge_graph_only"]["forecast_supported"]
-    assert fcl["cd4t_gse314342"]["summary"]["cl_memgrn"]["collectri_colnorm_ap_over_random"] > 1.2
+    assert fcl["cd4t_gse314342"]["summary"]["cl_memdyn"]["collectri_colnorm_ap_over_random"] > 1.2

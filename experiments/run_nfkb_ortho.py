@@ -1,6 +1,6 @@
 """Orthogonalized Semimechanistic Cofactor Benchmark on Fibroblast NF-kB Washout (177 Genes).
 
-Evaluates whether MemGRN-Ortho (source-isolated asymmetric NF-kB channels + L2(P_train)
+Evaluates whether MemDyn-Ortho (source-isolated asymmetric NF-kB channels + L2(P_train)
 projection-orthogonalized low-rank cofactor module) resolves unmeasured secondary pathways
 (such as LPS-TRIF-IRF3) on Sen et al. (2020) cross-ligand holdouts while preserving pure
 observed NF-kB counterfactual attribution.
@@ -30,7 +30,7 @@ from memdyn.baselines import (  # noqa: E402
     ModelSpec,
     counterfactual_source_attribution,
     fit_dynamical_model,
-    fit_two_stage_memgrn_ortho,
+    fit_two_stage_memdyn_ortho,
 )
 from memdyn.datasets import fetch_and_prepare_nfkb_washout  # noqa: E402
 
@@ -39,7 +39,7 @@ RAW_DIR = Path(os.environ.get("MEMDYN_DATA_DIR", str(ROOT / "data" / "raw"))) / 
 
 BASE_MODELS: tuple[DynamicalModelFamily, ...] = (
     DynamicalModelFamily.LOCAL_CONST,
-    DynamicalModelFamily.MEMGRN,
+    DynamicalModelFamily.MEMDYN,
     DynamicalModelFamily.PERTURB_ODE,
     DynamicalModelFamily.LATENT_ODE,
 )
@@ -173,11 +173,11 @@ def _run_outer_ligand(held_ligand: str) -> tuple[str, dict]:
             gate_shrinkage_grid=(1.0, 8.0),
             stimulus_window_steps=10,
         )
-        fitted_map[fam.value.replace("memdyn", "memgrn").replace("memdyn", "memgrn")] = final_fit
+        fitted_map[fam.value] = final_fit
 
-    # Fit Proposition 5 two-stage orthogonalized cofactor module atop frozen source MemGRN
-    fitted_map["memgrn_ortho"] = fit_two_stage_memgrn_ortho(
-        base_memgrn=fitted_map["memgrn"],
+    # Fit Proposition 5 two-stage orthogonalized cofactor module atop frozen source MemDyn
+    fitted_map["memdyn_ortho"] = fit_two_stage_memdyn_ortho(
+        base_memdyn=fitted_map["memdyn"],
         train_stage_u=src_u_all[:, rep1_idx],
         train_y=src_y_all[rep1_idx],
         train_mask=src_m_all[rep1_idx],
@@ -217,8 +217,8 @@ def _run_outer_ligand(held_ligand: str) -> tuple[str, dict]:
             "_attr_flat": attr_vec.ravel(),
         }
 
-    # Measure cosine agreement of observed NF-kB attribution with pure source-isolated MemGRN
-    ref_attr = fold_res["memgrn"]["_attr_flat"]
+    # Measure cosine agreement of observed NF-kB attribution with pure source-isolated MemDyn
+    ref_attr = fold_res["memdyn"]["_attr_flat"]
     ref_norm = float(np.linalg.norm(ref_attr)) + 1e-12
     for m_k, d_m in fold_res.items():
         v = d_m.pop("_attr_flat")
@@ -234,7 +234,7 @@ def main() -> None:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     data = fetch_and_prepare_nfkb_washout(RAW_DIR)
 
-    all_model_keys = ("local_const", "memgrn", "memgrn_ortho", "perturb_ode", "latent_ode")
+    all_model_keys = ("local_const", "memdyn", "memdyn_ortho", "perturb_ode", "latent_ode")
     design = {
         "benchmark": "nfkb_washout_orthogonal_cofactor_177genes",
         "repo": "biomystery/duration_decode_manuscript",

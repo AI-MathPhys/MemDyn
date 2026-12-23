@@ -22,8 +22,8 @@
   ],
   "models": [
     "local_const",
-    "memgrn",
-    "memgrn_ortho",
+    "memdyn",
+    "memdyn_ortho",
     "perturb_ode",
     "latent_ode"
   ],

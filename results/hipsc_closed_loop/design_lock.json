@@ -86,7 +86,7 @@
     ]
   ],
   "models": [
-    "cl_memgrn",
+    "cl_memdyn",
     "cl_local_const",
     "cl_ltc_local",
     "cl_coupled_adaptive",

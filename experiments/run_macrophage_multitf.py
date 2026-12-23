@@ -49,8 +49,8 @@ STIMULUS_FOLDS: tuple[tuple[str, str], ...] = (
 
 MODELS_TO_RUN: tuple[DynamicalModelFamily, ...] = (
     DynamicalModelFamily.LOCAL_CONST,
-    DynamicalModelFamily.MEMGRN,
-    DynamicalModelFamily.MEMGRN_ADDITIVE,
+    DynamicalModelFamily.MEMDYN,
+    DynamicalModelFamily.MEMDYN_ADDITIVE,
     DynamicalModelFamily.COUPLED_CONST,
     DynamicalModelFamily.COUPLED_ADAPTIVE,
     DynamicalModelFamily.LTC_COUPLED,
@@ -177,7 +177,7 @@ def main() -> None:
         "stimuli": list(data.stimuli),
         "n_genes": len(data.genes),
         "folds": [list(f) for f in STIMULUS_FOLDS],
-        "models": [m.value.replace("memdyn", "memgrn") for m in MODELS_TO_RUN],
+        "models": [m.value for m in MODELS_TO_RUN],
         "file_sha256": data.file_sha256,
     }
     design_bytes = (json.dumps(design, indent=2) + "\n").encode("utf-8")
@@ -185,7 +185,7 @@ def main() -> None:
     (OUT_DIR / "design_lock.json").write_bytes(design_bytes)
 
     jobs = [
-        (f_i, fam.value.replace("memdyn", "memgrn").replace("memdyn", "memgrn"))
+        (f_i, fam.value)
         for f_i in range(len(STIMULUS_FOLDS))
         for fam in MODELS_TO_RUN
     ]
@@ -195,7 +195,7 @@ def main() -> None:
         raw_results = list(pool.map(_run_fold_model, jobs))
     elapsed = time.time() - t0
 
-    by_model: dict[str, list[dict]] = {m.value.replace("memdyn", "memgrn"): [] for m in MODELS_TO_RUN}
+    by_model: dict[str, list[dict]] = {m.value: [] for m in MODELS_TO_RUN}
     for _, fam_val, payload in raw_results:
         by_model[fam_val].append(payload)
 
@@ -204,7 +204,7 @@ def main() -> None:
 
     summary: dict[str, dict] = {}
     for fam in MODELS_TO_RUN:
-        m_key = fam.value.replace("memdyn", "memgrn").replace("memdyn", "memgrn")
+        m_key = fam.value
         folds_list = by_model[m_key]
         stim_mse_map: dict[str, float] = {}
         for item in folds_list:

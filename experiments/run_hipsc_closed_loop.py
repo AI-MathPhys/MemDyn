@@ -44,7 +44,7 @@ OUT_DIR = ROOT / "output" / "reruns" / "hipsc_closed_loop"
 RAW_DIR = Path(os.environ.get("MEMDYN_DATA_DIR", str(ROOT / "data" / "raw"))) / "hipsc_perturbseq"
 
 CLOSED_LOOP_FAMILIES: tuple[ClosedLoopModelFamily, ...] = (
-    ClosedLoopModelFamily.MEMGRN,
+    ClosedLoopModelFamily.MEMDYN,
     ClosedLoopModelFamily.LOCAL_CONST,
     ClosedLoopModelFamily.LTC_LOCAL,
     ClosedLoopModelFamily.COUPLED_ADAPTIVE,
@@ -183,10 +183,10 @@ def _run_unseen_ko_fold(job: tuple[int, str, list[list[int]]]) -> tuple[int, str
         family=fam,
         n_genes=n_genes,
         regulator_indices=reg_tuple,
-        use_cooperativity=(fam == ClosedLoopModelFamily.MEMGRN),
+        use_cooperativity=(fam == ClosedLoopModelFamily.MEMDYN),
         coop_rank=6,
         readout_rank=(
-            16 if fam in (ClosedLoopModelFamily.MEMGRN, ClosedLoopModelFamily.LOCAL_CONST) else None
+            16 if fam in (ClosedLoopModelFamily.MEMDYN, ClosedLoopModelFamily.LOCAL_CONST) else None
         ),
         base_rates=(0.8, 2.0, 4.5),
         n_channels=3,
@@ -196,7 +196,7 @@ def _run_unseen_ko_fold(job: tuple[int, str, list[list[int]]]) -> tuple[int, str
     )
     # Warm-start ramp t=0->Day 2 (steps 0..8, clamp_steps=8) loads pre-Day-2 intracellular memory,
     # then releases y(t) from y(Day 2) for autonomous closed-loop integration across Days 3, 4, 5!
-    use_grp = 0.02 if fam == ClosedLoopModelFamily.MEMGRN else 0.0
+    use_grp = 0.02 if fam == ClosedLoopModelFamily.MEMDYN else 0.0
     fitted = fit_closed_loop_network(
         spec=spec,
         basal_levels=basal_scaled,
@@ -289,10 +289,10 @@ def _run_day5_and_chip_model(fam_val: str) -> tuple[str, dict]:
             family=fam,
             n_genes=n_genes,
             regulator_indices=reg_tuple,
-            use_cooperativity=(fam == ClosedLoopModelFamily.MEMGRN),
+            use_cooperativity=(fam == ClosedLoopModelFamily.MEMDYN),
             coop_rank=6,
             readout_rank=(
-            16 if fam in (ClosedLoopModelFamily.MEMGRN, ClosedLoopModelFamily.LOCAL_CONST) else None
+            16 if fam in (ClosedLoopModelFamily.MEMDYN, ClosedLoopModelFamily.LOCAL_CONST) else None
         ),
             base_rates=(0.8, 2.0, 4.5),
             n_channels=3,
@@ -300,7 +300,7 @@ def _run_day5_and_chip_model(fam_val: str) -> tuple[str, dict]:
             module_dim=20,
             latent_dim=20,
         )
-        use_grp = 0.02 if fam == ClosedLoopModelFamily.MEMGRN else 0.0
+        use_grp = 0.02 if fam == ClosedLoopModelFamily.MEMDYN else 0.0
         fitted_d5 = fit_closed_loop_network(
             spec=spec,
             basal_levels=basal_scaled,
@@ -405,7 +405,7 @@ def main() -> None:
 
     n_ko = len(data.ko_genes)
     folds = [list(range(f, n_ko, 5)) for f in range(5)]
-    all_model_keys = [*[m.value.replace("memdyn", "memgrn") for m in CLOSED_LOOP_FAMILIES], "renge"]
+    all_model_keys = [*[m.value for m in CLOSED_LOOP_FAMILIES], "renge"]
 
     design = {
         "benchmark": "hipsc_closed_loop_longitudinal_perturbseq_gse213069",

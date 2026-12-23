@@ -1,8 +1,8 @@
 {
-  "design_sha256": "c1a4fbb7153b4f1db552af92d32211e97f2a01f2d9709dccb43281f974077334",
+  "design_sha256": "a144c0be07bcdfd41ebb63f1d62769a68158caf1d2ed0f7db97504c042f341cd",
   "elapsed_seconds": 620.3674612045288,
   "summary": {
-    "cl_memgrn": {
+    "cl_memdyn": {
       "n_params": 824,
       "unseen_single_ko_mse": 0.14550530899136135,
       "unseen_single_ko_mse_se": 0.03650321480278879,
@@ -120,7 +120,7 @@
       "graph_ap_se": 0.03580728023353021
     }
   },
-  "wilcoxon_double_ko_vs_memgrn": {
+  "wilcoxon_double_ko_vs_memdyn": {
     "cl_local_const": {
       "pct_reduction": 19.237058334190372,
       "wins": 10,
@@ -174,7 +174,7 @@
     {
       "seed": 7001,
       "models": {
-        "cl_memgrn": {
+        "cl_memdyn": {
           "n_params": 824,
           "unseen_single_ko_mse": 0.03911141985046399,
           "double_ko_mse": 0.017734377175175987,
@@ -251,7 +251,7 @@
     {
       "seed": 7002,
       "models": {
-        "cl_memgrn": {
+        "cl_memdyn": {
           "n_params": 824,
           "unseen_single_ko_mse": 0.41362871143227015,
           "double_ko_mse": 0.09263564631136989,
@@ -328,7 +328,7 @@
     {
       "seed": 7003,
       "models": {
-        "cl_memgrn": {
+        "cl_memdyn": {
           "n_params": 824,
           "unseen_single_ko_mse": 0.27812046491175085,
           "double_ko_mse": 0.07969543922943952,
@@ -405,7 +405,7 @@
     {
       "seed": 7004,
       "models": {
-        "cl_memgrn": {
+        "cl_memdyn": {
           "n_params": 824,
           "unseen_single_ko_mse": 0.14597851485074606,
           "double_ko_mse": 0.04492260298654325,
@@ -482,7 +482,7 @@
     {
       "seed": 7005,
       "models": {
-        "cl_memgrn": {
+        "cl_memdyn": {
           "n_params": 824,
           "unseen_single_ko_mse": 0.0648188669761208,
           "double_ko_mse": 0.03479603221585803,
@@ -559,7 +559,7 @@
     {
       "seed": 7006,
       "models": {
-        "cl_memgrn": {
+        "cl_memdyn": {
           "n_params": 824,
           "unseen_single_ko_mse": 0.05465804926521683,
           "double_ko_mse": 0.015259286361823268,
@@ -636,7 +636,7 @@
     {
       "seed": 7007,
       "models": {
-        "cl_memgrn": {
+        "cl_memdyn": {
           "n_params": 824,
           "unseen_single_ko_mse": 0.012407512476898662,
           "double_ko_mse": 0.009191344847185336,
@@ -713,7 +713,7 @@
     {
       "seed": 7008,
       "models": {
-        "cl_memgrn": {
+        "cl_memdyn": {
           "n_params": 824,
           "unseen_single_ko_mse": 0.07351506257740176,
           "double_ko_mse": 0.03287111627402318,
@@ -790,7 +790,7 @@
     {
       "seed": 7009,
       "models": {
-        "cl_memgrn": {
+        "cl_memdyn": {
           "n_params": 824,
           "unseen_single_ko_mse": 0.27510819666622216,
           "double_ko_mse": 0.09916423929414962,
@@ -867,7 +867,7 @@
     {
       "seed": 7010,
       "models": {
-        "cl_memgrn": {
+        "cl_memdyn": {
           "n_params": 824,
           "unseen_single_ko_mse": 0.018558041266239826,
           "double_ko_mse": 0.014366954391264336,
@@ -944,7 +944,7 @@
     {
       "seed": 7011,
       "models": {
-        "cl_memgrn": {
+        "cl_memdyn": {
           "n_params": 824,
           "unseen_single_ko_mse": 0.1587614590639598,
           "double_ko_mse": 0.09208227006163378,
@@ -1021,7 +1021,7 @@
     {
       "seed": 7012,
       "models": {
-        "cl_memgrn": {
+        "cl_memdyn": {
           "n_params": 824,
           "unseen_single_ko_mse": 0.21139740855904546,
           "double_ko_mse": 0.07109882145818136,

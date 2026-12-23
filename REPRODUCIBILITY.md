@@ -29,6 +29,8 @@ The PyPI wheel contains the library. Run the commands below from the repository 
 
 ## Check the reference results
 
+The model keys in the design files and score tables match the library’s identifiers. For example, use `memdyn` for the open-loop model and `cl_memdyn` for the closed-loop model. The [trajectory archive](results/trajectory_examples.npz) stores their example curves under `peak_memdyn` and `cyc_cl_memdyn`.
+
 ```bash
 python -m experiments.run_suite --group reproduce
 python -m experiments.table2

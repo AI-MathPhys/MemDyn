@@ -4,7 +4,7 @@
   "summary": {
     "channels": {
       "R=1": {
-        "memgrn": {
+        "memdyn": {
           "n_params": 1216,
           "test_mse": 0.2078088619615184,
           "test_mse_se": 0.020207126693774436,
@@ -13,7 +13,7 @@
         }
       },
       "R=2": {
-        "memgrn": {
+        "memdyn": {
           "n_params": 1520,
           "test_mse": 0.17756168305996148,
           "test_mse_se": 0.018725334748484167,
@@ -22,7 +22,7 @@
         }
       },
       "R=3": {
-        "memgrn": {
+        "memdyn": {
           "n_params": 1824,
           "test_mse": 0.16004917802087612,
           "test_mse_se": 0.01726391467315327,
@@ -31,7 +31,7 @@
         }
       },
       "R=5": {
-        "memgrn": {
+        "memdyn": {
           "n_params": 2432,
           "test_mse": 0.1329461715142001,
           "test_mse_se": 0.014622724327900615,
@@ -56,7 +56,7 @@
           "attribution_rmse": 0.17687573553050165,
           "attribution_rmse_se": 0.014416353900302931
         },
-        "memgrn": {
+        "memdyn": {
           "n_params": 1824,
           "test_mse": 0.16004917802087612,
           "test_mse_se": 0.01726391467315327,
@@ -79,7 +79,7 @@
           "attribution_rmse": 0.1769002914392158,
           "attribution_rmse_se": 0.014182645686373936
         },
-        "memgrn": {
+        "memdyn": {
           "n_params": 1824,
           "test_mse": 0.16044528065532623,
           "test_mse_se": 0.017295083218320136,
@@ -102,7 +102,7 @@
           "attribution_rmse": 0.17736125935443844,
           "attribution_rmse_se": 0.01470164562498081
         },
-        "memgrn": {
+        "memdyn": {
           "n_params": 1824,
           "test_mse": 0.16067779319678985,
           "test_mse_se": 0.017260342132773512,
@@ -125,7 +125,7 @@
           "attribution_rmse": 0.17826826448488273,
           "attribution_rmse_se": 0.013752210315902503
         },
-        "memgrn": {
+        "memdyn": {
           "n_params": 1824,
           "test_mse": 0.1616011885808303,
           "test_mse_se": 0.01685085833709919,
@@ -150,7 +150,7 @@
           "attribution_rmse": 0.17687573553050165,
           "attribution_rmse_se": 0.014416353900302931
         },
-        "memgrn": {
+        "memdyn": {
           "n_params": 1824,
           "test_mse": 0.16004917802087612,
           "test_mse_se": 0.01726391467315327,
@@ -173,7 +173,7 @@
           "attribution_rmse": 0.17727615352076975,
           "attribution_rmse_se": 0.014704087880503766
         },
-        "memgrn": {
+        "memdyn": {
           "n_params": 1824,
           "test_mse": 0.15822301633213956,
           "test_mse_se": 0.016211982419598005,
@@ -196,7 +196,7 @@
           "attribution_rmse": 0.1834632440711487,
           "attribution_rmse_se": 0.01575347847339344
         },
-        "memgrn": {
+        "memdyn": {
           "n_params": 1824,
           "test_mse": 0.17153703917396243,
           "test_mse_se": 0.019399395482229142,
@@ -211,7 +211,7 @@
       "axis": "channels",
       "label": "R=1",
       "seed": 6001,
-      "model": "memgrn",
+      "model": "memdyn",
       "n_params": 1216,
       "test_mse": 0.19172437261762024,
       "attribution_rmse": 0.1588435080295641
@@ -220,7 +220,7 @@
       "axis": "channels",
       "label": "R=1",
       "seed": 6002,
-      "model": "memgrn",
+      "model": "memdyn",
       "n_params": 1216,
       "test_mse": 0.2135800519858959,
       "attribution_rmse": 0.18295841310267147
@@ -229,7 +229,7 @@
       "axis": "channels",
       "label": "R=1",
       "seed": 6003,
-      "model": "memgrn",
+      "model": "memdyn",
       "n_params": 1216,
       "test_mse": 0.23368840349238706,
       "attribution_rmse": 0.20574773167028387
@@ -238,7 +238,7 @@
       "axis": "channels",
       "label": "R=1",
       "seed": 6004,
-      "model": "memgrn",
+      "model": "memdyn",
       "n_params": 1216,
       "test_mse": 0.2886729262682549,
       "attribution_rmse": 0.22199892791522008
@@ -247,7 +247,7 @@
       "axis": "channels",
       "label": "R=1",
       "seed": 6005,
-      "model": "memgrn",
+      "model": "memdyn",
       "n_params": 1216,
       "test_mse": 0.16665317295829077,
       "attribution_rmse": 0.15913176952887884
@@ -256,7 +256,7 @@
       "axis": "channels",
       "label": "R=1",
       "seed": 6006,
-      "model": "memgrn",
+      "model": "memdyn",
       "n_params": 1216,
       "test_mse": 0.1525342444466615,
       "attribution_rmse": 0.1546915734979532
@@ -265,7 +265,7 @@
       "axis": "channels",
       "label": "R=2",
       "seed": 6001,
-      "model": "memgrn",
+      "model": "memdyn",
       "n_params": 1520,
       "test_mse": 0.177139906455877,
       "attribution_rmse": 0.15136899500500697
@@ -274,7 +274,7 @@
       "axis": "channels",
       "label": "R=2",
       "seed": 6002,
-      "model": "memgrn",
+      "model": "memdyn",
       "n_params": 1520,
       "test_mse": 0.16160973965411346,
       "attribution_rmse": 0.16150163781102672
@@ -283,7 +283,7 @@
       "axis": "channels",
       "label": "R=2",
       "seed": 6003,
-      "model": "memgrn",
+      "model": "memdyn",
       "n_params": 1520,
       "test_mse": 0.1853042890773515,
       "attribution_rmse": 0.1843656132388891
@@ -292,7 +292,7 @@
       "axis": "channels",
       "label": "R=2",
       "seed": 6004,
-      "model": "memgrn",
+      "model": "memdyn",
       "n_params": 1520,
       "test_mse": 0.26236836479510534,
       "attribution_rmse": 0.21351984854793654
@@ -301,7 +301,7 @@
       "axis": "channels",
       "label": "R=2",
       "seed": 6005,
-      "model": "memgrn",
+      "model": "memdyn",
       "n_params": 1520,
       "test_mse": 0.13202330612380345,
       "attribution_rmse": 0.14675851862096123
@@ -310,7 +310,7 @@
       "axis": "channels",
       "label": "R=2",
       "seed": 6006,
-      "model": "memgrn",
+      "model": "memdyn",
       "n_params": 1520,
       "test_mse": 0.14692449225351825,
       "attribution_rmse": 0.151997786963582
@@ -319,7 +319,7 @@
       "axis": "channels",
       "label": "R=3",
       "seed": 6001,
-      "model": "memgrn",
+      "model": "memdyn",
       "n_params": 1824,
       "test_mse": 0.16431927005335575,
       "attribution_rmse": 0.14519797954211425
@@ -328,7 +328,7 @@
       "axis": "channels",
       "label": "R=3",
       "seed": 6002,
-      "model": "memgrn",
+      "model": "memdyn",
       "n_params": 1824,
       "test_mse": 0.14038544711192302,
       "attribution_rmse": 0.152451937873561
@@ -337,7 +337,7 @@
       "axis": "channels",
       "label": "R=3",
       "seed": 6003,
-      "model": "memgrn",
+      "model": "memdyn",
       "n_params": 1824,
       "test_mse": 0.15047842533394828,
       "attribution_rmse": 0.16637452717508222
@@ -346,7 +346,7 @@
       "axis": "channels",
       "label": "R=3",
       "seed": 6004,
-      "model": "memgrn",
+      "model": "memdyn",
       "n_params": 1824,
       "test_mse": 0.238929518938207,
       "attribution_rmse": 0.20647939622504988
@@ -355,7 +355,7 @@
       "axis": "channels",
       "label": "R=3",
       "seed": 6005,
-      "model": "memgrn",
+      "model": "memdyn",
       "n_params": 1824,
       "test_mse": 0.11347980094077463,
       "attribution_rmse": 0.13696360184494114
@@ -364,7 +364,7 @@
       "axis": "channels",
       "label": "R=3",
       "seed": 6006,
-      "model": "memgrn",
+      "model": "memdyn",
       "n_params": 1824,
       "test_mse": 0.15270260574704797,
       "attribution_rmse": 0.15403895439997892
@@ -373,7 +373,7 @@
       "axis": "channels",
       "label": "R=5",
       "seed": 6001,
-      "model": "memgrn",
+      "model": "memdyn",
       "n_params": 2432,
       "test_mse": 0.1489864447589417,
       "attribution_rmse": 0.1388981871090608
@@ -382,7 +382,7 @@
       "axis": "channels",
       "label": "R=5",
       "seed": 6002,
-      "model": "memgrn",
+      "model": "memdyn",
       "n_params": 2432,
       "test_mse": 0.10684919512480888,
       "attribution_rmse": 0.1341232868404038
@@ -391,7 +391,7 @@
       "axis": "channels",
       "label": "R=5",
       "seed": 6003,
-      "model": "memgrn",
+      "model": "memdyn",
       "n_params": 2432,
       "test_mse": 0.1303427364386799,
       "attribution_rmse": 0.1536565509567104
@@ -400,7 +400,7 @@
       "axis": "channels",
       "label": "R=5",
       "seed": 6004,
-      "model": "memgrn",
+      "model": "memdyn",
       "n_params": 2432,
       "test_mse": 0.1967894364276506,
       "attribution_rmse": 0.1905732341642309
@@ -409,7 +409,7 @@
       "axis": "channels",
       "label": "R=5",
       "seed": 6005,
-      "model": "memgrn",
+      "model": "memdyn",
       "n_params": 2432,
       "test_mse": 0.10088224837351233,
       "attribution_rmse": 0.13205219779503058
@@ -418,7 +418,7 @@
       "axis": "channels",
       "label": "R=5",
       "seed": 6006,
-      "model": "memgrn",
+      "model": "memdyn",
       "n_params": 2432,
       "test_mse": 0.11382696796160732,
       "attribution_rmse": 0.1347431611104109
@@ -427,7 +427,7 @@
       "axis": "noise",
       "label": "sigma=0.015",
       "seed": 6001,
-      "model": "memgrn",
+      "model": "memdyn",
       "n_params": 1824,
       "test_mse": 0.16431927005335575,
       "attribution_rmse": 0.14519797954211425
@@ -436,7 +436,7 @@
       "axis": "noise",
       "label": "sigma=0.015",
       "seed": 6002,
-      "model": "memgrn",
+      "model": "memdyn",
       "n_params": 1824,
       "test_mse": 0.14038544711192302,
       "attribution_rmse": 0.152451937873561
@@ -445,7 +445,7 @@
       "axis": "noise",
       "label": "sigma=0.015",
       "seed": 6003,
-      "model": "memgrn",
+      "model": "memdyn",
       "n_params": 1824,
       "test_mse": 0.15047842533394828,
       "attribution_rmse": 0.16637452717508222
@@ -454,7 +454,7 @@
       "axis": "noise",
       "label": "sigma=0.015",
       "seed": 6004,
-      "model": "memgrn",
+      "model": "memdyn",
       "n_params": 1824,
       "test_mse": 0.238929518938207,
       "attribution_rmse": 0.20647939622504988
@@ -463,7 +463,7 @@
       "axis": "noise",
       "label": "sigma=0.015",
       "seed": 6005,
-      "model": "memgrn",
+      "model": "memdyn",
       "n_params": 1824,
       "test_mse": 0.11347980094077463,
       "attribution_rmse": 0.13696360184494114
@@ -472,7 +472,7 @@
       "axis": "noise",
       "label": "sigma=0.015",
       "seed": 6006,
-      "model": "memgrn",
+      "model": "memdyn",
       "n_params": 1824,
       "test_mse": 0.15270260574704797,
       "attribution_rmse": 0.15403895439997892
@@ -589,7 +589,7 @@
       "axis": "noise",
       "label": "sigma=0.050",
       "seed": 6001,
-      "model": "memgrn",
+      "model": "memdyn",
       "n_params": 1824,
       "test_mse": 0.16400818906450287,
       "attribution_rmse": 0.14502926612681735
@@ -598,7 +598,7 @@
       "axis": "noise",
       "label": "sigma=0.050",
       "seed": 6002,
-      "model": "memgrn",
+      "model": "memdyn",
       "n_params": 1824,
       "test_mse": 0.13958837143807895,
       "attribution_rmse": 0.15201393316797224
@@ -607,7 +607,7 @@
       "axis": "noise",
       "label": "sigma=0.050",
       "seed": 6003,
-      "model": "memgrn",
+      "model": "memdyn",
       "n_params": 1824,
       "test_mse": 0.15111412033721286,
       "attribution_rmse": 0.1665076476872734
@@ -616,7 +616,7 @@
       "axis": "noise",
       "label": "sigma=0.050",
       "seed": 6004,
-      "model": "memgrn",
+      "model": "memdyn",
       "n_params": 1824,
       "test_mse": 0.2401234024993012,
       "attribution_rmse": 0.20660328227480906
@@ -625,7 +625,7 @@
       "axis": "noise",
       "label": "sigma=0.050",
       "seed": 6005,
-      "model": "memgrn",
+      "model": "memdyn",
       "n_params": 1824,
       "test_mse": 0.11544029719820205,
       "attribution_rmse": 0.13797224448719123
@@ -634,7 +634,7 @@
       "axis": "noise",
       "label": "sigma=0.050",
       "seed": 6006,
-      "model": "memgrn",
+      "model": "memdyn",
       "n_params": 1824,
       "test_mse": 0.1523973033946594,
       "attribution_rmse": 0.15394696140475403
@@ -751,7 +751,7 @@
       "axis": "noise",
       "label": "sigma=0.100",
       "seed": 6001,
-      "model": "memgrn",
+      "model": "memdyn",
       "n_params": 1824,
       "test_mse": 0.16523705183480425,
       "attribution_rmse": 0.14553187641974677
@@ -760,7 +760,7 @@
       "axis": "noise",
       "label": "sigma=0.100",
       "seed": 6002,
-      "model": "memgrn",
+      "model": "memdyn",
       "n_params": 1824,
       "test_mse": 0.14248071696137016,
       "attribution_rmse": 0.15310713274284038
@@ -769,7 +769,7 @@
       "axis": "noise",
       "label": "sigma=0.100",
       "seed": 6003,
-      "model": "memgrn",
+      "model": "memdyn",
       "n_params": 1824,
       "test_mse": 0.15203150553835543,
       "attribution_rmse": 0.16745423931394615
@@ -778,7 +778,7 @@
       "axis": "noise",
       "label": "sigma=0.100",
       "seed": 6004,
-      "model": "memgrn",
+      "model": "memdyn",
       "n_params": 1824,
       "test_mse": 0.23941358568182808,
       "attribution_rmse": 0.20705036524926015
@@ -787,7 +787,7 @@
       "axis": "noise",
       "label": "sigma=0.100",
       "seed": 6005,
-      "model": "memgrn",
+      "model": "memdyn",
       "n_params": 1824,
       "test_mse": 0.11350225183611978,
       "attribution_rmse": 0.13680923850703966
@@ -796,7 +796,7 @@
       "axis": "noise",
       "label": "sigma=0.100",
       "seed": 6006,
-      "model": "memgrn",
+      "model": "memdyn",
       "n_params": 1824,
       "test_mse": 0.15140164732826142,
       "attribution_rmse": 0.15341897021300524
@@ -913,7 +913,7 @@
       "axis": "noise",
       "label": "sigma=0.150",
       "seed": 6001,
-      "model": "memgrn",
+      "model": "memdyn",
       "n_params": 1824,
       "test_mse": 0.16773348720919795,
       "attribution_rmse": 0.14657624120182733
@@ -922,7 +922,7 @@
       "axis": "noise",
       "label": "sigma=0.150",
       "seed": 6002,
-      "model": "memgrn",
+      "model": "memdyn",
       "n_params": 1824,
       "test_mse": 0.13763645443956088,
       "attribution_rmse": 0.15144925068087842
@@ -931,7 +931,7 @@
       "axis": "noise",
       "label": "sigma=0.150",
       "seed": 6003,
-      "model": "memgrn",
+      "model": "memdyn",
       "n_params": 1824,
       "test_mse": 0.15421109814251355,
       "attribution_rmse": 0.16694344018799898
@@ -940,7 +940,7 @@
       "axis": "noise",
       "label": "sigma=0.150",
       "seed": 6004,
-      "model": "memgrn",
+      "model": "memdyn",
       "n_params": 1824,
       "test_mse": 0.23821388987198125,
       "attribution_rmse": 0.2079118866294602
@@ -949,7 +949,7 @@
       "axis": "noise",
       "label": "sigma=0.150",
       "seed": 6005,
-      "model": "memgrn",
+      "model": "memdyn",
       "n_params": 1824,
       "test_mse": 0.11771221821045853,
       "attribution_rmse": 0.13943019546180366
@@ -958,7 +958,7 @@
       "axis": "noise",
       "label": "sigma=0.150",
       "seed": 6006,
-      "model": "memgrn",
+      "model": "memdyn",
       "n_params": 1824,
       "test_mse": 0.1540999836112698,
       "attribution_rmse": 0.15432768828454418
@@ -1075,7 +1075,7 @@
       "axis": "dropout",
       "label": "drop=0%",
       "seed": 6001,
-      "model": "memgrn",
+      "model": "memdyn",
       "n_params": 1824,
       "test_mse": 0.16431927005335575,
       "attribution_rmse": 0.14519797954211425
@@ -1084,7 +1084,7 @@
       "axis": "dropout",
       "label": "drop=0%",
       "seed": 6002,
-      "model": "memgrn",
+      "model": "memdyn",
       "n_params": 1824,
       "test_mse": 0.14038544711192302,
       "attribution_rmse": 0.152451937873561
@@ -1093,7 +1093,7 @@
       "axis": "dropout",
       "label": "drop=0%",
       "seed": 6003,
-      "model": "memgrn",
+      "model": "memdyn",
       "n_params": 1824,
       "test_mse": 0.15047842533394828,
       "attribution_rmse": 0.16637452717508222
@@ -1102,7 +1102,7 @@
       "axis": "dropout",
       "label": "drop=0%",
       "seed": 6004,
-      "model": "memgrn",
+      "model": "memdyn",
       "n_params": 1824,
       "test_mse": 0.238929518938207,
       "attribution_rmse": 0.20647939622504988
@@ -1111,7 +1111,7 @@
       "axis": "dropout",
       "label": "drop=0%",
       "seed": 6005,
-      "model": "memgrn",
+      "model": "memdyn",
       "n_params": 1824,
       "test_mse": 0.11347980094077463,
       "attribution_rmse": 0.13696360184494114
@@ -1120,7 +1120,7 @@
       "axis": "dropout",
       "label": "drop=0%",
       "seed": 6006,
-      "model": "memgrn",
+      "model": "memdyn",
       "n_params": 1824,
       "test_mse": 0.15270260574704797,
       "attribution_rmse": 0.15403895439997892
@@ -1237,7 +1237,7 @@
       "axis": "dropout",
       "label": "drop=25%",
       "seed": 6001,
-      "model": "memgrn",
+      "model": "memdyn",
       "n_params": 1824,
       "test_mse": 0.16519879428971415,
       "attribution_rmse": 0.14563965750245433
@@ -1246,7 +1246,7 @@
       "axis": "dropout",
       "label": "drop=25%",
       "seed": 6002,
-      "model": "memgrn",
+      "model": "memdyn",
       "n_params": 1824,
       "test_mse": 0.13792090531504417,
       "attribution_rmse": 0.14985952592056473
@@ -1255,7 +1255,7 @@
       "axis": "dropout",
       "label": "drop=25%",
       "seed": 6003,
-      "model": "memgrn",
+      "model": "memdyn",
       "n_params": 1824,
       "test_mse": 0.14769626976785538,
       "attribution_rmse": 0.1647454151828548
@@ -1264,7 +1264,7 @@
       "axis": "dropout",
       "label": "drop=25%",
       "seed": 6004,
-      "model": "memgrn",
+      "model": "memdyn",
       "n_params": 1824,
       "test_mse": 0.23096548727921537,
       "attribution_rmse": 0.20515375477944336
@@ -1273,7 +1273,7 @@
       "axis": "dropout",
       "label": "drop=25%",
       "seed": 6005,
-      "model": "memgrn",
+      "model": "memdyn",
       "n_params": 1824,
       "test_mse": 0.11344794604727106,
       "attribution_rmse": 0.13734769650142062
@@ -1282,7 +1282,7 @@
       "axis": "dropout",
       "label": "drop=25%",
       "seed": 6006,
-      "model": "memgrn",
+      "model": "memdyn",
       "n_params": 1824,
       "test_mse": 0.15410869529373733,
       "attribution_rmse": 0.15533332442162992
@@ -1399,7 +1399,7 @@
       "axis": "dropout",
       "label": "drop=50%",
       "seed": 6001,
-      "model": "memgrn",
+      "model": "memdyn",
       "n_params": 1824,
       "test_mse": 0.173679944514098,
       "attribution_rmse": 0.14909662081275032
@@ -1408,7 +1408,7 @@
       "axis": "dropout",
       "label": "drop=50%",
       "seed": 6002,
-      "model": "memgrn",
+      "model": "memdyn",
       "n_params": 1824,
       "test_mse": 0.1617783358934711,
       "attribution_rmse": 0.16313203836561815
@@ -1417,7 +1417,7 @@
       "axis": "dropout",
       "label": "drop=50%",
       "seed": 6003,
-      "model": "memgrn",
+      "model": "memdyn",
       "n_params": 1824,
       "test_mse": 0.16420632164644133,
       "attribution_rmse": 0.17511261415582674
@@ -1426,7 +1426,7 @@
       "axis": "dropout",
       "label": "drop=50%",
       "seed": 6004,
-      "model": "memgrn",
+      "model": "memdyn",
       "n_params": 1824,
       "test_mse": 0.2597489431579697,
       "attribution_rmse": 0.21013572588912038
@@ -1435,7 +1435,7 @@
       "axis": "dropout",
       "label": "drop=50%",
       "seed": 6005,
-      "model": "memgrn",
+      "model": "memdyn",
       "n_params": 1824,
       "test_mse": 0.11658380974218124,
       "attribution_rmse": 0.13663814429275148
@@ -1444,7 +1444,7 @@
       "axis": "dropout",
       "label": "drop=50%",
       "seed": 6006,
-      "model": "memgrn",
+      "model": "memdyn",
       "n_params": 1824,
       "test_mse": 0.1532248800896133,
       "attribution_rmse": 0.15460738361186385

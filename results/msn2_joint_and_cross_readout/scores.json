@@ -1,5 +1,5 @@
 {
-  "design_sha256": "74499c93eda174053b16dc116170d6320ec8bd0430181bcba3d54f50e303b633",
+  "design_sha256": "7a1a5a43a99c4a2840832efa35109810ed6e6f9e1139d11c8b85db69a174b5ab",
   "elapsed_seconds": 2906.6872861385345,
   "joint_training": {
     "local_const": {
@@ -23,7 +23,7 @@
         0.16530865976187842
       ]
     },
-    "memgrn": {
+    "memdyn": {
       "n_params": 81,
       "val_loss": 0.04747399687767029,
       "chosen_reg": 1e-05,
@@ -44,7 +44,7 @@
         0.032882351325604395
       ]
     },
-    "memgrn_sym": {
+    "memdyn_sym": {
       "n_params": 66,
       "val_loss": 0.06351587921380997,
       "chosen_reg": 1e-06,
@@ -199,7 +199,7 @@
       "memory": 0.03256204456992422,
       "both": 0.03305085712168113
     },
-    "memgrn": {
+    "memdyn": {
       "constant": 0.1866703816717961,
       "activity": 0.058013945975653694,
       "memory": 0.029245698777996067,
@@ -207,37 +207,37 @@
     }
   },
   "shared_filter_lopo_transfer": {
-    "mean_memgrn_shared": 0.026579691698723047,
+    "mean_memdyn_shared": 0.026579691698723047,
     "mean_const_shared": 0.24488513336183798,
     "pct_reduction": 89.14605744586,
-    "wins_memgrn": 6,
+    "wins_memdyn": 6,
     "by_promoter": {
       "ALD3": {
-        "shared_memgrn_filter_mse": 0.019492243125845174,
+        "shared_memdyn_filter_mse": 0.019492243125845174,
         "shared_const_filter_mse": 0.48024741020638617
       },
       "DCS2": {
-        "shared_memgrn_filter_mse": 0.004774332074921206,
+        "shared_memdyn_filter_mse": 0.004774332074921206,
         "shared_const_filter_mse": 0.02322399177848155
       },
       "DDR2": {
-        "shared_memgrn_filter_mse": 0.015271424662497294,
+        "shared_memdyn_filter_mse": 0.015271424662497294,
         "shared_const_filter_mse": 0.24771801497323126
       },
       "HXK1": {
-        "shared_memgrn_filter_mse": 0.07830357057887674,
+        "shared_memdyn_filter_mse": 0.07830357057887674,
         "shared_const_filter_mse": 0.054434024750393786
       },
       "RTN2": {
-        "shared_memgrn_filter_mse": 0.04395726060157675,
+        "shared_memdyn_filter_mse": 0.04395726060157675,
         "shared_const_filter_mse": 0.0983556811760475
       },
       "SIP18": {
-        "shared_memgrn_filter_mse": 0.020053845028271365,
+        "shared_memdyn_filter_mse": 0.020053845028271365,
         "shared_const_filter_mse": 0.43068576471692027
       },
       "TKL2": {
-        "shared_memgrn_filter_mse": 0.004205165819072806,
+        "shared_memdyn_filter_mse": 0.004205165819072806,
         "shared_const_filter_mse": 0.37953104593140524
       }
     }
@@ -246,7 +246,7 @@
     "n_matched_pulse_pairs": 5,
     "mean_washout_y_gap": 0.05584799321269548,
     "mean_empirical_tail_divergence_mse": 0.13287463787396542,
-    "mean_memgrn_tail_mse": 0.0369466096249874,
+    "mean_memdyn_tail_mse": 0.0369466096249874,
     "mean_perturb_ode_tail_mse": 0.04783858587670139,
     "pairs": [
       {
@@ -261,7 +261,7 @@
         ],
         "washout_y_gap": 0.05256454794400928,
         "empirical_tail_divergence_mse": 0.025488462275081974,
-        "memgrn_pair_tail_mse": 0.02032342046164072,
+        "memdyn_pair_tail_mse": 0.02032342046164072,
         "perturb_ode_pair_tail_mse": 0.007830168177196605
       },
       {
@@ -276,7 +276,7 @@
         ],
         "washout_y_gap": 0.08390408313446379,
         "empirical_tail_divergence_mse": 0.11759646059777724,
-        "memgrn_pair_tail_mse": 0.05253385662891791,
+        "memdyn_pair_tail_mse": 0.05253385662891791,
         "perturb_ode_pair_tail_mse": 0.018929819118481888
       },
       {
@@ -291,7 +291,7 @@
         ],
         "washout_y_gap": 0.0017316984060781193,
         "empirical_tail_divergence_mse": 0.056823683698778514,
-        "memgrn_pair_tail_mse": 0.011527341620010342,
+        "memdyn_pair_tail_mse": 0.011527341620010342,
         "perturb_ode_pair_tail_mse": 0.01130891812627061
       },
       {
@@ -306,7 +306,7 @@
         ],
         "washout_y_gap": 0.06624268902970043,
         "empirical_tail_divergence_mse": 0.20202213882303063,
-        "memgrn_pair_tail_mse": 0.002679392363182803,
+        "memdyn_pair_tail_mse": 0.002679392363182803,
         "perturb_ode_pair_tail_mse": 0.049521947655813844
       },
       {
@@ -321,7 +321,7 @@
         ],
         "washout_y_gap": 0.07479694754922578,
         "empirical_tail_divergence_mse": 0.26244244397515865,
-        "memgrn_pair_tail_mse": 0.09766903705118522,
+        "memdyn_pair_tail_mse": 0.09766903705118522,
         "perturb_ode_pair_tail_mse": 0.15160207630574402
       }
     ]

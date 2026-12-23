@@ -2,9 +2,6 @@
 
 from __future__ import annotations
 
-from typing import Any
-import warnings
-
 from .api import (
     ClosedLoopMemDyn,
     HysteresisPortrait,
@@ -83,35 +80,6 @@ from .theory import (
 )
 
 __version__ = "1.0.1"
-
-_LEGACY_ALIASES: dict[str, tuple[str, Any]] = {
-    "MemGRNConfig": ("MemDynConfig", MemDynConfig),
-    "MemGRNParams": ("MemDynParams", MemDynParams),
-    "extract_memgrn_up_down": ("extract_memdyn_up_down", extract_memdyn_up_down),
-    "fit_two_stage_memgrn_ortho": ("fit_two_stage_memdyn_ortho", fit_two_stage_memdyn_ortho),
-    "initialize_memgrn_params": ("initialize_memdyn_params", initialize_memdyn_params),
-    "memgrn_vector_field": ("memdyn_vector_field", memdyn_vector_field),
-    "rollout_closed_loop_memgrn_rk4": (
-        "rollout_closed_loop_memdyn_rk4",
-        rollout_closed_loop_memdyn_rk4,
-    ),
-    "rollout_memgrn_midpoint": ("rollout_memdyn_midpoint", rollout_memdyn_midpoint),
-    "rollout_memgrn_rk4": ("rollout_memdyn_rk4", rollout_memdyn_rk4),
-}
-
-
-def __getattr__(name: str) -> Any:
-    if name in _LEGACY_ALIASES:
-        canonical, obj = _LEGACY_ALIASES[name]
-        warnings.warn(
-            f"'memdyn.{name}' is deprecated and will be removed in memdyn 2.0; "
-            f"use 'memdyn.{canonical}' instead.",
-            DeprecationWarning,
-            stacklevel=2,
-        )
-        return obj
-    raise AttributeError(f"module 'memdyn' has no attribute {name!r}")
-
 
 __all__ = [
     "__version__",

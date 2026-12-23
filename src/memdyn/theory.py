@@ -1,7 +1,6 @@
 """Theoretical guarantees for source-isolated adaptive memory, closed-loop networks, and orthogonal cofactors."""
 
 from dataclasses import dataclass
-import warnings
 
 import numpy as np
 from scipy.integrate import solve_ivp, trapezoid
@@ -13,14 +12,6 @@ from memdyn.dynamics import (
     memdyn_vector_field,
     project_orthogonal_cofactor_basis,
 )
-
-
-def _warn_legacy_field(old: str, new: str) -> None:
-    warnings.warn(
-        f"'{old}' is deprecated and will be removed in memdyn 2.0; use '{new}' instead.",
-        DeprecationWarning,
-        stacklevel=3,
-    )
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -74,27 +65,6 @@ class ClosedLoopIdentifiabilityAuditResult:
     memdyn_total_weight_recovery_max_error: float
     factorized_coop_single_clamp_max_error: float
 
-    @property
-    def memgrn_relaxation_recovery_max_error(self) -> float:
-        _warn_legacy_field(
-            "memgrn_relaxation_recovery_max_error", "memdyn_relaxation_recovery_max_error"
-        )
-        return self.memdyn_relaxation_recovery_max_error
-
-    @property
-    def memgrn_direct_weight_recovery_max_error(self) -> float:
-        _warn_legacy_field(
-            "memgrn_direct_weight_recovery_max_error", "memdyn_direct_weight_recovery_max_error"
-        )
-        return self.memdyn_direct_weight_recovery_max_error
-
-    @property
-    def memgrn_total_weight_recovery_max_error(self) -> float:
-        _warn_legacy_field(
-            "memgrn_total_weight_recovery_max_error", "memdyn_total_weight_recovery_max_error"
-        )
-        return self.memdyn_total_weight_recovery_max_error
-
 
 @dataclass(frozen=True, kw_only=True)
 class IsoExpressionAuditResult:
@@ -107,11 +77,6 @@ class IsoExpressionAuditResult:
     best_state_only_post_washout_error_l2: float
     memdyn_post_washout_error_l2: float
 
-    @property
-    def memgrn_post_washout_error_l2(self) -> float:
-        _warn_legacy_field("memgrn_post_washout_error_l2", "memdyn_post_washout_error_l2")
-        return self.memdyn_post_washout_error_l2
-
 
 @dataclass(frozen=True, kw_only=True)
 class OrthogonalCofactorAuditResult:
@@ -122,11 +87,6 @@ class OrthogonalCofactorAuditResult:
     unprojected_observed_weight_theft_rel_error: float
     mse_observed_only: float
     mse_memdyn_ortho: float
-
-    @property
-    def mse_memgrn_ortho(self) -> float:
-        _warn_legacy_field("mse_memgrn_ortho", "mse_memdyn_ortho")
-        return self.mse_memdyn_ortho
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -156,33 +116,6 @@ class UnitDCGainAndSecondOrderAuditResult:
     best_monotone_first_order_l2_floor: float
     memdyn_delayed_peak_l2_error: float
 
-    @property
-    def memgrn_amplitude_gain_max_error(self) -> float:
-        _warn_legacy_field("memgrn_amplitude_gain_max_error", "memdyn_amplitude_gain_max_error")
-        return self.memdyn_amplitude_gain_max_error
-
-    @property
-    def memgrn_kinetic_change_steady_state_diff(self) -> float:
-        _warn_legacy_field(
-            "memgrn_kinetic_change_steady_state_diff", "memdyn_kinetic_change_steady_state_diff"
-        )
-        return self.memdyn_kinetic_change_steady_state_diff
-
-    @property
-    def memgrn_post_shutoff_peak_gain(self) -> float:
-        _warn_legacy_field("memgrn_post_shutoff_peak_gain", "memdyn_post_shutoff_peak_gain")
-        return self.memdyn_post_shutoff_peak_gain
-
-    @property
-    def memgrn_post_shutoff_peak_time(self) -> float:
-        _warn_legacy_field("memgrn_post_shutoff_peak_time", "memdyn_post_shutoff_peak_time")
-        return self.memdyn_post_shutoff_peak_time
-
-    @property
-    def memgrn_delayed_peak_l2_error(self) -> float:
-        _warn_legacy_field("memgrn_delayed_peak_l2_error", "memdyn_delayed_peak_l2_error")
-        return self.memdyn_delayed_peak_l2_error
-
 
 @dataclass(frozen=True, kw_only=True)
 class OrthoOODGeneralizationAuditResult:
@@ -207,11 +140,6 @@ class OrthoOODGeneralizationAuditResult:
     unproj_ood_obs_attr_rmse: float
     ortho_ood_obs_attr_rmse: float
 
-    @property
-    def ood_mse_memgrn_ortho(self) -> float:
-        _warn_legacy_field("ood_mse_memgrn_ortho", "ood_mse_memdyn_ortho")
-        return self.ood_mse_memdyn_ortho
-
 
 @dataclass(frozen=True, kw_only=True)
 class SelectiveSSMCrossTalkAuditResult:
@@ -228,18 +156,6 @@ class SelectiveSSMCrossTalkAuditResult:
     ssm_false_nonparent_attribution_l2: float
     memdyn_ko_trajectory_l2_error: float
     memdyn_false_nonparent_attribution_l2: float
-
-    @property
-    def memgrn_ko_trajectory_l2_error(self) -> float:
-        _warn_legacy_field("memgrn_ko_trajectory_l2_error", "memdyn_ko_trajectory_l2_error")
-        return self.memdyn_ko_trajectory_l2_error
-
-    @property
-    def memgrn_false_nonparent_attribution_l2(self) -> float:
-        _warn_legacy_field(
-            "memgrn_false_nonparent_attribution_l2", "memdyn_false_nonparent_attribution_l2"
-        )
-        return self.memdyn_false_nonparent_attribution_l2
 
 
 def minimum_norm_collinear_gate_weights(
@@ -369,7 +285,7 @@ def verify_general_s_covariance_crosstalk_theorem(
         sigma_a[b_start:b_end, b_start:b_end] += rho_module
     cond_num = float(np.linalg.cond(sigma_a))
 
-    # Single-parent (k = 1) rate-gate ground truth: realizable by source-isolated MemGRN!
+    # Single-parent (k = 1) rate-gate ground truth: realizable by source-isolated MemDyn!
     w_star_vec = np.zeros(n_sources, dtype=np.float64)
     w_star_vec[0] = 2.2
     active_mask = np.abs(w_star_vec) > 0.0
@@ -857,7 +773,7 @@ def verify_orthogonal_cofactor_invariance_proposition() -> OrthogonalCofactorAud
         np.linalg.norm(w_obs_unproj - w_obs_only) / np.linalg.norm(w_obs_only)
     )
 
-    # 3. Projection-orthogonalized cofactor estimator (MemGRN-Ortho):
+    # 3. Projection-orthogonalized cofactor estimator (MemDyn-Ortho):
     psi_perp = project_orthogonal_cofactor_basis(psi_obs, psi_unmeasured_true, ridge_eps=0.0)
     max_ip = float(np.max(np.abs(psi_obs.T @ psi_perp)))
 
@@ -885,7 +801,7 @@ def verify_unit_dc_gain_and_second_order_vs_local_ltc() -> UnitDCGainAndSecondOr
     # -------------------------------------------------------------------------
     # Part (a): Kinetic-readout scale & saturation entanglement in state-dependent
     # Source-Local LTC (with simultaneous gate rescaling f_ir(./c, a_i))
-    # vs. exact rate-invariant unit-DC-gain graph identifiability in MemGRN.
+    # vs. exact rate-invariant unit-DC-gain graph identifiability in MemDyn.
     # -------------------------------------------------------------------------
     tau_inv = 0.95
     w_x = 1.15
@@ -936,11 +852,11 @@ def verify_unit_dc_gain_and_second_order_vs_local_ltc() -> UnitDCGainAndSecondOr
         eff_ltc.append(delta * y_ss / alpha)
     ltc_amp_ratio = float(eff_ltc[1] / eff_ltc[0])
 
-    # Contrast with MemGRN two-stage unit-DC-gain steady-state recovery across two distinct
+    # Contrast with MemDyn two-stage unit-DC-gain steady-state recovery across two distinct
     # nonlinear rate functions and two distinct probe amplitudes alpha in {0.15, 0.85}.
     w_tot_true = d_read + b_read
 
-    def _memgrn_steady_gain(alpha: float, rate_shift: float) -> float:
+    def _memdyn_steady_gain(alpha: float, rate_shift: float) -> float:
         def _rhs(_t: float, s: np.ndarray) -> list[float]:
             z_v, h_v, y_v = float(s[0]), float(s[1]), float(s[2])
             lam_up = 0.25 + 4.5 / (1.0 + np.exp(-(rate_shift + 1.8 * alpha - 1.1 * h_v)))
@@ -957,11 +873,11 @@ def verify_unit_dc_gain_and_second_order_vs_local_ltc() -> UnitDCGainAndSecondOr
         )
         return float(delta * sol.y[2, -1] / alpha)
 
-    mg_a1_k1 = _memgrn_steady_gain(0.15, 0.0)
-    mg_a2_k1 = _memgrn_steady_gain(0.85, 0.0)
-    mg_a2_k2 = _memgrn_steady_gain(0.85, -1.2)
-    memgrn_amp_err = float(max(abs(mg_a1_k1 - w_tot_true), abs(mg_a2_k1 - w_tot_true)))
-    memgrn_kin_diff = float(abs(mg_a2_k1 - mg_a2_k2))
+    mg_a1_k1 = _memdyn_steady_gain(0.15, 0.0)
+    mg_a2_k1 = _memdyn_steady_gain(0.85, 0.0)
+    mg_a2_k2 = _memdyn_steady_gain(0.85, -1.2)
+    memdyn_amp_err = float(max(abs(mg_a1_k1 - w_tot_true), abs(mg_a2_k1 - w_tot_true)))
+    memdyn_kin_diff = float(abs(mg_a2_k1 - mg_a2_k2))
 
     # -------------------------------------------------------------------------
     # Part (b): Second-order post-shutoff delayed peak vs. 1st-order LTC monotonicity
@@ -971,7 +887,7 @@ def verify_unit_dc_gain_and_second_order_vs_local_ltc() -> UnitDCGainAndSecondOr
     t_post = np.linspace(t_off, t_end, 456)
     dt_p = float(t_post[1] - t_post[0])
 
-    def _memgrn_pulse_rhs(t: float, s: np.ndarray) -> list[float]:
+    def _memdyn_pulse_rhs(t: float, s: np.ndarray) -> list[float]:
         a_val = 0.90 if t <= t_off else 0.0
         z_v, h_v = float(s[0]), float(s[1])
         lam_up = 2.8 if a_val > 0.0 else 0.65
@@ -979,10 +895,10 @@ def verify_unit_dc_gain_and_second_order_vs_local_ltc() -> UnitDCGainAndSecondOr
         return [lam_up * (a_val - z_v), lam_dn * (z_v - h_v)]
 
     sol_on = solve_ivp(
-        _memgrn_pulse_rhs, [0.0, t_off], [0.0, 0.0], method="DOP853", rtol=1e-12, atol=1e-14
+        _memdyn_pulse_rhs, [0.0, t_off], [0.0, 0.0], method="DOP853", rtol=1e-12, atol=1e-14
     )
     sol_off = solve_ivp(
-        _memgrn_pulse_rhs,
+        _memdyn_pulse_rhs,
         [t_off, t_end],
         sol_on.y[:, -1],
         t_eval=t_post,
@@ -1024,8 +940,8 @@ def verify_unit_dc_gain_and_second_order_vs_local_ltc() -> UnitDCGainAndSecondOr
         ltc_scale_gauge_trajectory_max_diff=ltc_gauge_traj_diff,
         ltc_scale_gauge_weight_disagreement=ltc_gauge_w_diff,
         ltc_amplitude_gain_distortion_ratio=ltc_amp_ratio,
-        memdyn_amplitude_gain_max_error=memgrn_amp_err,
-        memdyn_kinetic_change_steady_state_diff=memgrn_kin_diff,
+        memdyn_amplitude_gain_max_error=memdyn_amp_err,
+        memdyn_kinetic_change_steady_state_diff=memdyn_kin_diff,
         first_order_post_shutoff_max_slope=first_order_max_slope,
         memdyn_post_shutoff_peak_gain=peak_gain,
         memdyn_post_shutoff_peak_time=peak_time,
@@ -1076,7 +992,7 @@ def verify_ortho_ood_generalization_theorem() -> OrthoOODGeneralizationAuditResu
     pred_te_obs = phi_o_te @ w_o_obs
     mse_te_obs = float(np.mean((y_te - pred_te_obs) ** 2))
 
-    # 2. MemGRN-Ortho: project cofactor basis U onto col(O)^perp using P_tr = (O^T O)^-1 O^T U
+    # 2. MemDyn-Ortho: project cofactor basis U onto col(O)^perp using P_tr = (O^T O)^-1 O^T U
     # Solve the ACTUAL joint block system [O, U_perp] with matched penalty reg_match on BOTH blocks
     p_tr = np.linalg.solve(phi_o_tr.T @ phi_o_tr, phi_o_tr.T @ phi_u_tr)
     u_perp_tr = phi_u_tr - phi_o_tr @ p_tr

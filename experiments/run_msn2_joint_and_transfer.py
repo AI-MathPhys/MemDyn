@@ -31,7 +31,7 @@ from memdyn.baselines import (  # noqa: E402
     DynamicalModelFamily,
     ModelSpec,
     build_jax_rollout,
-    extract_memgrn_up_down,
+    extract_memdyn_up_down,
     fit_dynamical_model,
 )
 from memdyn.datasets import (  # noqa: E402
@@ -42,10 +42,10 @@ from memdyn.datasets import (  # noqa: E402
     load_msn2_population_trace,
 )
 from memdyn.dynamics import (  # noqa: E402
-    MemGRNConfig,
-    MemGRNParams,
+    MemDynConfig,
+    MemDynParams,
     RateInputMode,
-    rollout_memgrn_rk4,
+    rollout_memdyn_rk4,
 )
 from memdyn.training import (  # noqa: E402
     FrozenReadoutParams,
@@ -80,7 +80,7 @@ def _post_shutoff_train_mse(
     )
 
 
-def _unpack_memgrn_flat(spec: ModelSpec, theta: np.ndarray) -> dict[str, np.ndarray]:
+def _unpack_memdyn_flat(spec: ModelSpec, theta: np.ndarray) -> dict[str, np.ndarray]:
     _, unpack, _ = build_jax_rollout(spec, dt=2.5 / (60.0 * 4), obs_stride=8)
     tree = unpack(theta)
     return {k: np.asarray(v, dtype=np.float64) for k, v in tree.items()}
@@ -118,7 +118,7 @@ def _fit_one_cross_readout(args: tuple) -> tuple[str, str, int, float]:
     )
     th_r = fit_res.best_theta
     if mode == RateInputMode.CONSTANT:
-        r_p = MemGRNParams(
+        r_p = MemDynParams(
             direct_weights=np.array([[froz.direct]]),
             delayed_weights=froz.delayed.reshape(1, 3, 1),
             relaxation=np.array([froz.decay]),
@@ -138,7 +138,7 @@ def _fit_one_cross_readout(args: tuple) -> tuple[str, str, int, float]:
         out_v = th_r[idx : idx + 12].reshape(1, 3, 4).astype(np.float64)
         idx += 12
         rt_v = th_r[idx : idx + 3].reshape(1, 3).astype(np.float64)
-        r_p = MemGRNParams(
+        r_p = MemDynParams(
             direct_weights=np.array([[froz.direct]]),
             delayed_weights=froz.delayed.reshape(1, 3, 1),
             relaxation=np.array([froz.decay]),
@@ -147,10 +147,10 @@ def _fit_one_cross_readout(args: tuple) -> tuple[str, str, int, float]:
             hidden_bias=b_v,
             output_proj=out_v,
         )
-    cfg_g = MemGRNConfig(
+    cfg_g = MemDynConfig(
         n_sources=1, n_targets=1, n_channels=3, hidden_width=4, rate_mode=mode
     )
-    _, _, y_sim = rollout_memgrn_rk4(rep_fine_stages, dt_fine, r_p, cfg_g)
+    _, _, y_sim = rollout_memdyn_rk4(rep_fine_stages, dt_fine, r_p, cfg_g)
     pred_g = y_sim[16::16, :, 0].T[:, :, None]
     mse_g, _, _ = _post_shutoff_train_mse(pred_g, rep_truth_g, obs_min, last_off)
     return readout_origin, mode_str, g_i, mse_g
@@ -175,7 +175,7 @@ def _run_one_lopo_fold(args: tuple) -> tuple[str, dict[str, float]]:
     ) = args
     src_genes = [i for i in range(7) if i != held_g_idx]
     spec_6 = ModelSpec(
-        family=DynamicalModelFamily.MEMGRN,
+        family=DynamicalModelFamily.MEMDYN,
         n_sources=1,
         n_targets=6,
         n_channels=3,
@@ -195,17 +195,17 @@ def _run_one_lopo_fold(args: tuple) -> tuple[str, dict[str, float]]:
         reg_grid=(1e-5, 1e-4),
         total_updates=1400,
     )
-    p6 = _unpack_memgrn_flat(spec_6, fit_6.theta)
+    p6 = _unpack_memdyn_flat(spec_6, fit_6.theta)
 
-    dummy_cfg = MemGRNConfig(
+    dummy_cfg = MemDynConfig(
         n_sources=1,
         n_targets=1,
         n_channels=3,
         hidden_width=4,
         use_asymmetric_rates=True,
     )
-    r_up6, r_dn6, v_up6, v_dn6 = extract_memgrn_up_down(p6)
-    dummy_params = MemGRNParams(
+    r_up6, r_dn6, v_up6, v_dn6 = extract_memdyn_up_down(p6)
+    dummy_params = MemDynParams(
         direct_weights=np.zeros((1, 1)),
         delayed_weights=np.zeros((1, 3, 1)),
         relaxation=np.array([0.5]),
@@ -216,8 +216,8 @@ def _run_one_lopo_fold(args: tuple) -> tuple[str, dict[str, float]]:
         output_proj=v_up6,
         output_proj_down=v_dn6,
     )
-    _, h_single, _ = rollout_memgrn_rk4(single_stage_all, dt, dummy_params, dummy_cfg)
-    _, h_rep, _ = rollout_memgrn_rk4(rep_stage, dt, dummy_params, dummy_cfg)
+    _, h_single, _ = rollout_memdyn_rk4(single_stage_all, dt, dummy_params, dummy_cfg)
+    _, h_rep, _ = rollout_memdyn_rk4(rep_stage, dt, dummy_params, dummy_cfg)
     a_single = np.tanh(single_stage_all[:, :, 0, :])
     a_rep = np.tanh(rep_stage[:, :, 0, :])
     y_target_single = train_y_obs[:, :, held_g_idx]
@@ -281,18 +281,18 @@ def _run_one_lopo_fold(args: tuple) -> tuple[str, dict[str, float]]:
         reg_grid=(1e-5, 1e-4),
         total_updates=1400,
     )
-    p6c = _unpack_memgrn_flat(spec_6c, fit_6c.theta)
-    cfg_c = MemGRNConfig(
+    p6c = _unpack_memdyn_flat(spec_6c, fit_6c.theta)
+    cfg_c = MemDynConfig(
         n_sources=1, n_targets=1, n_channels=3, rate_mode=RateInputMode.CONSTANT
     )
-    params_c = MemGRNParams(
+    params_c = MemDynParams(
         direct_weights=np.zeros((1, 1)),
         delayed_weights=np.zeros((1, 3, 1)),
         relaxation=np.array([0.5]),
         rate_logits=p6c["rate"],
     )
-    _, h_single_c, _ = rollout_memgrn_rk4(single_stage_all, dt, params_c, cfg_c)
-    _, h_rep_c, _ = rollout_memgrn_rk4(rep_stage, dt, params_c, cfg_c)
+    _, h_single_c, _ = rollout_memdyn_rk4(single_stage_all, dt, params_c, cfg_c)
+    _, h_rep_c, _ = rollout_memdyn_rk4(rep_stage, dt, params_c, cfg_c)
     lsq_c = least_squares(
         lambda x_o: (
             (
@@ -317,7 +317,7 @@ def _run_one_lopo_fold(args: tuple) -> tuple[str, dict[str, float]]:
         pred_rep_const_shared, rep_truth[:, :, held_g_idx : held_g_idx + 1], obs_min, last_off
     )
     return held_gene, {
-        "shared_memgrn_filter_mse": mse_adapt_lopo,
+        "shared_memdyn_filter_mse": mse_adapt_lopo,
         "shared_const_filter_mse": mse_const_lopo,
     }
 
@@ -395,8 +395,8 @@ def main() -> None:
         "zero_shot_pulse_trains": [s["id"] for s in schedules],
         "models_joint": [
             "local_const",
-            "memgrn",
-            "memgrn_sym",
+            "memdyn",
+            "memdyn_sym",
             "ltc_local",
             "selective_ssm",
             "cfc",
@@ -404,7 +404,7 @@ def main() -> None:
             "perturb_ode",
             "latent_ode",
         ],
-        "cross_readout_sources": ["local_const", "memgrn"],
+        "cross_readout_sources": ["local_const", "memdyn"],
         "cross_readout_rate_modes": ["constant", "activity", "memory", "both"],
         "raw_file_count": len(manifest),
     }
@@ -441,8 +441,8 @@ def main() -> None:
     # =========================================================================
     joint_families = (
         DynamicalModelFamily.LOCAL_CONST,
-        DynamicalModelFamily.MEMGRN,
-        DynamicalModelFamily.MEMGRN_SYM,
+        DynamicalModelFamily.MEMDYN,
+        DynamicalModelFamily.MEMDYN_SYM,
         DynamicalModelFamily.LTC_LOCAL,
         DynamicalModelFamily.SELECTIVE_SSM,
         DynamicalModelFamily.CFC,
@@ -480,7 +480,7 @@ def main() -> None:
             gate_shrinkage_grid=(0.25, 1.0),
             hysteresis_shrinkage_grid=(0.5, 4.0, 25.0),
         )
-        fitted_joint_models[fam.value.replace("memdyn", "memgrn").replace("memdyn", "memgrn")] = fitted
+        fitted_joint_models[fam.value] = fitted
 
         pred_30 = fitted.predict_fn(held_stage, None)[0, 1:, :]  # (24, 7)
         held_post_mse = float(np.mean((pred_30[obs_min > 30.0] - held_y_obs[obs_min > 30.0]) ** 2))
@@ -494,7 +494,7 @@ def main() -> None:
             pred_rep[:, :, no_sip_idx], rep_truth[:, :, no_sip_idx], obs_min, last_off
         )
 
-        joint_results[fam.value.replace("memdyn", "memgrn").replace("memdyn", "memgrn")] = {
+        joint_results[fam.value] = {
             "n_params": fitted.n_params,
             "val_loss": fitted.best_val_loss,
             "chosen_reg": fitted.chosen_reg,
@@ -506,7 +506,7 @@ def main() -> None:
         }
 
     # =========================================================================
-    # Part 2: Symmetric 2x2 Cross-Readout Sensitivity (Constant-W vs MemGRN-W)
+    # Part 2: Symmetric 2x2 Cross-Readout Sensitivity (Constant-W vs MemDyn-W)
     # =========================================================================
     fine_sub = 8
     dt_fine = 2.5 / (60.0 * fine_sub)
@@ -520,9 +520,9 @@ def main() -> None:
     loss_w_single /= np.sum(loss_w_single)
 
     cross_jobs = []
-    for readout_origin in ("local_const", "memgrn"):
+    for readout_origin in ("local_const", "memdyn"):
         origin_model = fitted_joint_models[readout_origin]
-        unpacked = _unpack_memgrn_flat(origin_model.spec, origin_model.theta)
+        unpacked = _unpack_memdyn_flat(origin_model.spec, origin_model.theta)
         for mode_str in ("constant", "activity", "memory", "both"):
             for g_i in range(len(MSN2_PROMOTERS)):
                 cross_jobs.append(
@@ -571,9 +571,9 @@ def main() -> None:
 
     cross_readout: dict[str, dict[str, float]] = {
         "local_const": {},
-        "memgrn": {},
+        "memdyn": {},
     }
-    for r_orig in ("local_const", "memgrn"):
+    for r_orig in ("local_const", "memdyn"):
         for m_str in ("constant", "activity", "memory", "both"):
             vals_m = [mse_v for ro, ms, _gi, mse_v in cross_out if ro == r_orig and ms == m_str]
             cross_readout[r_orig][m_str] = float(np.mean(vals_m))
@@ -584,8 +584,8 @@ def main() -> None:
     # =========================================================================
     # Compare pairs of single pulses with different durations/doses whose measured YFP at
     # pulse shutoff matches closely (|y_1(T_1) - y_2(T_2)| < 0.12), and compare post-washout
-    # trajectories predicted by Joint MemGRN vs. Joint State-Only PerturbODE!
-    pred_single_mem = fitted_joint_models["memgrn"].predict_fn(single_stage_all, None)[:, 1:, :]
+    # trajectories predicted by Joint MemDyn vs. Joint State-Only PerturbODE!
+    pred_single_mem = fitted_joint_models["memdyn"].predict_fn(single_stage_all, None)[:, 1:, :]
     pred_single_pode = fitted_joint_models["perturb_ode"].predict_fn(single_stage_all, None)[:, 1:, :]
 
     iso_pairs = []
@@ -623,14 +623,14 @@ def main() -> None:
                                 "pulse_2": [dur_k, dose_k],
                                 "washout_y_gap": abs(y_off_i - y_off_k),
                                 "empirical_tail_divergence_mse": emp_div,
-                                "memgrn_pair_tail_mse": mem_mse,
+                                "memdyn_pair_tail_mse": mem_mse,
                                 "perturb_ode_pair_tail_mse": pode_mse,
                             }
                         )
 
     elapsed = time.time() - t0
     lopo_adapt_mean = float(
-        np.mean([v["shared_memgrn_filter_mse"] for v in shared_transfer_by_gene.values()])
+        np.mean([v["shared_memdyn_filter_mse"] for v in shared_transfer_by_gene.values()])
     )
     lopo_const_mean = float(
         np.mean([v["shared_const_filter_mse"] for v in shared_transfer_by_gene.values()])
@@ -642,12 +642,12 @@ def main() -> None:
         "joint_training": joint_results,
         "cross_readout_2x2": cross_readout,
         "shared_filter_lopo_transfer": {
-            "mean_memgrn_shared": lopo_adapt_mean,
+            "mean_memdyn_shared": lopo_adapt_mean,
             "mean_const_shared": lopo_const_mean,
             "pct_reduction": 100.0 * (1.0 - lopo_adapt_mean / lopo_const_mean),
-            "wins_memgrn": int(
+            "wins_memdyn": int(
                 sum(
-                    v["shared_memgrn_filter_mse"] < v["shared_const_filter_mse"]
+                    v["shared_memdyn_filter_mse"] < v["shared_const_filter_mse"]
                     for v in shared_transfer_by_gene.values()
                 )
             ),
@@ -659,7 +659,7 @@ def main() -> None:
             "mean_empirical_tail_divergence_mse": float(
                 np.mean([p["empirical_tail_divergence_mse"] for p in iso_pairs])
             ),
-            "mean_memgrn_tail_mse": float(np.mean([p["memgrn_pair_tail_mse"] for p in iso_pairs])),
+            "mean_memdyn_tail_mse": float(np.mean([p["memdyn_pair_tail_mse"] for p in iso_pairs])),
             "mean_perturb_ode_tail_mse": float(
                 np.mean([p["perturb_ode_pair_tail_mse"] for p in iso_pairs])
             ),
@@ -677,12 +677,12 @@ def main() -> None:
                 },
                 "cross_readout_2x2": cross_readout,
                 "shared_lopo_mean": {
-                    "memgrn": round(lopo_adapt_mean, 5),
+                    "memdyn": round(lopo_adapt_mean, 5),
                     "const": round(lopo_const_mean, 5),
                 },
                 "iso_expression": {
                     "n_pairs": len(iso_pairs),
-                    "memgrn_mse": round(payload["iso_expression_audit"]["mean_memgrn_tail_mse"], 5),
+                    "memdyn_mse": round(payload["iso_expression_audit"]["mean_memdyn_tail_mse"], 5),
                     "perturb_ode_mse": round(
                         payload["iso_expression_audit"]["mean_perturb_ode_tail_mse"], 5
                     ),

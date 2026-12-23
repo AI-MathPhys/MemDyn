@@ -19,8 +19,8 @@ class RateInputMode(StrEnum):
 
 
 @dataclass(frozen=True, kw_only=True)
-class MemGRNConfig:
-    """Architectural configuration for MemGRN."""
+class MemDynConfig:
+    """Architectural configuration for MemDyn."""
 
     n_sources: int
     n_targets: int
@@ -36,8 +36,8 @@ class MemGRNConfig:
 
 
 @dataclass(frozen=True, kw_only=True)
-class MemGRNParams:
-    """Explicit readout and source-local kinetic parameters for MemGRN.
+class MemDynParams:
+    """Explicit readout and source-local kinetic parameters for MemDyn.
 
     Attributes:
         direct_weights: Immediate source-to-target weights D of shape (n_sources, n_targets).
@@ -53,7 +53,7 @@ class MemGRNParams:
         output_proj: Channel-specific output weights v of shape
             (n_sources, n_channels, hidden_width), or None for constant rates.
         interaction_weights: Optional pairwise source-memory interaction weights Gamma of shape
-            (n_sources * (n_sources - 1) // 2, n_targets) for MemGRN-Int enhancer cooperativity.
+            (n_sources * (n_sources - 1) // 2, n_targets) for MemDyn-Int enhancer cooperativity.
     """
 
     direct_weights: np.ndarray
@@ -69,11 +69,11 @@ class MemGRNParams:
     interaction_weights: np.ndarray | None = None
 
 
-def initialize_memgrn_params(
-    config: MemGRNConfig,
+def initialize_memdyn_params(
+    config: MemDynConfig,
     seed: int = 0,
-) -> MemGRNParams:
-    """Initialize MemGRN parameters with standard channel timescales."""
+) -> MemDynParams:
+    """Initialize MemDyn parameters with standard channel timescales."""
     rng = np.random.default_rng(seed)
     base_rates = np.resize(
         np.asarray(_DEFAULT_RATE_INIT, dtype=np.float64), config.n_channels
@@ -108,7 +108,7 @@ def initialize_memgrn_params(
     n_inputs = _active_input_indices(config.rate_mode)
     logits_down = rate_logits.copy() if config.use_asymmetric_rates else None
     if not n_inputs:
-        return MemGRNParams(
+        return MemDynParams(
             direct_weights=direct,
             delayed_weights=delayed,
             relaxation=relaxation,
@@ -130,7 +130,7 @@ def initialize_memgrn_params(
         if config.use_asymmetric_rates
         else None
     )
-    return MemGRNParams(
+    return MemDynParams(
         direct_weights=direct,
         delayed_weights=delayed,
         relaxation=relaxation,
@@ -159,8 +159,8 @@ def _compute_hidden_features(
     activity: np.ndarray,
     z_state: np.ndarray,
     h_state: np.ndarray,
-    params: MemGRNParams,
-    config: MemGRNConfig,
+    params: MemDynParams,
+    config: MemDynConfig,
 ) -> np.ndarray | None:
     indices = _active_input_indices(config.rate_mode)
     if not indices or params.input_proj is None or params.hidden_bias is None:
@@ -183,8 +183,8 @@ def adaptive_rate_law(
     activity: np.ndarray,
     z_state: np.ndarray,
     h_state: np.ndarray,
-    params: MemGRNParams,
-    config: MemGRNConfig,
+    params: MemDynParams,
+    config: MemDynConfig,
 ) -> np.ndarray:
     """Compute bounded source-local upstream channel rates lambda^up_{ir}(a_i, z_{ir}, h_{ir})."""
     logits = np.broadcast_to(params.rate_logits, z_state.shape).copy()
@@ -206,8 +206,8 @@ def adaptive_rate_pair(
     activity: np.ndarray,
     z_state: np.ndarray,
     h_state: np.ndarray,
-    params: MemGRNParams,
-    config: MemGRNConfig,
+    params: MemDynParams,
+    config: MemDynConfig,
 ) -> tuple[np.ndarray, np.ndarray]:
     """Compute (lambda_up, lambda_down) for upstream loading and delayed clearance."""
     rate_up = adaptive_rate_law(raw_input, activity, z_state, h_state, params, config)
@@ -221,15 +221,15 @@ def adaptive_rate_pair(
     return rate_up, rate_dn
 
 
-def memgrn_vector_field(
+def memdyn_vector_field(
     raw_input: np.ndarray,
     z_state: np.ndarray,
     h_state: np.ndarray,
     y_state: np.ndarray,
-    params: MemGRNParams,
-    config: MemGRNConfig,
+    params: MemDynParams,
+    config: MemDynConfig,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """Evaluate (dz/dt, dh/dt, dy/dt) for MemGRN."""
+    """Evaluate (dz/dt, dh/dt, dy/dt) for MemDyn."""
     activity = np.tanh(raw_input)
     rates_up, rates_dn = adaptive_rate_pair(
         raw_input, activity, z_state, h_state, params, config
@@ -255,11 +255,11 @@ def memgrn_vector_field(
     return dz, dh, dy
 
 
-def rollout_memgrn_rk4(
+def rollout_memdyn_rk4(
     stage_inputs: np.ndarray,
     dt: float,
-    params: MemGRNParams,
-    config: MemGRNConfig,
+    params: MemDynParams,
+    config: MemDynConfig,
     y0: np.ndarray | None = None,
     z0: np.ndarray | None = None,
     h0: np.ndarray | None = None,
@@ -267,14 +267,14 @@ def rollout_memgrn_rk4(
     splice_step: int | None = None,
     splice_y: np.ndarray | None = None,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """Integrate MemGRN with classical fourth-order Runge-Kutta (RK4).
+    """Integrate MemDyn with classical fourth-order Runge-Kutta (RK4).
 
     Args:
         stage_inputs: Input values at (start, midpoint, end) of each step, shape
             (n_steps, batch, n_sources, 3) or (n_steps, n_sources, 3).
         dt: Integration time step.
-        params: MemGRN parameters.
-        config: MemGRN configuration.
+        params: MemDyn parameters.
+        config: MemDyn configuration.
         y0: Optional initial target state.
         z0: Optional initial upstream filter state.
         h0: Optional initial delayed filter state.
@@ -332,14 +332,14 @@ def rollout_memgrn_rk4(
         um = stage_inputs[step, ..., 1]
         u1 = stage_inputs[step, ..., 2]
 
-        kz1, kh1, ky1 = memgrn_vector_field(u0, z, h, y, params, config)
-        kz2, kh2, ky2 = memgrn_vector_field(
+        kz1, kh1, ky1 = memdyn_vector_field(u0, z, h, y, params, config)
+        kz2, kh2, ky2 = memdyn_vector_field(
             um, z + 0.5 * dt * kz1, h + 0.5 * dt * kh1, y + 0.5 * dt * ky1, params, config
         )
-        kz3, kh3, ky3 = memgrn_vector_field(
+        kz3, kh3, ky3 = memdyn_vector_field(
             um, z + 0.5 * dt * kz2, h + 0.5 * dt * kh2, y + 0.5 * dt * ky2, params, config
         )
-        kz4, kh4, ky4 = memgrn_vector_field(
+        kz4, kh4, ky4 = memdyn_vector_field(
             u1, z + dt * kz3, h + dt * kh3, y + dt * ky3, params, config
         )
 
@@ -359,17 +359,17 @@ def rollout_memgrn_rk4(
     return z_out, h_out, y_out
 
 
-def rollout_memgrn_midpoint(
+def rollout_memdyn_midpoint(
     midpoint_inputs: np.ndarray,
     dt: float,
-    params: MemGRNParams,
-    config: MemGRNConfig,
+    params: MemDynParams,
+    config: MemDynConfig,
     y0: np.ndarray | None = None,
     reset_steps: set[int] | None = None,
     splice_step: int | None = None,
     splice_y: np.ndarray | None = None,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """Integrate MemGRN with explicit second-order midpoint steps."""
+    """Integrate MemDyn with explicit second-order midpoint steps."""
     unbatched = midpoint_inputs.ndim == 3
     if unbatched:
         midpoint_inputs = midpoint_inputs[:, None, :, :]
@@ -399,8 +399,8 @@ def rollout_memgrn_midpoint(
 
         u_start = midpoint_inputs[step, ..., 0]
         u_mid = midpoint_inputs[step, ..., 1]
-        kz1, kh1, ky1 = memgrn_vector_field(u_start, z, h, y, params, config)
-        kz2, kh2, ky2 = memgrn_vector_field(
+        kz1, kh1, ky1 = memdyn_vector_field(u_start, z, h, y, params, config)
+        kz2, kh2, ky2 = memdyn_vector_field(
             u_mid,
             z + 0.5 * dt * kz1,
             h + 0.5 * dt * kh1,
@@ -426,8 +426,8 @@ def rollout_memgrn_midpoint(
 def compute_exact_contributions(
     stage_inputs: np.ndarray,
     dt: float,
-    params: MemGRNParams,
-    config: MemGRNConfig,
+    params: MemDynParams,
+    config: MemDynConfig,
     y0: np.ndarray | None = None,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """Compute source-specific integrated contributions C_{ij}(t).
@@ -460,7 +460,7 @@ def compute_exact_contributions(
         y_val: np.ndarray,
         c_val: np.ndarray,
     ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
-        dz, dh, dy = memgrn_vector_field(u_val, z_val, h_val, y_val, params, config)
+        dz, dh, dy = memdyn_vector_field(u_val, z_val, h_val, y_val, params, config)
         act = np.tanh(u_val)
         per_source_prod = act[:, None] * params.direct_weights + np.einsum(
             "ir,irj->ij", h_val, params.delayed_weights
@@ -509,17 +509,17 @@ def compute_exact_contributions(
 def memory_reset_splice_decomposition(
     stage_inputs: np.ndarray,
     dt: float,
-    params: MemGRNParams,
-    config: MemGRNConfig,
+    params: MemDynParams,
+    config: MemDynConfig,
     reset_steps: set[int],
     shutoff_step: int,
 ) -> dict[str, np.ndarray]:
     """Decompose intact-minus-reset recovery into shutoff carryover and post-shutoff production."""
-    _, _, y_intact = rollout_memgrn_rk4(stage_inputs, dt, params, config)
-    _, _, y_reset = rollout_memgrn_rk4(
+    _, _, y_intact = rollout_memdyn_rk4(stage_inputs, dt, params, config)
+    _, _, y_reset = rollout_memdyn_rk4(
         stage_inputs, dt, params, config, reset_steps=reset_steps
     )
-    _, _, y_spliced = rollout_memgrn_rk4(
+    _, _, y_spliced = rollout_memdyn_rk4(
         stage_inputs,
         dt,
         params,
@@ -576,17 +576,17 @@ def rollout_latent_ode(
     return out[:, 0] if unbatched else out
 
 
-def rollout_closed_loop_memgrn_rk4(
+def rollout_closed_loop_memdyn_rk4(
     n_steps: int,
     dt: float,
-    params: MemGRNParams,
-    config: MemGRNConfig,
+    params: MemDynParams,
+    config: MemDynConfig,
     ko_mask: np.ndarray | None = None,
     basal_levels: np.ndarray | None = None,
     y0: np.ndarray | None = None,
     external_drive: np.ndarray | None = None,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """Integrate closed-loop Autonomous MemGRN over an N-gene network from t=0 alone.
+    """Integrate closed-loop Autonomous MemDyn over an N-gene network from t=0 alone.
 
     In closed-loop mode (config.n_sources == config.n_targets == N), each gene's expression
     shift y_i(t) relative to wild-type control drives its own source-isolated memory bank via
@@ -594,7 +594,7 @@ def rollout_closed_loop_memgrn_rk4(
     (D_{ii} = 0, B_{iri} = 0). No future TF trajectories are supplied.
     """
     if config.n_sources != config.n_targets:
-        raise ValueError("Closed-loop MemGRN requires n_sources == n_targets")
+        raise ValueError("Closed-loop MemDyn requires n_sources == n_targets")
     n_nodes = config.n_sources
 
     ko_arr = (
@@ -621,7 +621,7 @@ def rollout_closed_loop_memgrn_rk4(
     h = np.zeros((batch, n_nodes, config.n_channels), dtype=np.float64)
 
     off_diag = 1.0 - np.eye(n_nodes, dtype=np.float64)
-    hollow_params = MemGRNParams(
+    hollow_params = MemDynParams(
         direct_weights=params.direct_weights * off_diag,
         delayed_weights=params.delayed_weights * off_diag[:, None, :],
         relaxation=params.relaxation,
@@ -637,7 +637,7 @@ def rollout_closed_loop_memgrn_rk4(
 
     def _cl_rhs(z_s: np.ndarray, h_s: np.ndarray, y_s: np.ndarray, ext_s: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
         raw_g = (1.0 - ko_arr) * y_s - ko_arr * basal + ext_s
-        return memgrn_vector_field(raw_g, z_s, h_s, y_s, hollow_params, config)
+        return memdyn_vector_field(raw_g, z_s, h_s, y_s, hollow_params, config)
 
     z_hist = [z.copy()]
     h_hist = [h.copy()]
@@ -690,13 +690,3 @@ def project_orthogonal_cofactor_basis(
     )
     proj_coeff = np.linalg.solve(gram, observed_basis.T @ latent_basis)
     return latent_basis - observed_basis @ proj_coeff
-
-
-# Canonical MemDyn public aliases (MemGRN* names retained for backward compatibility)
-MemDynConfig = MemGRNConfig
-MemDynParams = MemGRNParams
-initialize_memdyn_params = initialize_memgrn_params
-memdyn_vector_field = memgrn_vector_field
-rollout_memdyn_rk4 = rollout_memgrn_rk4
-rollout_memdyn_midpoint = rollout_memgrn_midpoint
-rollout_closed_loop_memdyn_rk4 = rollout_closed_loop_memgrn_rk4

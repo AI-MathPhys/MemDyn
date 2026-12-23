@@ -224,7 +224,7 @@
         "road_graph_colnorm_auroc": 0.625844183367932,
         "road_graph_colnorm_ap_over_random": 1.8267742095627286
       },
-      "cl_memgrn_hollow": {
+      "cl_memdyn_hollow": {
         "n_params": 75575,
         "mem_params": 7472,
         "runtime_seconds": 7703.243703078013,
@@ -241,7 +241,7 @@
         "road_graph_colnorm_auroc": 0.6308974992619257,
         "road_graph_colnorm_ap_over_random": 1.9723156019920758
       },
-      "cl_memgrn_selfmem": {
+      "cl_memdyn_selfmem": {
         "n_params": 76196,
         "mem_params": 7472,
         "runtime_seconds": 7815.786254558014,
@@ -259,7 +259,7 @@
         "road_graph_colnorm_ap_over_random": 1.8517708054051294
       }
     },
-    "holm_two_sided_vs_cl_memgrn_selfmem": {
+    "holm_two_sided_vs_cl_memdyn_selfmem": {
       "persistence": {
         "pct_reduction": 18.739029459096034,
         "wins": 137,
@@ -351,7 +351,7 @@
         "wilcoxon_p_two_sided": 0.19131497836450762,
         "holm_p_two_sided": 0.7652599134580305
       },
-      "cl_memgrn_hollow": {
+      "cl_memdyn_hollow": {
         "pct_reduction": 0.37817348638612414,
         "wins": 85,
         "total": 160,
@@ -461,7 +461,7 @@
         "graph_auroc": 0.8904005028735633,
         "graph_ap": 0.8476769532433684
       },
-      "cl_memgrn_hollow": {
+      "cl_memdyn_hollow": {
         "n_params": 980,
         "mem_params": 380,
         "single_n1_mse": 0.043082192606957136,
@@ -505,7 +505,7 @@
         "graph_auroc": 0.8421785201149424,
         "graph_ap": 0.7904114197502047
       },
-      "cl_memgrn_selfmem": {
+      "cl_memdyn_selfmem": {
         "n_params": 1010,
         "mem_params": 380,
         "single_n1_mse": 0.06738209226380638,
@@ -517,7 +517,7 @@
         "graph_ap": 0.8481675573797567
       }
     },
-    "holm_n2_vs_cl_memgrn_selfmem": {
+    "holm_n2_vs_cl_memdyn_selfmem": {
       "cl_local_const_hollow": {
         "pct_reduction": 34.149972121228636,
         "wins": 9,
@@ -581,7 +581,7 @@
         "wilcoxon_p_two_sided": 0.67724609375,
         "holm_p_two_sided": 1.0
       },
-      "cl_memgrn_hollow": {
+      "cl_memdyn_hollow": {
         "pct_reduction": 34.030121194950794,
         "wins": 9,
         "total": 12,
@@ -610,7 +610,7 @@
         "holm_p_two_sided": 0.767578125
       }
     },
-    "holm_n2_vs_cl_memgrn_hollow": {
+    "holm_n2_vs_cl_memdyn_hollow": {
       "cl_local_const_hollow": {
         "pct_reduction": 0.1816752257981502,
         "wins": 5,
@@ -695,7 +695,7 @@
         "wilcoxon_p_two_sided": 0.05224609375,
         "holm_p_two_sided": 0.57470703125
       },
-      "cl_memgrn_selfmem": {
+      "cl_memdyn_selfmem": {
         "pct_reduction": -51.58433183652627,
         "wins": 3,
         "total": 12,
@@ -838,7 +838,7 @@
         "hyperlink_graph_auroc": 0.5058731000051293,
         "hyperlink_graph_ap_over_random": 1.1041521607158848
       },
-      "cl_memgrn_hollow": {
+      "cl_memdyn_hollow": {
         "n_params": 3668,
         "mem_params": 884,
         "nonoverlap_n_episodes": 12,
@@ -849,7 +849,7 @@
         "hyperlink_graph_auroc": 0.4861080240053345,
         "hyperlink_graph_ap_over_random": 1.0415015132083316
       },
-      "cl_memgrn_selfmem": {
+      "cl_memdyn_selfmem": {
         "n_params": 3740,
         "mem_params": 884,
         "nonoverlap_n_episodes": 12,
@@ -861,7 +861,7 @@
         "hyperlink_graph_ap_over_random": 1.0210888510241511
       }
     },
-    "holm_two_sided_vs_cl_memgrn_selfmem": {
+    "holm_two_sided_vs_cl_memdyn_selfmem": {
       "cl_selective_ssm": {
         "pct_reduction": -1.9842100708916899,
         "wins": 5,
@@ -946,7 +946,7 @@
         "wilcoxon_p_two_sided": 0.20361328125,
         "holm_p_two_sided": 1.0
       },
-      "cl_memgrn_hollow": {
+      "cl_memdyn_hollow": {
         "pct_reduction": -0.07931790358319812,
         "wins": 7,
         "total": 12,
@@ -972,7 +972,7 @@
         "unseen_tf_48h_pearson_r": 0.4367276155292587,
         "unseen_tf_top50_mse": 0.772008449608022
       },
-      "cl_memgrn": {
+      "cl_memdyn": {
         "n_params": 57236,
         "mem_params": 4628,
         "mean_fold_seconds": 3557.61210672122,
@@ -1148,7 +1148,7 @@
         "unseen_tf_top50_mse": 0.9553081211581799
       }
     },
-    "holm_two_sided_vs_cl_memgrn": {
+    "holm_two_sided_vs_cl_memdyn": {
       "cl_coupled_adaptive": {
         "pct_reduction": 0.3330800071295159,
         "wins": 106,

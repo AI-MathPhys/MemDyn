@@ -4,12 +4,12 @@ Generates verified continuous-time rollout curves (no synthetic mocks) saved to
 ``output/reruns/trajectory_examples.npz`` for three core mechanistic regimes:
   1. Cyclic zero-shot combinatorial double-KO trajectory ([0, 9] h with [5, 9] h extrapolation)
      from World 7001 of ``scripts/run_cyclic_double_ko.py`` comparing Ground Truth vs.
-     Closed-Loop MemGRN, Selective SSM (Mamba), CfC, and PerturbODE.
+     Closed-Loop MemDyn, Selective SSM (Mamba), CfC, and PerturbODE.
   2. Live-cell yeast Msn2 microscopy trajectories (fast nucleosome-free HXK1 vs. slow
      chromatin-remodeled SIP18 on the held-out 6-pulse train FM_6_5min_690nM) comparing
-     experimental microscopy data vs. archived solver-converged MemGRN and Constant-rate fits.
+     experimental microscopy data vs. archived solver-converged MemDyn and Constant-rate fits.
   3. Appendix A.3 post-shutoff delayed-peaking curve comparing Ground Truth vs. two-stage
-     MemGRN (peaking strictly at t* > t_off) and parameter-matched 1-stage Source-Local LTC
+     MemDyn (peaking strictly at t* > t_off) and parameter-matched 1-stage Source-Local LTC
      (constrained to decay monotonically after stimulus shutoff).
 """
 
@@ -65,7 +65,7 @@ def _export_cyclic_double_ko_example() -> dict[str, np.ndarray]:
     t_obs = np.arange(0, CYC_STEPS_EXT + 1, CYC_STRIDE, dtype=np.float64) * CYC_DT
 
     fams = (
-        ClosedLoopModelFamily.MEMGRN,
+        ClosedLoopModelFamily.MEMDYN,
         ClosedLoopModelFamily.COUPLED_ADAPTIVE,
         ClosedLoopModelFamily.LOCAL_CONST,
         ClosedLoopModelFamily.LATENT_ODE,
@@ -78,7 +78,7 @@ def _export_cyclic_double_ko_example() -> dict[str, np.ndarray]:
             n_genes=CYC_N_GENES,
             regulator_indices=reg_tuple,
             hollow=True,
-            use_cooperativity=(fam == ClosedLoopModelFamily.MEMGRN),
+            use_cooperativity=(fam == ClosedLoopModelFamily.MEMDYN),
             coop_rank=4,
             n_channels=3,
             hidden_width=5,
@@ -101,7 +101,7 @@ def _export_cyclic_double_ko_example() -> dict[str, np.ndarray]:
             obs_step_indices=obs_tr,
             seeds=(101, 202),
             reg_grid=(1e-4, 1e-3, 5e-3),
-            group_l21_scale=(0.12 if fam == ClosedLoopModelFamily.MEMGRN else 0.0),
+            group_l21_scale=(0.12 if fam == ClosedLoopModelFamily.MEMDYN else 0.0),
             total_updates=900,
             lr_max=0.008,
             gate_shrinkage=1.5,
@@ -123,11 +123,11 @@ def _export_cyclic_double_ko_example() -> dict[str, np.ndarray]:
             ),
             dtype=np.float64,
         )
-        preds_double[fam.value.replace("memdyn", "memgrn").replace("memdyn", "memgrn")] = p_d
+        preds_double[fam.value] = p_d
 
     # Pick a combinatorial double-KO pair among training regulators (b < 8) with strong oscillation
     # where the top closed-loop baselines (Coupled Adaptive, Local Const, Latent ODE) actively move
-    # yet drift/diverge from ground truth on epistasis & [5, 9]h extrapolation while MemGRN tracks it.
+    # yet drift/diverge from ground truth on epistasis & [5, 9]h extrapolation while MemDyn tracks it.
     truth_obs = world["te_double_y"]  # (12, 19, 12)
     mask_obs = world["te_double_w"]  # (12, 19, 12)
     best_score = -1.0
@@ -138,7 +138,7 @@ def _export_cyclic_double_ko_example() -> dict[str, np.ndarray]:
                 continue
             tr_c = truth_obs[b_i, :, g_j]
             amp = float(np.ptp(tr_c))
-            mem_c = preds_double["cl_memgrn"][b_i, ::CYC_STRIDE, g_j]
+            mem_c = preds_double["cl_memdyn"][b_i, ::CYC_STRIDE, g_j]
             cpl_c = preds_double["cl_coupled_adaptive"][b_i, ::CYC_STRIDE, g_j]
             loc_c = preds_double["cl_local_const"][b_i, ::CYC_STRIDE, g_j]
             lat_c = preds_double["cl_latent_ode"][b_i, ::CYC_STRIDE, g_j]
@@ -205,7 +205,7 @@ def _export_yeast_chromatin_example() -> dict[str, np.ndarray]:
 
 
 def _export_delayed_peak_example() -> dict[str, np.ndarray]:
-    """Fit matched MemGRN vs 1-stage Source-Local LTC on Appendix A.3 post-shutoff peaking."""
+    """Fit matched MemDyn vs 1-stage Source-Local LTC on Appendix A.3 post-shutoff peaking."""
     dt = 0.05
     n_steps = 80  # t in [0, 4.0] h
     t_grid = np.arange(n_steps + 1, dtype=np.float64) * dt
@@ -255,7 +255,7 @@ def _export_delayed_peak_example() -> dict[str, np.ndarray]:
         "peak_t_off": np.array([te_cfg[1]], dtype=np.float64),
         "peak_truth": te_y[0, :, 0],
     }
-    for name, fam in (("memgrn", DynamicalModelFamily.MEMGRN), ("ltc_local", DynamicalModelFamily.LTC_LOCAL)):
+    for name, fam in (("memdyn", DynamicalModelFamily.MEMDYN), ("ltc_local", DynamicalModelFamily.LTC_LOCAL)):
         spec = ModelSpec(
             family=fam,
             n_sources=1,

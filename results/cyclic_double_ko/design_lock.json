@@ -19,7 +19,7 @@
   "train_horizon_h": 5.0,
   "extrap_horizon_h": 9.0,
   "models": [
-    "cl_memgrn",
+    "cl_memdyn",
     "cl_local_const",
     "cl_ltc_local",
     "cl_coupled_adaptive",

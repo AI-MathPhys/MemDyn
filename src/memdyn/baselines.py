@@ -41,12 +41,6 @@ class DynamicalModelFamily(StrEnum):
     MEMDYN_SYM = "memdyn_sym"
     MEMDYN_ORTHO = "memdyn_ortho"
     MEMDYN_UNPROJ = "memdyn_unproj"
-    # Backward-compatible aliases (share canonical enum members)
-    MEMGRN = "memdyn"
-    MEMGRN_ADDITIVE = "memdyn_additive"
-    MEMGRN_SYM = "memdyn_sym"
-    MEMGRN_ORTHO = "memdyn_ortho"
-    MEMGRN_UNPROJ = "memdyn_unproj"
     COUPLED_CONST = "coupled_const"
     COUPLED_ADAPTIVE = "coupled_adaptive"
     LTC_COUPLED = "ltc_coupled"
@@ -58,25 +52,11 @@ class DynamicalModelFamily(StrEnum):
     PERTURB_ODE = "perturb_ode"
     LATENT_ODE = "latent_ode"
 
-    @classmethod
-    def _missing_(cls, value: object) -> "DynamicalModelFamily | None":
-        if isinstance(value, str):
-            legacy = {
-                "memgrn": cls.MEMDYN,
-                "memgrn_additive": cls.MEMDYN_ADDITIVE,
-                "memgrn_sym": cls.MEMDYN_SYM,
-                "memgrn_ortho": cls.MEMDYN_ORTHO,
-                "memgrn_unproj": cls.MEMDYN_UNPROJ,
-            }
-            return legacy.get(value)
-        return None
-
 
 class ClosedLoopModelFamily(StrEnum):
     """Supported autonomous closed-loop interacting network architectures."""
 
     MEMDYN = "cl_memdyn"
-    MEMGRN = "cl_memdyn"
     LOCAL_CONST = "cl_local_const"
     COUPLED_ADAPTIVE = "cl_coupled_adaptive"
     LTC_COUPLED = "cl_ltc_coupled"
@@ -86,12 +66,6 @@ class ClosedLoopModelFamily(StrEnum):
     CFC = "cl_cfc"
     PERTURB_ODE = "cl_perturb_ode"
     LATENT_ODE = "cl_latent_ode"
-
-    @classmethod
-    def _missing_(cls, value: object) -> "ClosedLoopModelFamily | None":
-        if value == "cl_memgrn":
-            return cls.MEMDYN
-        return None
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -165,7 +139,7 @@ class TrainedClosedLoopModel:
     interaction_matrix: np.ndarray
 
 
-def extract_memgrn_up_down(
+def extract_memdyn_up_down(
     p: dict[str, np.ndarray],
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
     """Decode symmetric-base + hysteresis-residual parameters into (rate_up, rate_dn, out_up, out_dn)."""
@@ -190,7 +164,7 @@ def _spec_uses_coop(spec: ModelSpec) -> bool:
         return False
     if spec.use_cooperativity is not None:
         return spec.use_cooperativity
-    return spec.family == DynamicalModelFamily.MEMGRN
+    return spec.family == DynamicalModelFamily.MEMDYN
 
 
 def _add_coop_params(
@@ -226,11 +200,11 @@ def _init_tree(spec: ModelSpec, seed: int) -> dict[str, np.ndarray]:
     fam = spec.family
     if fam in (
         DynamicalModelFamily.LOCAL_CONST,
-        DynamicalModelFamily.MEMGRN,
-        DynamicalModelFamily.MEMGRN_ADDITIVE,
-        DynamicalModelFamily.MEMGRN_SYM,
-        DynamicalModelFamily.MEMGRN_ORTHO,
-        DynamicalModelFamily.MEMGRN_UNPROJ,
+        DynamicalModelFamily.MEMDYN,
+        DynamicalModelFamily.MEMDYN_ADDITIVE,
+        DynamicalModelFamily.MEMDYN_SYM,
+        DynamicalModelFamily.MEMDYN_ORTHO,
+        DynamicalModelFamily.MEMDYN_UNPROJ,
     ):
         tree: dict[str, np.ndarray] = {
             "direct": rng.normal(0.0, 0.02, size=(s_dim, g_dim)).astype(np.float32),
@@ -238,8 +212,8 @@ def _init_tree(spec: ModelSpec, seed: int) -> dict[str, np.ndarray]:
             "rate": np.broadcast_to(base_logits, (s_dim, r_dim)).copy(),
         }
         if spec.readout_rank is not None and fam not in (
-            DynamicalModelFamily.MEMGRN_ORTHO,
-            DynamicalModelFamily.MEMGRN_UNPROJ,
+            DynamicalModelFamily.MEMDYN_ORTHO,
+            DynamicalModelFamily.MEMDYN_UNPROJ,
         ):
             k_r = spec.readout_rank
             tree["delayed_u"] = rng.normal(
@@ -254,14 +228,14 @@ def _init_tree(spec: ModelSpec, seed: int) -> dict[str, np.ndarray]:
             tree["in_proj"] = rng.normal(0.0, 0.7, size=(3, h_dim)).astype(np.float32)
             tree["bias"] = rng.normal(0.0, 0.25, size=(h_dim,)).astype(np.float32)
             tree["out_proj"] = np.zeros((s_dim, r_dim, h_dim), dtype=np.float32)
-            if fam != DynamicalModelFamily.MEMGRN_SYM:
+            if fam != DynamicalModelFamily.MEMDYN_SYM:
                 # Symmetric-base + zero-initialized stage-asymmetry residual:
                 # Stage-1 rate uses (rate + rate_asym, out_proj + out_proj_asym);
                 # Stage-2 rate uses (rate - rate_asym, out_proj - out_proj_asym).
                 tree["rate_asym"] = np.zeros((s_dim, r_dim), dtype=np.float32)
                 tree["out_proj_asym"] = np.zeros((s_dim, r_dim, h_dim), dtype=np.float32)
         _add_coop_params(tree, spec, rng)
-        if fam in (DynamicalModelFamily.MEMGRN_ORTHO, DynamicalModelFamily.MEMGRN_UNPROJ):
+        if fam in (DynamicalModelFamily.MEMDYN_ORTHO, DynamicalModelFamily.MEMDYN_UNPROJ):
             k_dim = spec.ortho_dim
             # Pulse-clock + weak input driven latent cofactor ODE
             tree["c_rate"] = np.linspace(-0.8, 0.8, k_dim).astype(np.float32)
@@ -338,7 +312,7 @@ def _init_tree(spec: ModelSpec, seed: int) -> dict[str, np.ndarray]:
 
     if fam == DynamicalModelFamily.DEPTHWISE_SSM:
         # Source-isolated (depthwise) input-selective diagonal SSM ablation:
-        # isolates source isolation from MemGRN's two-stage bounded-rate cascade.
+        # isolates source isolation from MemDyn's two-stage bounded-rate cascade.
         tree = {
             "alpha_log": np.broadcast_to(base_logits, (s_dim, r_dim)).copy(),
             "w_dt": rng.normal(0.0, 0.45, size=(s_dim, r_dim)).astype(np.float32),
@@ -501,7 +475,7 @@ def build_jax_rollout(
             return (h_bar[:, idx_i] * h_bar[:, idx_k]) @ p["interact"]
         return jnp.asarray(0.0, dtype=h_state.dtype)
 
-    if fam == DynamicalModelFamily.MEMGRN_ORTHO:
+    if fam == DynamicalModelFamily.MEMDYN_ORTHO:
         k_dim = spec.ortho_dim
         obs_feat_dim = s_dim * (1 + r_dim)
 
@@ -652,11 +626,11 @@ def build_jax_rollout(
             )
         return jax.jit(forward), unpack, np.asarray(flat0, dtype=np.float32)
 
-    if fam == DynamicalModelFamily.MEMGRN_UNPROJ:
+    if fam == DynamicalModelFamily.MEMDYN_UNPROJ:
         k_dim = spec.ortho_dim
 
         def forward_unproj(theta: jnp.ndarray, stage_u: jnp.ndarray, y0: jnp.ndarray) -> jnp.ndarray:
-            """Jointly trained MemGRN + unprojected latent cofactor ODE (no orthogonalization)."""
+            """Jointly trained MemDyn + unprojected latent cofactor ODE (no orthogonalization)."""
             p = unpack(theta)
             decay = 0.1 + jnp.logaddexp(0.0, p["decay"])
             c_decay = 0.12 + jnp.logaddexp(0.0, p["c_rate"])
@@ -815,9 +789,9 @@ def build_jax_rollout(
 
         if fam in (
             DynamicalModelFamily.LOCAL_CONST,
-            DynamicalModelFamily.MEMGRN,
-            DynamicalModelFamily.MEMGRN_ADDITIVE,
-            DynamicalModelFamily.MEMGRN_SYM,
+            DynamicalModelFamily.MEMDYN,
+            DynamicalModelFamily.MEMDYN_ADDITIVE,
+            DynamicalModelFamily.MEMDYN_SYM,
         ):
             init_state = (
                 jnp.zeros((batch, s_dim, r_dim), dtype=theta.dtype),
@@ -842,7 +816,7 @@ def build_jax_rollout(
                         + h[..., None] * p["in_proj"][2]
                     )
                     th_hid = jnp.tanh(hid)
-                    if fam == DynamicalModelFamily.MEMGRN_SYM:
+                    if fam == DynamicalModelFamily.MEMDYN_SYM:
                         logits_up = p["rate"][None, :, :] + jnp.sum(
                             th_hid * p["out_proj"][None], axis=-1
                         )
@@ -1065,9 +1039,9 @@ def fit_dynamical_model(
         dt=dt,
         obs_stride=obs_stride,
         stimulus_window_steps=stimulus_window_steps,
-        return_ortho_handles=(spec.family == DynamicalModelFamily.MEMGRN_ORTHO),
+        return_ortho_handles=(spec.family == DynamicalModelFamily.MEMDYN_ORTHO),
     )
-    if spec.family == DynamicalModelFamily.MEMGRN_ORTHO:
+    if spec.family == DynamicalModelFamily.MEMDYN_ORTHO:
         forward, unpack, flat_template, forward_with_proj = built
     else:
         forward, unpack, flat_template = built
@@ -1182,11 +1156,11 @@ def fit_dynamical_model(
         gate_shrinkage_grid
         if spec.family
         in (
-            DynamicalModelFamily.MEMGRN,
-            DynamicalModelFamily.MEMGRN_ADDITIVE,
-            DynamicalModelFamily.MEMGRN_SYM,
-            DynamicalModelFamily.MEMGRN_ORTHO,
-            DynamicalModelFamily.MEMGRN_UNPROJ,
+            DynamicalModelFamily.MEMDYN,
+            DynamicalModelFamily.MEMDYN_ADDITIVE,
+            DynamicalModelFamily.MEMDYN_SYM,
+            DynamicalModelFamily.MEMDYN_ORTHO,
+            DynamicalModelFamily.MEMDYN_UNPROJ,
         )
         else (1.0,)
     )
@@ -1195,10 +1169,10 @@ def fit_dynamical_model(
         hysteresis_shrinkage_grid
         if spec.family
         in (
-            DynamicalModelFamily.MEMGRN,
-            DynamicalModelFamily.MEMGRN_ADDITIVE,
-            DynamicalModelFamily.MEMGRN_ORTHO,
-            DynamicalModelFamily.MEMGRN_UNPROJ,
+            DynamicalModelFamily.MEMDYN,
+            DynamicalModelFamily.MEMDYN_ADDITIVE,
+            DynamicalModelFamily.MEMDYN_ORTHO,
+            DynamicalModelFamily.MEMDYN_UNPROJ,
         )
         else (1.0,)
     )
@@ -1305,8 +1279,8 @@ def counterfactual_source_attribution(
     return np.stack(effects, axis=0)
 
 
-def fit_two_stage_memgrn_ortho(
-    base_memgrn: TrainedModel,
+def fit_two_stage_memdyn_ortho(
+    base_memdyn: TrainedModel,
     train_stage_u: np.ndarray,
     train_y: np.ndarray,
     train_mask: np.ndarray,
@@ -1323,9 +1297,9 @@ def fit_two_stage_memgrn_ortho(
     residual_families: tuple[DynamicalModelFamily, ...] = (DynamicalModelFamily.LATENT_ODE,),
     per_target_blend: bool = False,
 ) -> TrainedModel:
-    """Fit two-stage residual orthogonalized cofactor atop frozen Stage-1 MemGRN.
+    """Fit two-stage residual orthogonalized cofactor atop frozen Stage-1 MemDyn.
 
-    Stage 1 holds the fitted source-isolated MemGRN observed-source predictor y_obs(t; g) strictly
+    Stage 1 holds the fitted source-isolated MemDyn observed-source predictor y_obs(t; g) strictly
     fixed (an architectural invariant preserving the standalone observed-source estimator). Stage 2
     fits a single pre-specified latent cofactor ODE (default: LATENT_ODE) to the residual
     r = y - y_obs, applies a per-target 1D ridge-stabilized projection along y_obs on the training
@@ -1334,8 +1308,8 @@ def fit_two_stage_memgrn_ortho(
     """
     tr_y0 = train_y[:, 0, :]
     va_y0 = val_y[:, 0, :]
-    tr_obs = base_memgrn.predict_fn(train_stage_u, tr_y0)
-    va_obs = base_memgrn.predict_fn(val_stage_u, va_y0)
+    tr_obs = base_memdyn.predict_fn(train_stage_u, tr_y0)
+    va_obs = base_memdyn.predict_fn(val_stage_u, va_y0)
 
     tr_resid = train_y - tr_obs
     va_resid = val_y - va_obs
@@ -1355,12 +1329,12 @@ def fit_two_stage_memgrn_ortho(
     for r_fam in residual_families:
         resid_spec = ModelSpec(
             family=r_fam,
-            n_sources=base_memgrn.spec.n_sources,
-            n_targets=base_memgrn.spec.n_targets,
+            n_sources=base_memdyn.spec.n_sources,
+            n_targets=base_memdyn.spec.n_targets,
             latent_dim=latent_dim,
-            base_rates=base_memgrn.spec.base_rates,
-            rate_min=base_memgrn.spec.rate_min,
-            rate_max=base_memgrn.spec.rate_max,
+            base_rates=base_memdyn.spec.base_rates,
+            rate_min=base_memdyn.spec.rate_min,
+            rate_max=base_memdyn.spec.rate_max,
         )
         cand_fit = fit_dynamical_model(
             spec=resid_spec,
@@ -1418,7 +1392,7 @@ def fit_two_stage_memgrn_ortho(
     resid_fit = best_resid_fit
 
     def predict_total(stage_u_np: np.ndarray, y0_np: np.ndarray | None = None) -> np.ndarray:
-        y_o = base_memgrn.predict_fn(stage_u_np, y0_np)
+        y_o = base_memdyn.predict_fn(stage_u_np, y0_np)
         r_raw = resid_fit.predict_fn(stage_u_np, None)
         r_perp = r_raw - alpha_proj[None, None, :] * y_o
         if isinstance(blend_w, np.ndarray):
@@ -1426,11 +1400,11 @@ def fit_two_stage_memgrn_ortho(
         return y_o + blend_w * r_perp
 
     ortho_spec = ModelSpec(
-        family=DynamicalModelFamily.MEMGRN_ORTHO,
-        n_sources=base_memgrn.spec.n_sources,
-        n_targets=base_memgrn.spec.n_targets,
-        n_channels=base_memgrn.spec.n_channels,
-        hidden_width=base_memgrn.spec.hidden_width,
+        family=DynamicalModelFamily.MEMDYN_ORTHO,
+        n_sources=base_memdyn.spec.n_sources,
+        n_targets=base_memdyn.spec.n_targets,
+        n_channels=base_memdyn.spec.n_channels,
+        hidden_width=base_memdyn.spec.hidden_width,
         ortho_dim=latent_dim,
     )
     va_tot = predict_total(val_stage_u, va_y0)
@@ -1438,13 +1412,13 @@ def fit_two_stage_memgrn_ortho(
 
     return TrainedModel(
         spec=ortho_spec,
-        theta=np.concatenate([base_memgrn.theta, resid_fit.theta]),
-        n_params=base_memgrn.n_params + resid_fit.n_params,
+        theta=np.concatenate([base_memdyn.theta, resid_fit.theta]),
+        n_params=base_memdyn.n_params + resid_fit.n_params,
         best_val_loss=va_mse,
         chosen_reg=resid_fit.chosen_reg,
         chosen_seed=resid_fit.chosen_seed,
         predict_fn=predict_total,
-        predict_observed_only_fn=base_memgrn.predict_fn,
+        predict_observed_only_fn=base_memdyn.predict_fn,
         ortho_state={
             "resid_spec": resid_fit.spec,
             "resid_theta": np.asarray(resid_fit.theta, dtype=np.float32),
@@ -1500,7 +1474,7 @@ def _init_closed_loop_tree(spec: ClosedLoopSpec, seed: int) -> dict[str, np.ndar
             )
             tree["coop_w"] = np.zeros((k_c, n_g), dtype=np.float32)
 
-    if fam in (ClosedLoopModelFamily.LOCAL_CONST, ClosedLoopModelFamily.MEMGRN):
+    if fam in (ClosedLoopModelFamily.LOCAL_CONST, ClosedLoopModelFamily.MEMDYN):
         tree: dict[str, np.ndarray] = {
             "direct": rng.normal(0.0, 0.015, size=(s_reg, n_g)).astype(np.float32),
             "decay": np.zeros((n_g,), dtype=np.float32),
@@ -1508,7 +1482,7 @@ def _init_closed_loop_tree(spec: ClosedLoopSpec, seed: int) -> dict[str, np.ndar
             "rate": np.broadcast_to(base_logits, (s_reg, r_dim)).copy(),
         }
         _add_cl_readout_and_coop(tree)
-        if fam == ClosedLoopModelFamily.MEMGRN:
+        if fam == ClosedLoopModelFamily.MEMDYN:
             tree["rate_asym"] = np.zeros((s_reg, r_dim), dtype=np.float32)
             tree["in_proj"] = rng.normal(0.0, 0.6, size=(3, h_dim)).astype(np.float32)
             tree["bias"] = rng.normal(0.0, 0.2, size=(h_dim,)).astype(np.float32)
@@ -1800,7 +1774,7 @@ def build_closed_loop_jax_rollout(
                 prod = prod + _cl_coop_term(mem_state)
             return prod
 
-        if fam in (ClosedLoopModelFamily.LOCAL_CONST, ClosedLoopModelFamily.MEMGRN):
+        if fam in (ClosedLoopModelFamily.LOCAL_CONST, ClosedLoopModelFamily.MEMDYN):
             d_hol, b_hol_flat, u_flat, v_mat, diag_b = _prepare_cl_delayed()
             init_state = (
                 jnp.zeros((batch, s_reg, r_dim), dtype=theta.dtype),
@@ -2274,8 +2248,3 @@ def fit_closed_loop_network(
         predict_ko_fn=predict_ko_fn,
         interaction_matrix=graph_mat,
     )
-
-
-# Canonical MemDyn public aliases (MemGRN* names retained for backward compatibility)
-extract_memdyn_up_down = extract_memgrn_up_down
-fit_two_stage_memdyn_ortho = fit_two_stage_memgrn_ortho

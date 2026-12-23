@@ -1,16 +1,16 @@
-"""Unit tests for MemGRN dynamics, boundedness, and exact response accounting."""
+"""Unit tests for MemDyn dynamics, boundedness, and exact response accounting."""
 
 import numpy as np
 import pytest
 
 from memdyn.dynamics import (
-    MemGRNConfig,
+    MemDynConfig,
     RateInputMode,
     adaptive_rate_law,
     compute_exact_contributions,
-    initialize_memgrn_params,
+    initialize_memdyn_params,
     memory_reset_splice_decomposition,
-    rollout_memgrn_rk4,
+    rollout_memdyn_rk4,
 )
 
 
@@ -24,7 +24,7 @@ from memdyn.dynamics import (
     ],
 )
 def test_rate_bounds_and_filter_invariant_interval(mode: RateInputMode) -> None:
-    cfg = MemGRNConfig(
+    cfg = MemDynConfig(
         n_sources=3,
         n_targets=2,
         n_channels=3,
@@ -32,7 +32,7 @@ def test_rate_bounds_and_filter_invariant_interval(mode: RateInputMode) -> None:
         rate_max=14.0,
         rate_mode=mode,
     )
-    params = initialize_memgrn_params(cfg, seed=42)
+    params = initialize_memdyn_params(cfg, seed=42)
     rng = np.random.default_rng(7)
     raw_u = rng.normal(0.0, 1.5, size=(120, 3, 3))
     amp_bound = float(np.max(np.abs(np.tanh(raw_u))))
@@ -48,7 +48,7 @@ def test_rate_bounds_and_filter_invariant_interval(mode: RateInputMode) -> None:
     assert np.all(rates >= cfg.rate_min)
     assert np.all(rates <= cfg.rate_max)
 
-    z_traj, h_traj, y_traj = rollout_memgrn_rk4(raw_u, dt=0.02, params=params, config=cfg)
+    z_traj, h_traj, y_traj = rollout_memdyn_rk4(raw_u, dt=0.02, params=params, config=cfg)
     assert z_traj.shape == (121, 3, 3)
     assert h_traj.shape == (121, 3, 3)
     assert y_traj.shape == (121, 2)
@@ -57,13 +57,13 @@ def test_rate_bounds_and_filter_invariant_interval(mode: RateInputMode) -> None:
 
 
 def test_exact_additive_source_contributions_and_removal() -> None:
-    cfg = MemGRNConfig(
+    cfg = MemDynConfig(
         n_sources=3,
         n_targets=2,
         n_channels=3,
         rate_mode=RateInputMode.BOTH,
     )
-    params = initialize_memgrn_params(cfg, seed=19)
+    params = initialize_memdyn_params(cfg, seed=19)
     rng = np.random.default_rng(23)
     # Give non-zero output_proj so rate adaptation is strongly nonlinear
     params = type(params)(
@@ -99,15 +99,15 @@ def test_exact_additive_source_contributions_and_removal() -> None:
     # Zeroing source 0 must remove exactly contrib[:, 0, :] without perturbing sources 1, 2
     raw_zero_0 = raw_u.copy()
     raw_zero_0[:, 0, :] = 0.0
-    _, _, y_no_0 = rollout_memgrn_rk4(raw_zero_0, dt, params, cfg, y0=y0)
+    _, _, y_no_0 = rollout_memdyn_rk4(raw_zero_0, dt, params, cfg, y0=y0)
     np.testing.assert_allclose(
         y_full - y_no_0, contrib[:, 0, :], rtol=1e-11, atol=1e-12
     )
 
 
 def test_memory_reset_splice_identity() -> None:
-    cfg = MemGRNConfig(n_sources=1, n_targets=2, n_channels=3, rate_mode=RateInputMode.BOTH)
-    params = initialize_memgrn_params(cfg, seed=101)
+    cfg = MemDynConfig(n_sources=1, n_targets=2, n_channels=3, rate_mode=RateInputMode.BOTH)
+    params = initialize_memdyn_params(cfg, seed=101)
     rng = np.random.default_rng(102)
     raw_u = np.abs(rng.normal(0.0, 0.9, size=(120, 1, 3)))
     raw_u[80:, :, :] = 0.0

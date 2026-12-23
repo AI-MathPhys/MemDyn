@@ -1,5 +1,5 @@
 {
-  "design_sha256": "fba8cf5200fa9c670374d956466ba3397dbf377ea5a046a9b1d20e8d8a328953",
+  "design_sha256": "8f13fa8a0043a4c35e1bff4d37a36f6ff262a1e33b7ae29ab69f9b1f9d870e83",
   "elapsed_seconds": 755.896066904068,
   "by_ligand": {
     "IL1": {
@@ -11,7 +11,7 @@
         "nfkb_attribution_cosine_vs_pure": 0.9389735946518197,
         "nfkb_attribution_rel_drift": 0.3969088501219487
       },
-      "memgrn": {
+      "memdyn": {
         "n_params": 931,
         "chosen_reg": 0.001,
         "post_washout_mse": 0.8762557870318685,
@@ -35,7 +35,7 @@
         "nfkb_attribution_cosine_vs_pure": 0.8753579024790293,
         "nfkb_attribution_rel_drift": 0.9746150332116815
       },
-      "memgrn_ortho": {
+      "memdyn_ortho": {
         "n_params": 4197,
         "chosen_reg": 1e-05,
         "post_washout_mse": 0.5287269935588167,
@@ -53,7 +53,7 @@
         "nfkb_attribution_cosine_vs_pure": 0.938886337302165,
         "nfkb_attribution_rel_drift": 0.372496751446919
       },
-      "memgrn": {
+      "memdyn": {
         "n_params": 931,
         "chosen_reg": 0.001,
         "post_washout_mse": 0.7592378778807937,
@@ -77,7 +77,7 @@
         "nfkb_attribution_cosine_vs_pure": 0.9537700134542714,
         "nfkb_attribution_rel_drift": 0.5439193144583616
       },
-      "memgrn_ortho": {
+      "memdyn_ortho": {
         "n_params": 4197,
         "chosen_reg": 1e-05,
         "post_washout_mse": 0.420018315959327,
@@ -95,7 +95,7 @@
         "nfkb_attribution_cosine_vs_pure": 0.9812861831943938,
         "nfkb_attribution_rel_drift": 0.27818788892189106
       },
-      "memgrn": {
+      "memdyn": {
         "n_params": 931,
         "chosen_reg": 1e-05,
         "post_washout_mse": 2.49373327767332,
@@ -119,7 +119,7 @@
         "nfkb_attribution_cosine_vs_pure": 0.971311018980224,
         "nfkb_attribution_rel_drift": 0.28865435660525357
       },
-      "memgrn_ortho": {
+      "memdyn_ortho": {
         "n_params": 4197,
         "chosen_reg": 0.0001,
         "post_washout_mse": 2.4082905656487683,
@@ -140,7 +140,7 @@
       "mean_nfkb_attr_cosine": 0.9530487050494595,
       "mean_nfkb_attr_drift": 0.34919783016358624
     },
-    "memgrn": {
+    "memdyn": {
       "n_params": 931,
       "IL1_post_mse": 0.8762557870318685,
       "TNF_post_mse": 0.7592378778807937,
@@ -150,7 +150,7 @@
       "mean_nfkb_attr_cosine": 0.9999999999999837,
       "mean_nfkb_attr_drift": 0.0
     },
-    "memgrn_ortho": {
+    "memdyn_ortho": {
       "n_params": 4197,
       "IL1_post_mse": 0.5287269935588167,
       "TNF_post_mse": 0.420018315959327,

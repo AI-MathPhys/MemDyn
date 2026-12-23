@@ -48,7 +48,7 @@ from memdyn.baselines import (  # noqa: E402
 OUT_DIR = ROOT / "output" / "reruns" / "cyclic_double_ko"
 
 MODELS: tuple[ClosedLoopModelFamily, ...] = (
-    ClosedLoopModelFamily.MEMGRN,
+    ClosedLoopModelFamily.MEMDYN,
     ClosedLoopModelFamily.LOCAL_CONST,
     ClosedLoopModelFamily.LTC_LOCAL,
     ClosedLoopModelFamily.COUPLED_ADAPTIVE,
@@ -268,7 +268,7 @@ def _run_one_world(seed: int) -> dict:
             n_genes=N_GENES,
             regulator_indices=reg_tuple,
             hollow=True,
-            use_cooperativity=(fam == ClosedLoopModelFamily.MEMGRN),
+            use_cooperativity=(fam == ClosedLoopModelFamily.MEMDYN),
             coop_rank=4,
             n_channels=3,
             hidden_width=5,
@@ -277,7 +277,7 @@ def _run_one_world(seed: int) -> dict:
             rate_min=0.05,
             rate_max=8.0,
         )
-        use_grp = 0.12 if fam in (ClosedLoopModelFamily.MEMGRN, ClosedLoopModelFamily.LOCAL_CONST) else 0.0
+        use_grp = 0.12 if fam in (ClosedLoopModelFamily.MEMDYN, ClosedLoopModelFamily.LOCAL_CONST) else 0.0
         fitted = fit_closed_loop_network(
             spec=spec,
             basal_levels=world["basal"],
@@ -337,7 +337,7 @@ def _run_one_world(seed: int) -> dict:
             off_mask[i, i] = False
         auroc, ap = _auroc_and_ap(g_mat[off_mask], world["adj_mask"][off_mask])
 
-        res_models[fam.value.replace("memdyn", "memgrn").replace("memdyn", "memgrn")] = {
+        res_models[fam.value] = {
             "n_params": fitted.n_params,
             "unseen_single_ko_mse": single_mse,
             "double_ko_mse": double_mse,
@@ -358,7 +358,7 @@ def main() -> None:
         "seeds": seeds,
         "train_horizon_h": N_STEPS_TR * DT,
         "extrap_horizon_h": N_STEPS_EXT * DT,
-        "models": [m.value.replace("memdyn", "memgrn") for m in MODELS],
+        "models": [m.value for m in MODELS],
     }
     design_bytes = (json.dumps(design, indent=2) + "\n").encode("utf-8")
     design_sha = hashlib.sha256(design_bytes).hexdigest()
@@ -372,7 +372,7 @@ def main() -> None:
 
     summary: dict[str, dict] = {}
     for fam in MODELS:
-        mk = fam.value.replace("memdyn", "memgrn").replace("memdyn", "memgrn")
+        mk = fam.value
         entry: dict[str, float | int] = {"n_params": worlds[0]["models"][mk]["n_params"]}
         for k_m in (
             "unseen_single_ko_mse",
@@ -386,16 +386,16 @@ def main() -> None:
             entry[f"{k_m}_se"] = float(np.std(arr, ddof=1) / np.sqrt(len(arr)))
         summary[mk] = entry
 
-    # Paired Wilcoxon tests vs cl_memgrn on double_ko_mse
-    wilcoxon_vs_memgrn: dict[str, dict] = {}
-    mem_d = np.array([w["models"]["cl_memgrn"]["double_ko_mse"] for w in worlds])
+    # Paired Wilcoxon tests vs cl_memdyn on double_ko_mse
+    wilcoxon_vs_memdyn: dict[str, dict] = {}
+    mem_d = np.array([w["models"]["cl_memdyn"]["double_ko_mse"] for w in worlds])
     for fam in MODELS:
-        mk = fam.value.replace("memdyn", "memgrn").replace("memdyn", "memgrn")
-        if mk == "cl_memgrn":
+        mk = fam.value
+        if mk == "cl_memdyn":
             continue
         oth_d = np.array([w["models"][mk]["double_ko_mse"] for w in worlds])
         stat = wilcoxon(mem_d, oth_d, alternative="less")
-        wilcoxon_vs_memgrn[mk] = {
+        wilcoxon_vs_memdyn[mk] = {
             "pct_reduction": float(100.0 * (1.0 - np.mean(mem_d) / np.mean(oth_d))),
             "wins": int(np.sum(mem_d < oth_d)),
             "n": len(worlds),
@@ -406,11 +406,11 @@ def main() -> None:
         "design_sha256": design_sha,
         "elapsed_seconds": elapsed,
         "summary": summary,
-        "wilcoxon_double_ko_vs_memgrn": wilcoxon_vs_memgrn,
+        "wilcoxon_double_ko_vs_memdyn": wilcoxon_vs_memdyn,
         "worlds": worlds,
     }
     (OUT_DIR / "scores.json").write_text(json.dumps(out, indent=2) + "\n", encoding="utf-8")
-    print(json.dumps({"elapsed_seconds": round(elapsed, 1), "summary": summary, "wilcoxon": wilcoxon_vs_memgrn}, indent=2))
+    print(json.dumps({"elapsed_seconds": round(elapsed, 1), "summary": summary, "wilcoxon": wilcoxon_vs_memdyn}, indent=2))
 
 
 if __name__ == "__main__":

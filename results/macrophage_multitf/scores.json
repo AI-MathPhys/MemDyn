@@ -1,5 +1,5 @@
 {
-  "design_sha256": "c9b75e11807e4545a54cc624b634daacc06aaf887110b0f36ea6f00684b3f89c",
+  "design_sha256": "217633991cbaa51d13f395e8cb3d055c682d7efe929f3e4160fc20b4affdbda0",
   "elapsed_seconds": 754.5905981063843,
   "n_genes": 477,
   "summary": {
@@ -28,7 +28,7 @@
         "STREP": 0.4344174499575283
       }
     },
-    "memgrn": {
+    "memdyn": {
       "n_params": 11163,
       "all_14_stimuli_mse": 0.3434973346203602,
       "selective_decorrelated_mse": 0.37943316161448964,
@@ -53,7 +53,7 @@
         "STREP": 0.3909077964045482
       }
     },
-    "memgrn_additive": {
+    "memdyn_additive": {
       "n_params": 8301,
       "all_14_stimuli_mse": 0.34401266127508384,
       "selective_decorrelated_mse": 0.3794919553869652,

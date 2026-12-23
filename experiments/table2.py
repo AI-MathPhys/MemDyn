@@ -19,22 +19,22 @@ def comparisons(results: Path):
     # comparator fixed when evaluating reruns so differences are visible.
     rows = [
         ("Beijing, anchored", driven["beijing_air_quality"]["delta_u_4season"]["summary"],
-         "loso_mse", "memgrn_additive", "cfc"),
+         "loso_mse", "memdyn_additive", "cfc"),
         ("Traffic, 207 sensors", recurrent["metr_la_s207"]["summary"],
-         "test_mse", "cl_memgrn_selfmem", "cl_local_const_selfmem"),
+         "test_mse", "cl_memdyn_selfmem", "cl_local_const_selfmem"),
         ("Grid, double outage", recurrent["powergrid_ieee39"]["summary"],
-         "double_n2_mse", "cl_memgrn_selfmem", "cl_local_const_selfmem"),
+         "double_n2_mse", "cl_memdyn_selfmem", "cl_local_const_selfmem"),
         ("Binance, 16 assets", driven["binance_contagion"]["full_16asset"],
-         "aug_test_mse", "memgrn_additive", "dlinear"),
+         "aug_test_mse", "memdyn_additive", "dlinear"),
         ("Reddit, 24 communities", recurrent["reddit_nonoverlap"]["summary"],
-         "nonoverlap_test_mse", "cl_memgrn_selfmem", "dlinear"),
-        ("iPSC, unseen regulator", ipsc, "unseen_ko_mse", "cl_memgrn", "cl_selective_ssm"),
+         "nonoverlap_test_mse", "cl_memdyn_selfmem", "dlinear"),
+        ("iPSC, unseen regulator", ipsc, "unseen_ko_mse", "cl_memdyn", "cl_selective_ssm"),
         ("CD4+ T cells, 48 h", recurrent["cd4t_gse314342"]["summary"],
-         "unseen_tf_48h_mse", "cl_memgrn", "cl_ltc_coupled"),
+         "unseen_tf_48h_mse", "cl_memdyn", "cl_ltc_coupled"),
         ("EMT withdrawal, top 30", driven["emt_gse147405"],
-         "top30_withdrawal_mse", "memgrn", "depthwise_ssm_coop"),
+         "top30_withdrawal_mse", "memdyn", "depthwise_ssm_coop"),
         ("Yeast, ten pulse trains", driven["yeast_msn2_joint"]["models"],
-         "ten_train_post_mse", "memgrn_sym", "coupled_adaptive"),
+         "ten_train_post_mse", "memdyn_sym", "coupled_adaptive"),
     ]
     for label, group, metric, model, comparator in rows:
         yield label, group[model][metric], comparator, group[comparator][metric]

@@ -51,7 +51,7 @@ from memdyn.baselines import (  # noqa: E402
     ModelSpec,
     _init_closed_loop_tree,
     _init_tree,
-    extract_memgrn_up_down,
+    extract_memdyn_up_down,
     fit_closed_loop_network,
     fit_dynamical_model,
 )
@@ -114,7 +114,7 @@ def _simulate_two_stage_step_response(
     hysteresis ratio H = tau_off / tau_on, dominant readout sign, and normalized response
     trajectories on a fixed relative time grid.
     """
-    r_up, r_dn, v_up, v_dn = extract_memgrn_up_down(p)
+    r_up, r_dn, v_up, v_dn = extract_memdyn_up_down(p)
     s_dim, r_dim = r_up.shape
     bias = p["bias"]  # (H,)
     in_proj = p["in_proj"]  # (3, H)
@@ -292,7 +292,7 @@ def _run_job(job: tuple) -> tuple[str, int | str, dict]:
         tr_mb[:, 0, :] = 0.0
         va_mb[:, 0, :] = 0.0
         spec = ModelSpec(
-            family=DynamicalModelFamily.MEMGRN,
+            family=DynamicalModelFamily.MEMDYN,
             n_sources=8,
             n_targets=12,
             n_channels=3,
@@ -336,7 +336,7 @@ def _run_job(job: tuple) -> tuple[str, int | str, dict]:
         tr_mf[:, 0, :] = 0.0
         va_mf[:, 0, :] = 0.0
         spec = ModelSpec(
-            family=DynamicalModelFamily.MEMGRN,
+            family=DynamicalModelFamily.MEMDYN,
             n_sources=16,
             n_targets=16,
             n_channels=3,
@@ -384,7 +384,7 @@ def _run_job(job: tuple) -> tuple[str, int | str, dict]:
         tr_km, tr_ym, tr_wm, tr_cm = _pack_ml(ml.train_episodes, ml.train_masks)
         va_km, va_ym, va_wm, va_cm = _pack_ml(ml.val_episodes, ml.val_masks)
         spec = ClosedLoopSpec(
-            family=ClosedLoopModelFamily.MEMGRN,
+            family=ClosedLoopModelFamily.MEMDYN,
             n_genes=64,
             regulator_indices=tuple(range(64)),
             hollow=True,
@@ -462,7 +462,7 @@ def _run_job(job: tuple) -> tuple[str, int | str, dict]:
         tr_m[:, 0, :] = 0.0
         va_m[:, 0, :] = 0.0
         spec = ModelSpec(
-            family=DynamicalModelFamily.MEMGRN,
+            family=DynamicalModelFamily.MEMDYN,
             n_sources=1,
             n_targets=1,
             n_channels=3,

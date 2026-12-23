@@ -15,11 +15,11 @@ from experiments.table2 import comparisons  # noqa: E402
 
 from memdyn.datasets import build_rk4_stage_grid, load_archived_json  # noqa: E402
 from memdyn.dynamics import (  # noqa: E402
-    MemGRNConfig,
-    MemGRNParams,
+    MemDynConfig,
+    MemDynParams,
     RateInputMode,
-    rollout_memgrn_midpoint,
-    rollout_memgrn_rk4,
+    rollout_memdyn_midpoint,
+    rollout_memdyn_rk4,
 )
 
 
@@ -98,7 +98,7 @@ def verify_msn2_frozen_readout_replay(stage3: Path) -> float:
         g_idx = all_genes.index(gene)
         for mode_str in ("constant", "activity", "memory", "both"):
             mode = RateInputMode(mode_str)
-            cfg = MemGRNConfig(
+            cfg = MemDynConfig(
                 n_sources=1,
                 n_targets=1,
                 n_channels=3,
@@ -117,7 +117,7 @@ def verify_msn2_frozen_readout_replay(stage3: Path) -> float:
                     rate_vec = rf["rates"][chosen]
                 r_dict = _unpack_rate(rate_vec, mode)
 
-                params = MemGRNParams(
+                params = MemDynParams(
                     direct_weights=np.array([[float(joint["direct"][0, g_idx])]]),
                     delayed_weights=joint["mix"][:, g_idx].reshape(1, 3, 1),
                     relaxation=np.array(
@@ -128,7 +128,7 @@ def verify_msn2_frozen_readout_replay(stage3: Path) -> float:
                     hidden_bias=r_dict.get("bias"),
                     output_proj=r_dict.get("output"),
                 )
-                _, _, y_sim = rollout_memgrn_rk4(stage_grid, dt, params, cfg)
+                _, _, y_sim = rollout_memdyn_rk4(stage_grid, dt, params, cfg)
                 # 5-minute observations correspond to every 16 RK4 steps starting at step 16
                 pred_obs = y_sim[16::16, :, 0].T
                 archived = archived_preds[f"{gene}_{mode_str}_{seed}_8"][chosen]
@@ -156,7 +156,7 @@ def verify_single_pulse_midpoint_replay(stage3: Path) -> float:
     mid_times = np.stack([starts, starts + 0.5 * dt], axis=-1)
     mid_u = np.interp(mid_times, grid_h, held_driver)[:, None, :]
 
-    cfg = MemGRNConfig(
+    cfg = MemDynConfig(
         n_sources=1,
         n_targets=7,
         n_channels=3,
@@ -184,7 +184,7 @@ def verify_single_pulse_midpoint_replay(stage3: Path) -> float:
             sz = int(np.prod(sh))
             d[k] = vec[idx : idx + sz].reshape(sh)
             idx += sz
-        params = MemGRNParams(
+        params = MemDynParams(
             direct_weights=d["direct"],
             delayed_weights=d["mix"],
             relaxation=0.1 + np.logaddexp(0.0, d["decay"]),
@@ -194,7 +194,7 @@ def verify_single_pulse_midpoint_replay(stage3: Path) -> float:
             hidden_bias=d["bias"],
             output_proj=d["output"],
         )
-        _, _, y_traj = rollout_memgrn_midpoint(mid_u, dt, params, cfg)
+        _, _, y_traj = rollout_memdyn_midpoint(mid_u, dt, params, cfg)
         preds.append(y_traj[2::2])
 
     ens = np.mean(preds, axis=0)
@@ -286,11 +286,11 @@ def main() -> None:
         "buffer_tail_mse_reduction_pct": 100.0
         * (1.0 - buf["comparisons"][1][1]["effect"]),
         "swap_vs_repeat_gain_pp": 100.0 * swap["primary"]["swap_vs_repeat"]["mean"],
-        "msn2_joint_memdyn_10train_mse": msn2_joint["joint_training"]["memgrn_sym"][
+        "msn2_joint_memdyn_10train_mse": msn2_joint["joint_training"]["memdyn_sym"][
             "ten_trains_post_mse"
         ],
         "msn2_lopo_shared_memdyn_mse": msn2_joint["shared_filter_lopo_transfer"][
-            "mean_memgrn_shared"
+            "mean_memdyn_shared"
         ],
         "msn2_const_readout_memory_reduction_pct": 100.0
         * (
@@ -298,29 +298,29 @@ def main() -> None:
             - msn2_joint["cross_readout_2x2"]["local_const"]["memory"]
             / msn2_joint["cross_readout_2x2"]["local_const"]["constant"]
         ),
-        "macrophage_memdyn_auroc": mac["summary"]["memgrn"][
+        "macrophage_memdyn_auroc": mac["summary"]["memdyn"][
             "regulator_attribution_auroc"
         ],
-        "hipsc_closed_loop_memdyn_unseen_ko_mse": hipsc["summary"]["cl_memgrn"][
+        "hipsc_closed_loop_memdyn_unseen_ko_mse": hipsc["summary"]["cl_memdyn"][
             "unseen_ko_mse"
         ],
-        "hipsc_closed_loop_memdyn_chip_psc_auroc": hipsc["summary"]["cl_memgrn"][
+        "hipsc_closed_loop_memdyn_chip_psc_auroc": hipsc["summary"]["cl_memdyn"][
             "chip_psc_pooled_auroc"
         ],
-        "cyclic_double_ko_memdyn_mse": cyc["summary"]["cl_memgrn"]["double_ko_mse"],
-        "cyclic_double_ko_memdyn_graph_ap": cyc["summary"]["cl_memgrn"]["graph_ap"],
-        "sensitivity_r5_memdyn_mse": sens["summary"]["channels"]["R=5"]["memgrn"][
+        "cyclic_double_ko_memdyn_mse": cyc["summary"]["cl_memdyn"]["double_ko_mse"],
+        "cyclic_double_ko_memdyn_graph_ap": cyc["summary"]["cl_memdyn"]["graph_ap"],
+        "sensitivity_r5_memdyn_mse": sens["summary"]["channels"]["R=5"]["memdyn"][
             "test_mse"
         ],
-        "nfkb_memdyn_ortho_mean_mse": nfkb_ortho["summary"]["memgrn_ortho"][
+        "nfkb_memdyn_ortho_mean_mse": nfkb_ortho["summary"]["memdyn_ortho"][
             "mean_post_mse"
         ],
-        "fair_beijing_raw_u_memdyn_add_mse": fair_ol["beijing_air_quality"]["raw_u_4season"]["summary"]["memgrn_additive"]["loso_mse"],
-        "fair_beijing_delta_u_memdyn_add_mse": fair_ol["beijing_air_quality"]["delta_u_4season"]["summary"]["memgrn_additive"]["loso_mse"],
-        "fair_metr_la_s207_memdyn_selfmem_mse": fair_cl["metr_la_s207"]["summary"]["cl_memgrn_selfmem"]["test_mse"],
-        "fair_ieee39_n2_memdyn_selfmem_mse": fair_cl["powergrid_ieee39"]["summary"]["cl_memgrn_selfmem"]["double_n2_mse"],
-        "fair_po6of8_memdyn_ortho_2stage_full_attr_rmse": fair_ol["partial_obs_6of8"]["summary"]["memgrn_ortho_2stage"]["full_model_gt_attr_rmse"],
-        "fair_cd4t_memdyn_collectri_colnorm_ap_x": fair_cl["cd4t_gse314342"]["summary"]["cl_memgrn"]["collectri_colnorm_ap_over_random"],
+        "fair_beijing_raw_u_memdyn_add_mse": fair_ol["beijing_air_quality"]["raw_u_4season"]["summary"]["memdyn_additive"]["loso_mse"],
+        "fair_beijing_delta_u_memdyn_add_mse": fair_ol["beijing_air_quality"]["delta_u_4season"]["summary"]["memdyn_additive"]["loso_mse"],
+        "fair_metr_la_s207_memdyn_selfmem_mse": fair_cl["metr_la_s207"]["summary"]["cl_memdyn_selfmem"]["test_mse"],
+        "fair_ieee39_n2_memdyn_selfmem_mse": fair_cl["powergrid_ieee39"]["summary"]["cl_memdyn_selfmem"]["double_n2_mse"],
+        "fair_po6of8_memdyn_ortho_2stage_full_attr_rmse": fair_ol["partial_obs_6of8"]["summary"]["memdyn_ortho_2stage"]["full_model_gt_attr_rmse"],
+        "fair_cd4t_memdyn_collectri_colnorm_ap_x": fair_cl["cd4t_gse314342"]["summary"]["cl_memdyn"]["collectri_colnorm_ap_over_random"],
         "portraits_gauge_invariance_error": port["linear_two_stage_gauge_invariance_error"],
         "portraits_metr_la_ctrl_hysteresis": port["metr_la_s64_minutes"]["mean_hysteresis_ratio"],
         "portraits_yeast_slow_over_fast_tau_off": port["yeast_msn2_minutes"]["slow_over_fast_tau_off_ratio"],

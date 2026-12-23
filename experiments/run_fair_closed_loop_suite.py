@@ -6,7 +6,7 @@ Runs ALL closed-loop benchmarks using the repaired `baselines.py`:
   - Restored direct path (act @ d_hol) in closed-loop Latent ODE.
   - New Depthwise (source-isolated) Selective SSM ablation (`cl_depthwise_ssm`).
   - 100% matched `readout_rank`, `use_cooperativity`, `group_l21_scale`, and `use_self_memory`
-    across ALL four source-isolated families (`cl_memgrn`, `cl_local_const`, `cl_ltc_local`,
+    across ALL four source-isolated families (`cl_memdyn`, `cl_local_const`, `cl_ltc_local`,
     `cl_depthwise_ssm`).
   - Two-sided Holm-Bonferroni corrected Wilcoxon tests, separate `mem_params` vs `n_params`,
     and separated raw vs column-normalized graph metrics (zero mixing!).
@@ -80,7 +80,7 @@ READOUT_KEYS = {
 }
 
 SOURCE_ISOLATED_CL = (
-    ClosedLoopModelFamily.MEMGRN,
+    ClosedLoopModelFamily.MEMDYN,
     ClosedLoopModelFamily.LOCAL_CONST,
     ClosedLoopModelFamily.LTC_LOCAL,
     ClosedLoopModelFamily.DEPTHWISE_SSM,
@@ -637,8 +637,8 @@ def main() -> None:
     # 1. Matched Full S=207 METR-LA (dispatch slowest cl_coupled_adaptive FIRST at t=0!)
     metr_jobs = [
         ("cl_coupled_adaptive", False),
-        ("cl_memgrn", True),
-        ("cl_memgrn", False),
+        ("cl_memdyn", True),
+        ("cl_memdyn", False),
         ("cl_local_const", True),
         ("cl_ltc_local", True),
         ("cl_depthwise_ssm", True),
@@ -655,8 +655,8 @@ def main() -> None:
 
     # 2. Matched IEEE 39-Bus (12 worlds; BOTH hollow AND +self_mem for all 4 source-isolated families)
     pg_models = [
-        ("cl_memgrn", True),
-        ("cl_memgrn", False),
+        ("cl_memdyn", True),
+        ("cl_memdyn", False),
         ("cl_local_const", True),
         ("cl_local_const", False),
         ("cl_ltc_local", True),
@@ -674,8 +674,8 @@ def main() -> None:
 
     # 3. Strictly Non-Overlapping SNAP Reddit (S=24)
     red_jobs = [
-        ("cl_memgrn", True),
-        ("cl_memgrn", False),
+        ("cl_memdyn", True),
+        ("cl_memdyn", False),
         ("cl_local_const", True),
         ("cl_ltc_local", True),
         ("cl_depthwise_ssm", True),
@@ -695,7 +695,7 @@ def main() -> None:
     folds = [list(range(f, len(cd4_data.ko_genes), 5)) for f in range(5)]
     cd4_models = [
         "cl_coupled_adaptive",
-        "cl_memgrn",
+        "cl_memdyn",
         "cl_local_const",
         "cl_ltc_local",
         "cl_depthwise_ssm",
@@ -762,7 +762,7 @@ def main() -> None:
 
     metr_eps = {k: np.asarray(v.pop("per_ep_mse"), dtype=np.float64) for k, v in metr_raw.items()}
     metr_holm = _two_sided_holm_stats(
-        metr_eps["cl_memgrn_selfmem"], {k: v for k, v in metr_eps.items() if k != "cl_memgrn_selfmem"}
+        metr_eps["cl_memdyn_selfmem"], {k: v for k, v in metr_eps.items() if k != "cl_memdyn_selfmem"}
     )
 
     pg_by_k: dict[str, list[dict]] = {}
@@ -788,15 +788,15 @@ def main() -> None:
             "graph_ap": float(np.mean(ap)),
         }
     pg_holm_self = _two_sided_holm_stats(
-        pg_n2_vecs["cl_memgrn_selfmem"], {k: v for k, v in pg_n2_vecs.items() if k != "cl_memgrn_selfmem"}
+        pg_n2_vecs["cl_memdyn_selfmem"], {k: v for k, v in pg_n2_vecs.items() if k != "cl_memdyn_selfmem"}
     )
     pg_holm_hol = _two_sided_holm_stats(
-        pg_n2_vecs["cl_memgrn_hollow"], {k: v for k, v in pg_n2_vecs.items() if k != "cl_memgrn_hollow"}
+        pg_n2_vecs["cl_memdyn_hollow"], {k: v for k, v in pg_n2_vecs.items() if k != "cl_memdyn_hollow"}
     )
 
     red_eps = {k: np.asarray(v.pop("per_nonoverlap_ep_mse"), dtype=np.float64) for k, v in red_raw.items()}
     red_holm = _two_sided_holm_stats(
-        red_eps["cl_memgrn_selfmem"], {k: v for k, v in red_eps.items() if k != "cl_memgrn_selfmem"}
+        red_eps["cl_memdyn_selfmem"], {k: v for k, v in red_eps.items() if k != "cl_memdyn_selfmem"}
     )
 
     cd4_by_m: dict[str, list[dict]] = {m: [] for m in cd4_models}
@@ -847,7 +847,7 @@ def main() -> None:
         cd4_sum[mk] = entry
 
     cd4_holm = _two_sided_holm_stats(
-        cd4_tf_vecs["cl_memgrn"], {k: v for k, v in cd4_tf_vecs.items() if k != "cl_memgrn"}
+        cd4_tf_vecs["cl_memdyn"], {k: v for k, v in cd4_tf_vecs.items() if k != "cl_memdyn"}
     )
 
     elapsed = time.time() - t0
@@ -868,14 +868,14 @@ def main() -> None:
     out = {
         "design_sha256": design_sha,
         "elapsed_seconds": elapsed,
-        "metr_la_s207": {"summary": metr_raw, "holm_two_sided_vs_cl_memgrn_selfmem": metr_holm},
+        "metr_la_s207": {"summary": metr_raw, "holm_two_sided_vs_cl_memdyn_selfmem": metr_holm},
         "powergrid_ieee39": {
             "summary": pg_sum,
-            "holm_n2_vs_cl_memgrn_selfmem": pg_holm_self,
-            "holm_n2_vs_cl_memgrn_hollow": pg_holm_hol,
+            "holm_n2_vs_cl_memdyn_selfmem": pg_holm_self,
+            "holm_n2_vs_cl_memdyn_hollow": pg_holm_hol,
         },
-        "reddit_nonoverlap": {"summary": red_raw, "holm_two_sided_vs_cl_memgrn_selfmem": red_holm},
-        "cd4t_gse314342": {"summary": cd4_sum, "holm_two_sided_vs_cl_memgrn": cd4_holm},
+        "reddit_nonoverlap": {"summary": red_raw, "holm_two_sided_vs_cl_memdyn_selfmem": red_holm},
+        "cd4t_gse314342": {"summary": cd4_sum, "holm_two_sided_vs_cl_memdyn": cd4_holm},
     }
     (OUT_DIR / "scores.json").write_text(json.dumps(out, indent=2) + "\n", encoding="utf-8")
     print(

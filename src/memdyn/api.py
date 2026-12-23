@@ -850,7 +850,7 @@ class MemDynOrtho:
 
         self.base_model_ = base
         self.fitted_ = fit_two_stage_memdyn_ortho(
-            base_memgrn=base.fitted_,
+            base_memdyn=base.fitted_,
             train_stage_u=build_stage_grid(u_arr, substeps=base.substeps_),
             train_y=y_arr,
             train_mask=tr_mask,

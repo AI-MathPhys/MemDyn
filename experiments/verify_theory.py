@@ -1,4 +1,4 @@
-"""Independent numerical verification of MemGRN's theoretical propositions and theorems."""
+"""Independent numerical verification of MemDyn's theoretical propositions and theorems."""
 
 import json
 from pathlib import Path
@@ -8,11 +8,11 @@ from scipy.integrate import quad, solve_ivp
 from scipy.stats import norm
 
 from memdyn.dynamics import (
-    MemGRNConfig,
-    MemGRNParams,
+    MemDynConfig,
+    MemDynParams,
     RateInputMode,
     compute_exact_contributions,
-    memgrn_vector_field,
+    memdyn_vector_field,
     memory_reset_splice_decomposition,
 )
 from memdyn.identification import (
@@ -80,7 +80,7 @@ def verify_all_theory(output_json: Path | None = None) -> dict:
         raise AssertionError(f"Swap inversion error too large: {inversion_err}")
 
     # 3. Bounded asymmetric filters, additive accounting, and DOP853 match
-    cfg = MemGRNConfig(
+    cfg = MemDynConfig(
         n_sources=2,
         n_targets=1,
         n_channels=1,
@@ -90,7 +90,7 @@ def verify_all_theory(output_json: Path | None = None) -> dict:
         rate_mode=RateInputMode.BOTH,
         use_asymmetric_rates=True,
     )
-    params = MemGRNParams(
+    params = MemDynParams(
         direct_weights=np.array([[0.6], [-0.4]]),
         delayed_weights=np.array([[[0.8]], [[-0.7]]]),
         relaxation=np.array([0.35]),
@@ -142,7 +142,7 @@ def verify_all_theory(output_json: Path | None = None) -> dict:
         z_s = s[:2].reshape(2, 1)
         h_s = s[2:4].reshape(2, 1)
         y_s = s[4:5]
-        dz, dh, dy = memgrn_vector_field(u_t, z_s, h_s, y_s, params, cfg)
+        dz, dh, dy = memdyn_vector_field(u_t, z_s, h_s, y_s, params, cfg)
         return np.concatenate([dz.ravel(), dh.ravel(), dy.ravel()])
 
     sol = solve_ivp(
@@ -222,7 +222,7 @@ def verify_all_theory(output_json: Path | None = None) -> dict:
     if ct_res.coupled_ko_trajectory_l2_error <= 0.01:
         raise AssertionError("Expected strictly positive coupled cross-talk error")
     if ct_res.local_ko_trajectory_l2_error >= 1e-13:
-        raise AssertionError("Source-local MemGRN violated counterfactual invariance")
+        raise AssertionError("Source-local MemDyn violated counterfactual invariance")
 
     gen_s = verify_general_s_covariance_crosstalk_theorem(n_sources=12, k_active=2)
     if gen_s.analytical_vs_solve_max_diff >= 1e-12:
@@ -241,7 +241,7 @@ def verify_all_theory(output_json: Path | None = None) -> dict:
     # 7. Closed-loop absorbing ball, graph identifiability, & GL(M) gauge
     cl_res = verify_closed_loop_stability_and_identifiability_theorem(n_nodes=5)
     if not cl_res.within_absorbing_ball or cl_res.max_filter_abs > 1.0 + 1e-9:
-        raise AssertionError("Closed-loop MemGRN violated compact absorbing ball")
+        raise AssertionError("Closed-loop MemDyn violated compact absorbing ball")
     if cl_res.coupled_gauge_trajectory_max_diff >= 1e-12:
         raise AssertionError("Coupled GL(M) gauge trajectories failed equivalence")
     if cl_res.coupled_gauge_attribution_disagreement <= 0.2:
@@ -325,18 +325,18 @@ def verify_all_theory(output_json: Path | None = None) -> dict:
         "closed_loop_trapping_radius": cl_res.theoretical_y_trapping_radius,
         "closed_loop_coupled_gauge_traj_diff": cl_res.coupled_gauge_trajectory_max_diff,
         "closed_loop_coupled_gauge_attr_disagreement": cl_res.coupled_gauge_attribution_disagreement,
-        "closed_loop_memgrn_relax_id_error": cl_res.memdyn_relaxation_recovery_max_error,
-        "closed_loop_memgrn_direct_id_error": cl_res.memdyn_direct_weight_recovery_max_error,
-        "closed_loop_memgrn_total_id_error": cl_res.memdyn_total_weight_recovery_max_error,
+        "closed_loop_memdyn_relax_id_error": cl_res.memdyn_relaxation_recovery_max_error,
+        "closed_loop_memdyn_direct_id_error": cl_res.memdyn_direct_weight_recovery_max_error,
+        "closed_loop_memdyn_total_id_error": cl_res.memdyn_total_weight_recovery_max_error,
         "closed_loop_factorized_coop_single_clamp_err": cl_res.factorized_coop_single_clamp_max_error,
         "vs_local_ltc_scale_gauge_traj_diff": ltc_sep.ltc_scale_gauge_trajectory_max_diff,
         "vs_local_ltc_scale_gauge_weight_disagreement": ltc_sep.ltc_scale_gauge_weight_disagreement,
         "vs_local_ltc_amp_gain_distortion_ratio": ltc_sep.ltc_amplitude_gain_distortion_ratio,
-        "vs_local_ltc_memgrn_dc_gain_max_error": ltc_sep.memdyn_amplitude_gain_max_error,
-        "vs_local_ltc_memgrn_kinetic_invariance_diff": ltc_sep.memdyn_kinetic_change_steady_state_diff,
+        "vs_local_ltc_memdyn_dc_gain_max_error": ltc_sep.memdyn_amplitude_gain_max_error,
+        "vs_local_ltc_memdyn_kinetic_invariance_diff": ltc_sep.memdyn_kinetic_change_steady_state_diff,
         "vs_local_ltc_first_order_max_post_slope": ltc_sep.first_order_post_shutoff_max_slope,
-        "vs_local_ltc_memgrn_post_peak_gain": ltc_sep.memdyn_post_shutoff_peak_gain,
-        "vs_local_ltc_memgrn_post_peak_time": ltc_sep.memdyn_post_shutoff_peak_time,
+        "vs_local_ltc_memdyn_post_peak_gain": ltc_sep.memdyn_post_shutoff_peak_gain,
+        "vs_local_ltc_memdyn_post_peak_time": ltc_sep.memdyn_post_shutoff_peak_time,
         "vs_local_ltc_monotone_first_order_l2_floor": ltc_sep.best_monotone_first_order_l2_floor,
         "iso_expr_washout_diff": iso_res.washout_value_diff,
         "iso_expr_memory_diff_at_washout": iso_res.memory_state_diff_at_washout,
@@ -355,7 +355,7 @@ def verify_all_theory(output_json: Path | None = None) -> dict:
         "selective_ssm_nonparent_delta_weight": ssm_ct.ssm_nonparent_delta_weight,
         "selective_ssm_ko_l2_error": ssm_ct.ssm_ko_trajectory_l2_error,
         "selective_ssm_false_nonparent_attr_l2": ssm_ct.ssm_false_nonparent_attribution_l2,
-        "selective_ssm_memgrn_ko_l2_error": ssm_ct.memdyn_ko_trajectory_l2_error,
+        "selective_ssm_memdyn_ko_l2_error": ssm_ct.memdyn_ko_trajectory_l2_error,
         "max_swap_quadrature_error": max_swap_err,
         "swap_singular_values_4to1": [sv_sum, sv_diff],
         "swap_waveform_inversion_error": inversion_err,
