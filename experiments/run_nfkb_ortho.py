@@ -175,7 +175,7 @@ def _run_outer_ligand(held_ligand: str) -> tuple[str, dict]:
         )
         fitted_map[fam.value.replace("memdyn", "memgrn").replace("memdyn", "memgrn")] = final_fit
 
-    # Fit Proposition 1(iii) two-stage orthogonalized cofactor module atop frozen source MemGRN
+    # Fit Proposition 5 two-stage orthogonalized cofactor module atop frozen source MemGRN
     fitted_map["memgrn_ortho"] = fit_two_stage_memgrn_ortho(
         base_memgrn=fitted_map["memgrn"],
         train_stage_u=src_u_all[:, rep1_idx],

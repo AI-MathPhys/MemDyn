@@ -1,6 +1,6 @@
 """Experiment A: Direct and Pairwise Interaction Recovery Under Recurrent Feedback.
 
-Directly validates Theorem 1(ii) and Appendix A.5 outside the ideal noiseless limit by
+Directly validates Theorem 1(iii) and Appendix A.5 outside the ideal noiseless limit by
 reusing the 12-gene, 8-regulator cyclic network topology (repressilator + mutual toggle +
 feedback loop + downstream targets) across 12 independent worlds.
 
@@ -8,7 +8,7 @@ Evaluates:
   1. Sweep 1 (Feedback strength): spectral radius rho(P K) in [0.10, 0.85] comparing:
        - Raw knockout sensitivities (early transient response at t = 1.0 h)
        - Naive equilibrium shifts ignoring indirect paths (-U C^{-1})
-       - Feedback-corrected inversion K = U (P U - C)^{-1} (Theorem 1(ii))
+       - Feedback-corrected inversion K = U (P U - C)^{-1} (Theorem 1(iii))
        - Regularized feedback-corrected inversion (two-replicate self-consistency CV)
   2. Sweep 2 (Measurement noise): equilibrium noise sigma in [0.0, 0.10] at strong feedback
      rho(P K) = 0.70.
@@ -423,7 +423,7 @@ def _evaluate_pairwise_recovery_one_world(
             "auroc": auroc,
         }
 
-    # 1. Independent open-loop four-condition clamps (Theorem 1(ii), Eq. 4)
+    # 1. Independent open-loop four-condition clamps (Theorem 1(ii))
     a_clamp = 0.65
     y00_ol = rng.normal(0.0, noise_sd, size=N_GENES)
     y_single_ol = np.zeros((N_REGS, N_GENES), dtype=np.float64)
@@ -494,7 +494,7 @@ def _evaluate_pairwise_recovery_one_world(
         y_all, ko_all, REG_IDX, basal_reg, decay, include_pairwise=True, ridge=lam_fin
     )
 
-    # 4. Feedback-corrected Hessian estimator (Appendix A.5 Eq. feedback_pair) at small step h_step
+    # 4. Feedback-corrected Hessian estimator (Appendix A.5) at small step h_step
     h_step = 0.12
     y_h0 = rng.normal(0.0, noise_sd, size=N_GENES)
     y_h1 = np.zeros((N_REGS, N_GENES), dtype=np.float64)

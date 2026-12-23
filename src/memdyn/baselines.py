@@ -491,7 +491,7 @@ def build_jax_rollout(
         if "coop_w" in p:
             h_bar = jnp.mean(h_state, axis=-1)
             # Exact diagonal subtraction removes all i == k (h_bar_i^2) self-squares in O(S K_c),
-            # enforcing strict pairwise (i != k) cooperativity and Theorem 1(ii)-(iii) single-clamp invariance.
+            # enforcing strict pairwise (i != k) cooperativity and single-clamp invariance.
             coop_feat = (h_bar @ p["coop_u"]) * (h_bar @ p["coop_v"]) - (h_bar**2) @ (
                 p["coop_u"] * p["coop_v"]
             )
@@ -1793,7 +1793,7 @@ def build_closed_loop_jax_rollout(
             prod = act @ d_hol + del_prod
             if spec.use_self_memory:
                 # Private diagonal self-memory sum_r b_self_{ir} mem_{ir} on each source node;
-                # preserves strict off-diagonal hollow identifiability (Theorem 1(ii))
+                # preserves strict off-diagonal hollow identifiability (Theorem 1(iii))
                 self_prod = jnp.sum(mem_state * p["self_mem"][None], axis=-1)
                 prod = prod.at[:, reg_idx_j].add(self_prod)
             if "coop_w" in p:

@@ -8,6 +8,8 @@ import sys
 import pytest
 
 from experiments.build_manuscript import SOURCE, figure_files
+from experiments.fetch_data import DATASETS, _pinned_hashes
+from experiments.run_suite import EXP_ROOT, GROUPS
 from experiments.run_appendix import TASKS, commands, prepare
 from experiments.table2 import comparisons
 from experiments.reproduce_all import verify_all_design_locks_and_ledger
@@ -21,6 +23,10 @@ def test_publication_assets_and_links():
     assert figure_files() == ["figures/Graphical_abstract.png"] + [
         f"figures/Figure_{label}.pdf" for label in ["1", "2", *(f"S{i}" for i in range(1, 12))]
     ]
+    previews = {"figures/Figure_1.png", "figures/Figure_2.png", "figures/Overview.png"}
+    assets = {p.relative_to(ROOT).as_posix() for p in (ROOT / "figures").iterdir()
+              if p.suffix in {".pdf", ".png", ".svg"}}
+    assert assets == set(figure_files()) | previews
     index = (ROOT / "figures/README.md").read_text(encoding="utf-8")
     for name in figure_files():
         assert (ROOT / name).stat().st_size > 0
@@ -42,9 +48,24 @@ def test_table_2_from_matched_archives():
 
 def test_claim_sources_and_design_locks():
     assert verify_all_design_locks_and_ledger(ROOT / "results") == {
-        "verified_design_locks": 26,
+        "verified_design_locks": 13,
         "verified_claim_ledger_files": 19,
     }
+
+
+def test_registered_experiments():
+    for group in GROUPS.values():
+        for script, _ in group:
+            assert (EXP_ROOT / script).is_file()
+
+
+def test_dataset_checksums():
+    pins = json.loads((EXP_ROOT / "dataset_sha256.json").read_bytes())
+    assert pins.keys() == DATASETS.keys()
+    for key, spec in DATASETS.items():
+        digests = _pinned_hashes(spec)
+        assert bool(digests) == (key != "msn2")
+        assert all(re.fullmatch("[a-f0-9]{64}", value) for value in digests.values())
 
 
 def test_intervention_comparisons():

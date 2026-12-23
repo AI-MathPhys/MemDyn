@@ -1,6 +1,6 @@
 # Dataset Licenses, Sources & Attribution
 
-Raw third-party datasets are **not** bundled or redistributed inside this MIT-licensed repository. Every dataset used in the MemDyn paper is publicly available from its official upstream host and can be inspected, downloaded (with explicit `--accept-licenses`), and SHA-256 verified using:
+Third-party data remain subject to the terms below. The repository includes results and replay inputs. Fetch the raw datasets from their upstream hosts with `--accept-licenses`. The downloader checks the files in the [SHA-256 manifest](experiments/dataset_sha256.json). For Msn2 it checks that the data directory contains files.
 
 ```bash
 python -m experiments.fetch_data --list

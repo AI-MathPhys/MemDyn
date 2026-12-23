@@ -36,14 +36,14 @@ python -m experiments.run_suite --group verify
 python -m pytest -q
 ```
 
-- **Archive check.** Expect 26 design hashes, 19 source files from the [claim ledger](results/claim_ledger.json), and two Msn2 trajectory replays. The tests bound each replay error by `5e-6`. A design hash checks the recorded experimental settings. It cannot establish that every score is correct.
-- **Table 2.** [The reader](experiments/table2.py) selects the same model variants, endpoints and comparator keys as the manuscript. For example, the 207-sensor row gives 0.1309 and 0.1318. The grid row gives 0.0259 twice after rounding. Earlier internal names such as `memgrn` and `cl_memgrn` remain in the archives to preserve checksums.
-- **Numerics.** [The checks](experiments/verify_theory.py) exercise source isolation, steady-state gain, delayed peaks, feedback inversion, residual projection, pulse exchange and the AR(1) schedule bound. They write `output/qa/theory_verification.json`. Some function names use earlier theorem numbers. Use the statements and proofs in the final paper for numbering.
+- **Archive check.** Expect 13 design hashes, 19 source files from the [claim ledger](results/claim_ledger.json), and two Msn2 trajectory replays. The tests bound each replay error by `5e-6`. A design hash checks the recorded experimental settings. It cannot establish that every score is correct.
+- **Table 2.** [The reader](experiments/table2.py) selects the same model variants, endpoints and comparator keys as the manuscript. For example, the 207-sensor row gives 0.1309 and 0.1318. The grid row gives 0.0259 twice after rounding.
+- **Numerics.** [The checks](experiments/verify_theory.py) exercise source isolation, steady-state gain, delayed peaks, feedback inversion, residual projection, pulse exchange and the AR(1) schedule bound. They write `output/qa/theory_verification.json`.
 - **Retraining.** The main scripts write to `output/reruns/<experiment>/`. Repeating a script replaces that run's output. After fitting both matched suites and iPSC, use `python -m experiments.table2 --results output/reruns`. Compare metrics at the reported precision and inspect variability across seeds. JAX versions, hardware and parallelism can affect numerical results and timing.
 
 ## Experiment index
 
-Each script link opens the implementation. Use `python -m experiments.run_suite --script NAME.py` with its filename. For the older protocols, use `python -m experiments.run_appendix TASK`. Add `--dry-run` to either command to inspect the steps.
+Each script link opens the implementation. Use `python -m experiments.run_suite --script NAME.py` with its filename. For appendix tasks, use `python -m experiments.run_appendix TASK`. Add `--dry-run` to either command to inspect the steps.
 
 ### Main figures and tables
 
@@ -84,7 +84,7 @@ Each script link opens the implementation. Use `python -m experiments.run_suite 
 | --- | --- | --- | --- |
 | [S9](figures/Figure_S9.pdf), 22–23 | Hidden sources, residual correction, fibroblast washout | [Open-loop suite](experiments/run_fair_open_loop_suite.py), [run_nfkb_ortho.py](experiments/run_nfkb_ortho.py) | [Partial observation](results/fair_open_loop/scores.json), [NF-κB](results/nfkb_ortho/scores.json) |
 | 24 | Shared oscillator and delayed edges | `oscillator` | [Common driver](results/stage3/mixed_directed_memory/scores.json) |
-| [S10](figures/Figure_S10.pdf), 25–26 | Filter and total parameter counts, time per step and suite runtimes | [Open-loop suite](experiments/run_fair_open_loop_suite.py) and the timed scripts above | [Scaling](results/fair_open_loop/scores.json), key `scaling_s8_to_s512`. Table 26 reports original wall times. |
+| [S10](figures/Figure_S10.pdf), 25–26 | Filter and total parameter counts, time per step and suite runtimes | [Open-loop suite](experiments/run_fair_open_loop_suite.py) and the timed scripts above | [Scaling](results/fair_open_loop/scores.json), key `scaling_s8_to_s512`. Table 26 reports measured wall times. |
 | [S11](figures/Figure_S11.pdf) a–c | Feedback, pairwise regression and rank limits | [run_feedback_identifiability.py](experiments/run_feedback_identifiability.py), [run_expressivity_rank_boundary.py](experiments/run_expressivity_rank_boundary.py) | [Feedback](results/feedback_identifiability/scores.json), [rank](results/expressivity_rank_boundary/scores.json) |
 | Figure 2e, Appendix H.1 | Partner clamp and ambiguous channel assignments | [run_channel_disambiguation.py](experiments/run_channel_disambiguation.py) | [Pairing](results/channel_disambiguation/scores.json) |
 | S11d, 27, Appendix H.3–H.4 | Pulse exchange and five observation times | `swap`, `timing` | [Exchange](results/stage3/strength_swap_replication/scores.json), [chosen times](results/stage3/paired_time_certificate/selected_times.json), [test estimates](results/stage3/paired_time_certificate/test_scores.json) |
@@ -112,12 +112,12 @@ The default root is `data/raw/`. For a custom root use the fetcher's `--data-dir
 
 Use `python -m experiments.run_suite --list` to see groups. For example, `python -m experiments.run_suite --group core --dry-run` lists the two matched suites and portraits. The full open- and closed-loop suites took about 404 and 145 minutes respectively on the paper's 64-core CPU with 12–24 workers. A laptop can take considerably longer. Each matched suite runs multiple datasets together.
 
-The [appendix runner](experiments/run_appendix.py) creates a fresh directory under `output/appendix/`. The [original protocol scripts](experiments/appendix/) use their own design files, seeds and freeze checks. Inspect the steps with `python -m experiments.run_appendix timing --dry-run`. The timing task includes the swap fits, then searches schedules and evaluates them on fresh networks. The selected progression and local search tied. The reported 2.02 percentage point improvement compares that progression with evenly spaced samples across the full window.
+The [appendix runner](experiments/run_appendix.py) creates a fresh directory under `output/appendix/`. The [protocol scripts](experiments/appendix/) use their own design files, seeds and freeze checks. Inspect the steps with `python -m experiments.run_appendix timing --dry-run`. The timing task includes the swap fits, then searches schedules and evaluates them on fresh networks. The selected progression and local search tied. The reported 2.02 percentage point improvement compares that progression with evenly spaced samples across the full window.
 
-Run `python -m experiments.run_appendix single` to refit the original single-pulse models and score the held-out 30-minute pulse against the [reference](results/stage3/neural_rate_msn2_transfer/scores.json). The `yeast` task starts from the supplied [single-pulse weights and training arrays](results/stage3/neural_rate_msn2_transfer/) and [repeated-pulse drivers](results/stage3/msn2_repeated_pulses/). These inputs are deliberately frozen for the rate and reset experiments. The joint-training suite fits separate models. The `legacy` group contains earlier comparisons with different splits or panel sizes and can write to the original result paths. Use the matched suites above for the paper.
+Run `python -m experiments.run_appendix single` to refit the single-pulse models and score the held-out 30-minute pulse against the [reference](results/stage3/neural_rate_msn2_transfer/scores.json). The `yeast` task starts from the supplied [single-pulse weights and training arrays](results/stage3/neural_rate_msn2_transfer/) and [repeated-pulse drivers](results/stage3/msn2_repeated_pulses/). These inputs are deliberately frozen for the rate and reset experiments. The joint-training suite fits separate models.
 
-## Publication files and diagnostic plots
+## Publication files
 
 The [paper build](experiments/build_manuscript.py) runs pdfLaTeX three times in `output/paper/` and writes `main.pdf`. The bibliography and 27 tables are inline. The final figure PDFs are supplied as artwork. The overview preview renders the equation overlay from page 1.
 
-`python -m experiments.run_suite --group figures` regenerates eight earlier diagnostic plots and 19 table fragments under `output/`. Those layouts and labels predate the final paper. The six-panel [theory diagnostic](experiments/build_theory_validation_figure.py) also uses a different layout. For the exact panels used in the publication, use the [figure index](figures/README.md).
+The [figure index](figures/README.md) links each panel set to its page in the manuscript.

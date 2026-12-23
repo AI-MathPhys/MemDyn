@@ -110,60 +110,56 @@ def test_open_loop_pairwise_clamp_and_channel_residue_and_eckart_young() -> None
     assert eckart_young_rank_k_relative_floor(np.outer([1.0, 2.0], [3.0, -1.0]), 1) < 1e-14
 
 
-def test_archived_theory_validation_results_when_present() -> None:
+def test_archived_theory_validation_results() -> None:
     res_root = ROOT / "results"
 
     # Experiment A
     a_dir = res_root / "feedback_identifiability"
-    if (a_dir / "scores.json").exists():
-        a_dat = json.loads((a_dir / "scores.json").read_text(encoding="utf-8"))
-        assert a_dat["design_sha256"] in _sha256_variants(a_dir / "design_lock.json")
-        sw70 = a_dat["sweep_feedback_strength"]["0.70"]
-        assert sw70["feedback_regularized"]["ap"] > sw70["naive_equilibrium"]["ap"] + 0.25
-        sw_hi = a_dat["sweep_measurement_noise"]["0.050"]
-        assert sw_hi["feedback_regularized"]["rel_error"] < 0.5 * sw_hi["feedback_corrected"]["rel_error"]
-        pw0 = a_dat["sweep_pairwise_recovery"]["0.000"]
-        assert pw0["open_loop_clamp"]["ap"] > 0.999
-        assert pw0["feedback_finite_regularized"]["ap"] > 0.999
-        assert pw0["feedback_naive_double_ko"]["ap"] < 0.5
+    a_dat = json.loads((a_dir / "scores.json").read_text(encoding="utf-8"))
+    assert a_dat["design_sha256"] in _sha256_variants(a_dir / "design_lock.json")
+    sw70 = a_dat["sweep_feedback_strength"]["0.70"]
+    assert sw70["feedback_regularized"]["ap"] > sw70["naive_equilibrium"]["ap"] + 0.25
+    sw_hi = a_dat["sweep_measurement_noise"]["0.050"]
+    assert sw_hi["feedback_regularized"]["rel_error"] < 0.5 * sw_hi["feedback_corrected"]["rel_error"]
+    pw0 = a_dat["sweep_pairwise_recovery"]["0.000"]
+    assert pw0["open_loop_clamp"]["ap"] > 0.999
+    assert pw0["feedback_finite_regularized"]["ap"] > 0.999
+    assert pw0["feedback_naive_double_ko"]["ap"] < 0.5
 
     # Experiment B
     b_dir = res_root / "yeast_asymmetry_control"
-    if (b_dir / "scores.json").exists():
-        b_dat = json.loads((b_dir / "scores.json").read_text(encoding="utf-8"))
-        assert b_dat["design_sha256"] in _sha256_variants(b_dir / "design_lock.json")
-        assert b_dat["summary"]["max_complementarity_H_deviation"] < 1e-6
-        assert (
-            b_dat["summary"]["pooled_6_promoter_mse"]["std_memory"]
-            < b_dat["summary"]["pooled_6_promoter_mse"]["comp_memory_a0.8"]
-        )
+    b_dat = json.loads((b_dir / "scores.json").read_text(encoding="utf-8"))
+    assert b_dat["design_sha256"] in _sha256_variants(b_dir / "design_lock.json")
+    assert b_dat["summary"]["max_complementarity_H_deviation"] < 1e-6
+    assert (
+        b_dat["summary"]["pooled_6_promoter_mse"]["std_memory"]
+        < b_dat["summary"]["pooled_6_promoter_mse"]["comp_memory_a0.8"]
+    )
 
     # Experiment C
     c_dir = res_root / "channel_disambiguation"
-    if (c_dir / "scores.json").exists():
-        c_dat = json.loads((c_dir / "scores.json").read_text(encoding="utf-8"))
-        assert c_dat["design_sha256"] in _sha256_variants(c_dir / "design_lock.json")
-        assert c_dat["single_source_y_max_diff"] < 1e-11
-        assert abs(c_dat["noiseless_residue_recovery_a"]["q_partner_for_p1"] - 3.0) < 1e-5
-        assert abs(c_dat["noiseless_residue_recovery_b"]["q_partner_for_p1"] - 4.0) < 1e-5
-        assert c_dat["recovery_grid"]["160"]["0.0050"]["empirical_bayes_acc"] > 0.85
+    c_dat = json.loads((c_dir / "scores.json").read_text(encoding="utf-8"))
+    assert c_dat["design_sha256"] in _sha256_variants(c_dir / "design_lock.json")
+    assert c_dat["single_source_y_max_diff"] < 1e-11
+    assert abs(c_dat["noiseless_residue_recovery_a"]["q_partner_for_p1"] - 3.0) < 1e-5
+    assert abs(c_dat["noiseless_residue_recovery_b"]["q_partner_for_p1"] - 4.0) < 1e-5
+    assert c_dat["recovery_grid"]["160"]["0.0050"]["empirical_bayes_acc"] > 0.85
 
     # Experiment D
     d_dir = res_root / "expressivity_rank_boundary"
-    if (d_dir / "scores.json").exists():
-        d_dat = json.loads((d_dir / "scores.json").read_text(encoding="utf-8"))
-        assert d_dat["design_sha256"] in _sha256_variants(d_dir / "design_lock.json")
-        r2 = d_dat["by_true_rank"]["2"]
-        ey1_r2 = r2["eckart_young_rank1_floor"]
-        assert r2["models"]["memdyn_R12_Q1"]["rel_frob_err_mean"] + 1e-4 >= ey1_r2
-        assert r2["models"]["memdyn_R12_Q1"]["max_sigma2_over_sigma1"] < 1e-4
-        assert r2["models"]["memdyn_gen_R6_Q2"]["rel_frob_err_mean"] < 0.3 * ey1_r2
+    d_dat = json.loads((d_dir / "scores.json").read_text(encoding="utf-8"))
+    assert d_dat["design_sha256"] in _sha256_variants(d_dir / "design_lock.json")
+    r2 = d_dat["by_true_rank"]["2"]
+    ey1_r2 = r2["eckart_young_rank1_floor"]
+    assert r2["models"]["memdyn_R12_Q1"]["rel_frob_err_mean"] + 1e-4 >= ey1_r2
+    assert r2["models"]["memdyn_R12_Q1"]["max_sigma2_over_sigma1"] < 1e-4
+    assert r2["models"]["memdyn_gen_R6_Q2"]["rel_frob_err_mean"] < 0.3 * ey1_r2
 
-        r4 = d_dat["by_true_rank"]["4"]
-        ey1_r4 = r4["eckart_young_rank1_floor"]
-        ey2_r4 = r4["eckart_young_rank2_floor"]
-        assert r4["models"]["memdyn_R12_Q1"]["rel_frob_err_mean"] + 1e-4 >= ey1_r4
-        assert r4["models"]["memdyn_R12_Q1"]["max_sigma2_over_sigma1"] < 1e-4
-        assert r4["models"]["memdyn_gen_R6_Q2"]["rel_frob_err_mean"] + 1e-4 >= ey2_r4
-        assert r4["models"]["memdyn_gen_R6_Q4"]["rel_frob_err_mean"] < ey2_r4
-        assert r4["models"]["memdyn_gen_R6_Q4"]["best_numerical_rank"] == 4
+    r4 = d_dat["by_true_rank"]["4"]
+    ey1_r4 = r4["eckart_young_rank1_floor"]
+    ey2_r4 = r4["eckart_young_rank2_floor"]
+    assert r4["models"]["memdyn_R12_Q1"]["rel_frob_err_mean"] + 1e-4 >= ey1_r4
+    assert r4["models"]["memdyn_R12_Q1"]["max_sigma2_over_sigma1"] < 1e-4
+    assert r4["models"]["memdyn_gen_R6_Q2"]["rel_frob_err_mean"] + 1e-4 >= ey2_r4
+    assert r4["models"]["memdyn_gen_R6_Q4"]["rel_frob_err_mean"] < ey2_r4
+    assert r4["models"]["memdyn_gen_R6_Q4"]["best_numerical_rank"] == 4

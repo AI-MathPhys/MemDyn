@@ -1,7 +1,7 @@
 """Estimators and structural diagnostics for MemDyn's identifiability and expressivity theory.
 
-Implements the theoretical formulas from Theorem 1(ii), Proposition 2 (half-time asymmetry),
-Proposition 3 (channel disambiguation), and Proposition 4 (rank-one pairwise expressivity):
+Implements the theoretical formulas from Theorem 1(ii–iii), Proposition 2 (half-time asymmetry),
+Proposition 4 (channel disambiguation), and Proposition 1 (rank-one pairwise expressivity):
 
 1. Feedback-corrected interaction recovery: K = U (P U - C)^{-1}, regularized ridge variant,
    finite-knockout exact equilibrium regression Delta Y = [(W^tot)^T  G] Z, and
@@ -24,7 +24,7 @@ def feedback_invert_slopes(
     basal_regulators: np.ndarray,
     ridge: float = 0.0,
 ) -> np.ndarray:
-    """Recover pre-feedback slope matrix K = U (P U - C)^{-1} (Theorem 1(ii), Eq. 7).
+    """Recover pre-feedback slope matrix K = U (P U - C)^{-1} (Theorem 1(iii)).
 
     Args:
         u_slopes: Signed equilibrium knockdown slope matrix U of shape (N, S), where
@@ -165,7 +165,7 @@ def open_loop_pairwise_clamp_estimator(
     b_val: float,
     decay: np.ndarray,
 ) -> np.ndarray:
-    """Recover Gamma_{ikj} from four-condition open-loop clamps (Theorem 1(ii), Eq. 4)."""
+    """Recover Gamma_{ikj} from four-condition open-loop clamps (Theorem 1(ii))."""
     return (np.asarray(decay, dtype=np.float64) / (a_val * b_val)) * (
         np.asarray(y_ab, dtype=np.float64)
         - np.asarray(y_a0, dtype=np.float64)
@@ -228,7 +228,7 @@ def partner_pole_from_mean_residue(
     mean_residue_rho: float,
     n_channels: int = 2,
 ) -> float:
-    """Exact channel-partner recovery q = R * rho * p / (R * rho - p) (Appendix A.9)."""
+    """Exact channel-partner recovery q = R * rho * p / (R * rho - p) (Appendix A.10)."""
     denom = float(n_channels) * float(mean_residue_rho) - float(pole_p)
     if abs(denom) < 1e-12:
         return float("inf")

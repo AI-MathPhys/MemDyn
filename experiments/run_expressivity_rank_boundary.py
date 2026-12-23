@@ -1,6 +1,6 @@
-"""Experiment D: Testing the Rank-One Pairwise Expressivity Boundary (Proposition 4).
+"""Experiment D: Testing the Rank-One Pairwise Expressivity Boundary (Proposition 1).
 
-Directly tests the falsifiable expressivity prediction of Proposition 4 and Appendix A.10:
+Directly tests the falsifiable expressivity prediction of Proposition 1 and Appendix A.6:
 for any fixed pair of sources (i, k) and target j, the matrix of mixed production differences
     M_{m, n} = f_j(u_m, v_n) - f_j(u_m, 0) - f_j(0, v_n) + f_j(0, 0),  f_j = dy_j/dt + delta_j y_j
 produced by Standard MemDyn (single pairwise summary h_bar_i * h_bar_k) has rank at most 1

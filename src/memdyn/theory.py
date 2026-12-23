@@ -38,7 +38,7 @@ class CrossTalkAuditResult:
 
 @dataclass(frozen=True, kw_only=True)
 class GeneralSCovarianceAuditResult:
-    """Verification of Theorem 1(a): S-regulator correlated covariance & sample-complexity separation."""
+    """Verification of S-regulator correlated covariance & sample-complexity separation."""
 
     n_sources: int
     k_active: int
@@ -60,7 +60,7 @@ class GeneralSCovarianceAuditResult:
 
 @dataclass(frozen=True, kw_only=True)
 class ClosedLoopIdentifiabilityAuditResult:
-    """Verification of Theorem 1(b): closed-loop absorbing ball, graph identifiability, & coupled gauge."""
+    """Verification of closed-loop absorbing ball, graph identifiability, & coupled gauge."""
 
     n_nodes: int
     max_filter_abs: float
@@ -98,7 +98,7 @@ class ClosedLoopIdentifiabilityAuditResult:
 
 @dataclass(frozen=True, kw_only=True)
 class IsoExpressionAuditResult:
-    """Analytical vs. numerical verification of Proposition 1(i) (non-Markovian separation)."""
+    """Analytical vs. numerical verification of Proposition 3 (non-Markovian separation)."""
 
     washout_value_diff: float
     memory_state_diff_at_washout: float
@@ -115,7 +115,7 @@ class IsoExpressionAuditResult:
 
 @dataclass(frozen=True, kw_only=True)
 class OrthogonalCofactorAuditResult:
-    """Verification of Proposition 1(iii): orthogonal cofactor attribution invariance."""
+    """Verification of Proposition 5: orthogonal cofactor attribution invariance."""
 
     orthogonality_max_inner_product: float
     observed_weight_invariance_error: float
@@ -131,7 +131,7 @@ class OrthogonalCofactorAuditResult:
 
 @dataclass(frozen=True, kw_only=True)
 class UnitDCGainAndSecondOrderAuditResult:
-    """Verification of Theorem 1(iii): MemDyn vs. Source-Local LTC separation.
+    """Verification of MemDyn vs. Source-Local LTC separation.
 
     Audits two exact structural separations between MemDyn's unit-DC-gain two-stage
     convex relaxation and a first-order Source-Local LTC cell:
@@ -186,7 +186,7 @@ class UnitDCGainAndSecondOrderAuditResult:
 
 @dataclass(frozen=True, kw_only=True)
 class OrthoOODGeneralizationAuditResult:
-    """Verification of upgraded Proposition 1(iii): MemDyn-Ortho OOD risk & counterfactual invariance.
+    """Verification of Proposition 5: MemDyn-Ortho OOD risk & counterfactual invariance.
 
     Audits exact OOD excess risk decomposition when observed regulators O and unmeasured
     cofactors U shift covariance from Sigma_OU^tr to Sigma_OU^te:
@@ -215,7 +215,7 @@ class OrthoOODGeneralizationAuditResult:
 
 @dataclass(frozen=True, kw_only=True)
 class SelectiveSSMCrossTalkAuditResult:
-    """Verification of Theorem 1(i) Corollary: Mamba/S6 diagonal SSM Delta(a)-gate cross-talk.
+    """Verification of Mamba/S6 diagonal SSM Delta(a)-gate cross-talk.
 
     Even when state transition matrix A = -diag(alpha) is strictly diagonal, an input-selective
     timescale gate Delta_m(a) = softplus(w_m^T a + b_m) mixes correlated upstream regulators,
@@ -286,7 +286,7 @@ def verify_coupled_crosstalk_theorem(
     delayed_weight: float = 1.2,
     decay: float = 0.5,
 ) -> CrossTalkAuditResult:
-    """Verify 2-TF collinear special case of Theorem 1(a)."""
+    """Verify 2-TF collinear covariance case."""
     w1_cpl, w2_cpl = minimum_norm_collinear_gate_weights(w_star, rho, eta_var=0.0)
     w1_loc, w2_loc = float(w_star), 0.0
 
@@ -352,7 +352,7 @@ def verify_general_s_covariance_crosstalk_theorem(
     rho_module: float = 0.92,
     l2_penalty: float = 0.08,
 ) -> GeneralSCovarianceAuditResult:
-    """Verify Theorem 1(a): single-parent (k=1) linearized gate cross-talk & sparse readout risk.
+    """Verify single-parent (k=1) linearized gate cross-talk & sparse readout risk.
 
     Separates:
       1. Rate-gate cross-talk (linearized quadratic surrogate with k=1 single-parent ground truth
@@ -507,7 +507,7 @@ def verify_general_s_covariance_crosstalk_theorem(
 def verify_closed_loop_stability_and_identifiability_theorem(
     n_nodes: int = 5,
 ) -> ClosedLoopIdentifiabilityAuditResult:
-    """Verify Theorem 1(b): closed-loop absorbing ball, graph identifiability, & GL(M) gauge."""
+    """Verify closed-loop absorbing ball, graph identifiability, & GL(M) gauge."""
     rng = np.random.default_rng(7711)
     cfg = MemDynConfig(
         n_sources=n_nodes,
@@ -664,7 +664,7 @@ def verify_closed_loop_stability_and_identifiability_theorem(
         rec_direct[i_src, i_src] = 0.0
 
         # Under sustained clamp do(g = clamp_g), z_{ir}(t), h_{ir}(t) -> a_i = 0.5 exponentially
-        # by Proposition 1(ii), so rec_relaxation_j * y_j(infty) / 0.5 -> D_{ij} + sum_r B_{irj}!
+        # by the steady-state gain in Appendix A.3, so rec_relaxation_j * y_j(infty) / 0.5 -> D_{ij} + sum_r B_{irj}!
         def _clamp_rhs(_t: float, s: np.ndarray) -> np.ndarray:
             z_s = s[:n_zh].reshape(n_nodes, 2)
             h_s = s[n_zh : 2 * n_zh].reshape(n_nodes, 2)
@@ -687,7 +687,7 @@ def verify_closed_loop_stability_and_identifiability_theorem(
         rec_total[i_src] = (rec_relaxation * y_inf) / 0.5
         rec_total[i_src, i_src] = 0.0
 
-        # Also verify Theorem 1(ii) with nonzero diagonal self-memory b_self_{ir} != 0:
+        # Also verify Theorem 1(i) with nonzero diagonal self-memory b_self_{ir} != 0:
         # Since a_{k!=i} == 0 => h_{k!=i, r} == 0 by source isolation, off-diagonal recovery
         # of D_{ij} and W^tot_{ij} (j != i) is strictly invariant to diagonal self-memory!
         self_mem_w = np.array([[0.45, -0.25], [0.35, 0.20], [-0.30, 0.40], [0.50, -0.15], [0.25, 0.30]])
@@ -738,7 +738,7 @@ def state_only_iso_expression_lower_bound(
     lipschitz_const: float = 0.0,
     matched_washout_state: bool = True,
 ) -> float:
-    """Compute Proposition 1(i) post-washout L2 error lower bound for state-only ODEs."""
+    """Compute Proposition 3 post-washout L2 error lower bound for state-only ODEs."""
     if matched_washout_state:
         return 0.5 * post_washout_separation_l2
     denom = 2.0 * np.sqrt(horizon_tau) * (1.0 + np.exp(lipschitz_const * horizon_tau))
@@ -746,7 +746,7 @@ def state_only_iso_expression_lower_bound(
 
 
 def verify_iso_expression_proposition() -> IsoExpressionAuditResult:
-    """Construct exact iso-expression pulse pair and verify Proposition 1(i) vs. PerturbODE."""
+    """Construct exact iso-expression pulse pair and verify Proposition 3 vs. PerturbODE."""
     t_wash = 1.0
     t_end = 5.0
     decay = 0.6
@@ -825,7 +825,7 @@ def verify_iso_expression_proposition() -> IsoExpressionAuditResult:
 
 
 def verify_orthogonal_cofactor_invariance_proposition() -> OrthogonalCofactorAuditResult:
-    """Verify Proposition 1(iii): orthogonal cofactor readout preserves observed TF attribution."""
+    """Verify Proposition 5: orthogonal cofactor readout preserves observed TF attribution."""
     rng = np.random.default_rng(314159)
     n_samples, p_obs, k_lat, n_genes = 160, 4, 3, 12
 
@@ -881,7 +881,7 @@ def verify_orthogonal_cofactor_invariance_proposition() -> OrthogonalCofactorAud
 
 
 def verify_unit_dc_gain_and_second_order_vs_local_ltc() -> UnitDCGainAndSecondOrderAuditResult:
-    """Verify Theorem 1(iii): unit-DC-gain identifiability & 2nd-order delay vs. Source-Local LTC."""
+    """Verify unit-DC-gain identifiability & 2nd-order delay vs. Source-Local LTC."""
     # -------------------------------------------------------------------------
     # Part (a): Kinetic-readout scale & saturation entanglement in state-dependent
     # Source-Local LTC (with simultaneous gate rescaling f_ir(./c, a_i))
@@ -1035,7 +1035,7 @@ def verify_unit_dc_gain_and_second_order_vs_local_ltc() -> UnitDCGainAndSecondOr
 
 
 def verify_ortho_ood_generalization_theorem() -> OrthoOODGeneralizationAuditResult:
-    """Verify Proposition 1(iii) under oracle exogenous test-time cofactors and matched ridge.
+    """Verify Proposition 5 under oracle exogenous test-time cofactors and matched ridge.
 
     Audits two exact algebraic identities under matched regularization (reg_o = reg_u = 10.0):
       (1) Block decoupling: solving the joint orthogonalized system [Phi_O, U_perp] recovers
@@ -1147,7 +1147,7 @@ def verify_ortho_ood_generalization_theorem() -> OrthoOODGeneralizationAuditResu
 def verify_selective_ssm_crosstalk_corollary(
     w_star: float = 2.4, rho: float = 0.85, l2_penalty: float = 1e-4
 ) -> SelectiveSSMCrossTalkAuditResult:
-    """Verify Corollary to Theorem 1(i): Mamba/S6 diagonal SSM Delta(a) gate suffers cross-talk.
+    """Verify Mamba/S6 diagonal SSM Delta(a) gate suffers cross-talk.
 
     Even with diagonal state matrix A = -diag(alpha), the coupled timescale gate
     Delta_1(a) = softplus(w_1 a_1 + w_2 a_2 + b_dt) fits minimum-norm collinear weights

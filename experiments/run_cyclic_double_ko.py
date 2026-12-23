@@ -1,6 +1,6 @@
 """Closed-Loop Cyclic Feedback & Zero-Shot Combinatorial Double-Knockout Benchmark.
 
-Directly stress-tests Theorem 1(ii) on fresh out-of-class 12-gene cyclic gene regulatory
+Directly stress-tests Theorem 1(iii) on fresh out-of-class 12-gene cyclic gene regulatory
 networks containing genuine feedback motifs (3-gene repressilators, mutual repression toggles,
 incoherent feed-forward loops, saturable chromatin buffering, and cooperative dual-TF enhancers).
 

@@ -430,7 +430,7 @@ def compute_exact_contributions(
     config: MemGRNConfig,
     y0: np.ndarray | None = None,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """Compute Proposition 1 source-specific integrated contributions C_{ij}(t).
+    """Compute source-specific integrated contributions C_{ij}(t).
 
     Integrates each source's linear contribution ODE dC_{ij}/dt = p_{ij}(t) - delta_j C_{ij}
     alongside the joint trajectory so that y_j(t) = exp(-delta_j t) y_j(0) + sum_i C_{ij}(t).

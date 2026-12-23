@@ -6,7 +6,7 @@ List all registered paper experiments and groups::
 
     python -m experiments.run_suite --list
 
-Verify all 26 SHA-256 design locks, 19 claim-ledger files & live ODE replays::
+Verify all 13 SHA-256 design locks, 19 claim-ledger files & live ODE replays::
 
     python -m experiments.run_suite --group reproduce
 
@@ -14,9 +14,9 @@ Run deterministic numerical verification of memory, feedback, attribution and sc
 
     python -m experiments.run_suite --group verify
 
-Rebuild 19 diagnostic table fragments and diagnostic figures into ``output/``::
+Compile the manuscript with its numbered figures and inline tables::
 
-    python -m experiments.run_suite --group figures
+    python -m experiments.run_suite --group paper
 
 Run an individual script::
 
@@ -35,13 +35,10 @@ REPO_ROOT = EXP_ROOT.parent
 
 GROUPS: dict[str, list[tuple[str, str]]] = {
     "reproduce": [
-        ("reproduce_all.py", "Verify 26 SHA-256 design locks, 19 claim-ledger files & live Msn2 RK4 replays"),
+        ("reproduce_all.py", "Verify 13 SHA-256 design locks, 19 claim-ledger files & live Msn2 RK4 replays"),
     ],
     "verify": [
         ("verify_theory.py", "Numerical checks of memory, feedback, attribution and schedule identities"),
-    ],
-    "figures": [
-        ("build_paper_assets.py", "Rebuild 19 diagnostic table fragments (output/tables/) and diagnostic panels (output/figures/)"),
     ],
     "paper": [
         ("build_manuscript.py", "Compile the paper with the supplied publication figures (requires pdflatex)"),
@@ -61,7 +58,6 @@ GROUPS: dict[str, list[tuple[str, str]]] = {
         ("run_yeast_asymmetry_control.py", "Proposition 2: complementarity-constrained adaptive MemDyn control on yeast Msn2"),
         ("run_channel_disambiguation.py", "Fig. 2e and Appendix H.1: resolving ambiguous channel decompositions via a second source"),
         ("run_expressivity_rank_boundary.py", "Fig. S11c and Appendix C.5: rank-one pairwise expressivity boundary vs. multi-summary readout"),
-        ("build_theory_validation_figure.py", "Build six-panel diagnostic overview (PDF/SVG/PNG)"),
     ],
     "biology": [
         ("run_hipsc_closed_loop.py", "Longitudinal human iPSC CRISPR Perturb-seq (GSE213069, 23 TFs x 103 genes + ChIP-Atlas)"),
@@ -69,28 +65,13 @@ GROUPS: dict[str, list[tuple[str, str]]] = {
         ("run_macrophage_multitf.py", "Mouse macrophage 4-TF 14-stimulus RNA-seq (477 GRS genes)"),
         ("run_nfkb_ortho.py", "MemDyn-Ortho unmeasured cofactor benchmark on 177-gene fibroblast washout"),
     ],
-    "legacy": [
-        ("legacy/run_beijing_air_quality.py", "Standalone UCI Beijing Air Quality LOSO benchmark"),
-        ("legacy/run_metr_la_traffic.py", "Standalone METR-LA S=64 corridor benchmark"),
-        ("legacy/run_powergrid_n2.py", "Standalone IEEE 39-Bus N-1 -> N-2 benchmark"),
-        ("legacy/run_financial_contagion.py", "Standalone Binance 16-asset contagion benchmark"),
-        ("legacy/run_reddit_temporal.py", "Standalone SNAP Reddit S=24 benchmark"),
-        ("legacy/run_cd4t_closed_loop.py", "Standalone human CD4+ T-cell GSE314342 benchmark"),
-        ("legacy/run_emt_withdrawal_forecast.py", "Standalone human EMT GSE147405 withdrawal benchmark"),
-        ("legacy/run_emt_withdrawal_closed_loop.py", "Standalone human EMT closed-loop perturbation script"),
-        ("legacy/run_multitf_factorial.py", "Standalone 24-world multi-source factorial script"),
-        ("legacy/run_partial_obs_ortho.py", "Standalone 6-of-8 PO & LTC separation script"),
-        ("legacy/run_interpretability_and_scaling.py", "Standalone yeast rate portrait & S=8..512 scaling script"),
-        ("legacy/run_open_loop_upgrades.py", "Standalone v1 open-loop discrete & ortho upgrades script"),
-        ("legacy/run_self_memory_and_discrete_closed_loop.py", "Standalone v1 self-memory & discrete closed-loop script"),
-    ],
 }
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog="python -m experiments.run_suite",
-        description="Run MemDyn verification, figure/table generation, or benchmark suites.",
+        description="Run MemDyn verification, manuscript compilation, or benchmark suites.",
     )
     parser.add_argument("--list", action="store_true", help="List all experiment groups and scripts.")
     parser.add_argument("--group", choices=list(GROUPS), help="Run every script in a group sequentially.")

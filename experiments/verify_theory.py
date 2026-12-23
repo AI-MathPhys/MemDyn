@@ -35,7 +35,7 @@ from memdyn.theory import (
 
 
 def verify_all_theory(output_json: Path | None = None) -> dict:
-    """Run deterministic numerical audits of Theorems 1-2, Proposition 1, and schedule bounds."""
+    """Check identification, memory dynamics, attribution and schedule bounds."""
     # 1. Theorem 2: 25 (r, theta) pairs against adaptive Gauss-Kronrod quadrature
     swap_cases = []
     for r_val in (0.05, 0.25, 0.75, 1.5, 3.0):
@@ -79,7 +79,7 @@ def verify_all_theory(output_json: Path | None = None) -> dict:
     if inversion_err >= 1e-14:
         raise AssertionError(f"Swap inversion error too large: {inversion_err}")
 
-    # 3. Proposition 1(ii): Bounded asymmetric filters, additive accounting, and DOP853 match
+    # 3. Bounded asymmetric filters, additive accounting, and DOP853 match
     cfg = MemGRNConfig(
         n_sources=2,
         n_targets=1,
@@ -217,7 +217,7 @@ def verify_all_theory(output_json: Path | None = None) -> dict:
     if sched_res.exhaustive_optimum > sched_res.dual_upper_bound + 1e-9:
         raise AssertionError("Minimax dual upper bound violated exhaustive optimum")
 
-    # 6. Theorem 1(a): 2-TF collinear and general S-regulator correlated covariance separation
+    # 6. 2-TF collinear and general S-regulator correlated covariance separation
     ct_res = verify_coupled_crosstalk_theorem(w_star=2.4, rho=0.85)
     if ct_res.coupled_ko_trajectory_l2_error <= 0.01:
         raise AssertionError("Expected strictly positive coupled cross-talk error")
@@ -238,7 +238,7 @@ def verify_all_theory(output_json: Path | None = None) -> dict:
     if gen_s.finite_sample_coupled_risk_s24 <= 3.0 * gen_s.finite_sample_local_l1_risk_s24:
         raise AssertionError("Expected S=24 sparse local risk << coupled dense risk")
 
-    # 7. Theorem 1(b): Closed-loop absorbing ball, graph identifiability, & GL(M) gauge
+    # 7. Closed-loop absorbing ball, graph identifiability, & GL(M) gauge
     cl_res = verify_closed_loop_stability_and_identifiability_theorem(n_nodes=5)
     if not cl_res.within_absorbing_ball or cl_res.max_filter_abs > 1.0 + 1e-9:
         raise AssertionError("Closed-loop MemGRN violated compact absorbing ball")
@@ -254,7 +254,7 @@ def verify_all_theory(output_json: Path | None = None) -> dict:
     ):
         raise AssertionError("Closed-loop MemDyn graph weight identifiability failed")
 
-    # 8. Proposition 1(i) & 1(iii): Iso-expression lower bound & orthogonal cofactor invariance
+    # 8. Propositions 3 and 5: Iso-expression lower bound & orthogonal cofactor invariance
     iso_res = verify_iso_expression_proposition()
     if iso_res.washout_value_diff >= 1e-11:
         raise AssertionError(f"Iso-expression washout mismatch: {iso_res.washout_value_diff}")
@@ -269,7 +269,7 @@ def verify_all_theory(output_json: Path | None = None) -> dict:
     if ortho_res.mse_memdyn_ortho >= 0.2 * ortho_res.mse_observed_only:
         raise AssertionError("Expected substantial residual MSE drop from orthogonal cofactor")
 
-    # 9. Theorem 1(iii): Unit-DC-gain identifiability & 2nd-order delay separation vs. Source-Local LTC
+    # 9. Appendix A.3: Unit-DC-gain identifiability & 2nd-order delay separation vs. Source-Local LTC
     ltc_sep = verify_unit_dc_gain_and_second_order_vs_local_ltc()
     if ltc_sep.ltc_scale_gauge_trajectory_max_diff >= 1e-12:
         raise AssertionError("Source-Local LTC scale gauge equivalence failed")
@@ -290,7 +290,7 @@ def verify_all_theory(output_json: Path | None = None) -> dict:
     ):
         raise AssertionError("Expected strict 2nd-order post-shutoff peak separation")
 
-    # 10. Upgraded Proposition 1(iii) OOD generalization + Mamba/S6 Delta(a) cross-talk corollary
+    # 10. Out-of-distribution risk and Mamba/S6 gate cross-talk
     ortho_ood = verify_ortho_ood_generalization_theorem()
     if ortho_ood.ood_counterfactual_drift_ortho >= 1e-13:
         raise AssertionError("MemDyn-Ortho violated zero OOD counterfactual drift")

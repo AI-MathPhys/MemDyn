@@ -1,6 +1,6 @@
 """Experiment C: Experimentally Resolving Non-Identifiable Channel Decompositions.
 
-Directly validates Proposition 3 and Appendix A.9 using the explicit ambiguous system:
+Directly validates Proposition 4 and Appendix A.10 using the explicit ambiguous system:
     System A: (2/3) T_{1,3}(s) + (1/4) T_{2,4}(s)
     System B: (3/4) T_{1,4}(s) + (1/6) T_{2,3}(s)
 
@@ -139,7 +139,7 @@ def _recover_partner_via_residues(
 
     For T_bar(s) = sum_m rho_m / (s + lambda_m), the unit step response is
         h_bar(t) = 1 - sum_m (rho_m / lambda_m) * exp(-lambda_m t).
-    Hence rho_m = lambda_m * c_m, and Appendix A.9 Eq. (1133) yields q = 2 * rho_1 * p_1 / (2 * rho_1 - p_1).
+    Hence rho_m = lambda_m * c_m, and Appendix A.10 yields q = 2 * rho_1 * p_1 / (2 * rho_1 - p_1).
     """
     # Design matrix for 1 - h_bar(t) = sum_m (rho_m / lambda_m) exp(-lambda_m t)
     poles = np.asarray(known_poles, dtype=np.float64)

@@ -2,9 +2,9 @@
 
 Raw third-party datasets are NOT bundled or redistributed in this MIT-licensed
 repository; each remains governed by its upstream license (see ``DATA_LICENSES.md``).
-Every downloadable file is fetched directly from its official upstream host with atomic
-``.partial`` staging, retry backoff, and SHA-256 verification against the pinned digests
-in ``results/*/design_lock.json``.
+Downloads use atomic ``.partial`` staging and retry backoff. The ``--verify-only`` option
+checks the files listed in ``dataset_sha256.json`` against their SHA-256 digests.
+For Msn2 it checks for a nonempty data directory.
 
 Examples
 --------
@@ -50,7 +50,7 @@ import zipfile
 REPO_ROOT = Path(__file__).resolve().parents[1]
 RESULTS_DIR = REPO_ROOT / "results"
 DEFAULT_DATA_DIR = REPO_ROOT / "data" / "raw"
-USER_AGENT = "memdyn-data-fetch/1.0 (+https://github.com/AI-MathPhys/MemDyn)"
+USER_AGENT = "memdyn-data-fetch (+https://github.com/AI-MathPhys/MemDyn)"
 
 BINANCE_SYMBOLS: tuple[str, ...] = (
     "BTCUSDT", "ETHUSDT", "SOLUSDT", "BNBUSDT",
@@ -75,7 +75,6 @@ class DatasetSpec:
     permissive: bool
     approx_size: str
     default_auto: bool  # False for 16 GB GSE314342 so --all-auto stays fast (<1.2 GB)
-    design_lock: str
     citation: str
     notes: str
 
@@ -85,14 +84,13 @@ DATASETS: dict[str, DatasetSpec] = {
         key="beijing_aq",
         domain="Atmosphere",
         title="UCI Beijing Multi-Site Air Quality (12 stations, 2013–2017)",
-        paper_usage="Table 1, Fig. 2g, Fig. S3a, Fig. S6a — 420,768 station-h, 4-fold LOSO shift & 6-driver PO",
+        paper_usage="Fig. S3, Table 9 - Beijing air quality",
         source_host="UCI ML Repository",
         doi_or_url="https://doi.org/10.24432/C5RK5G",
         dataset_license="CC BY 4.0",
         permissive=True,
         approx_size="~53 MB (7.5 MB ZIP)",
         default_auto=True,
-        design_lock="beijing_air_quality/design_lock.json",
         citation="Chen (2017) UCI PRSA Data (DOI 10.24432/C5RK5G); Zhang et al. (2017) Proc. R. Soc. A 473:20170457",
         notes="Extracts PRSA_Data_20130301-20170228/*.csv alongside beijing_aq.zip.",
     ),
@@ -100,14 +98,13 @@ DATASETS: dict[str, DatasetSpec] = {
         key="metr_la",
         domain="Transportation",
         title="METR-LA Highway Loop Detectors (207 sensors + directed road graph)",
-        paper_usage="Table 1, Fig. 2d/g, Fig. S3b — 7.09M 5-min readings, autonomous 1-h rollout & road graph AP",
+        paper_usage="Fig. S3, Tables 10-11 - 207-sensor traffic forecast",
         source_host="GitHub (DCRNN) + Hugging Face Hub (witgaw/METR-LA)",
         doi_or_url="https://huggingface.co/datasets/witgaw/METR-LA",
         dataset_license="MIT (DCRNN adj_mx.pkl & witgaw/METR-LA parquet, DOI 10.57967/hf/6886)",
         permissive=True,
         approx_size="~254 MB",
         default_auto=True,
-        design_lock="metr_la_traffic/design_lock.json",
         citation="Li et al. (2018) Diffusion Convolutional Recurrent Neural Network, ICLR 2018",
         notes="Fetches adj_mx.pkl from liyaguang/DCRNN and official train/val/test.parquet splits.",
     ),
@@ -115,14 +112,13 @@ DATASETS: dict[str, DatasetSpec] = {
         key="financial_defi",
         domain="Finance",
         title="Binance Vision 16-Asset 5-Minute Spot Klines (May–Aug 2024)",
-        paper_usage="Table 1, Fig. 2g, Fig. S6b — 566,784 5-min bars, Aug flash-crash & 14-altcoin PO",
+        paper_usage="Fig. S3, Table 9 - financial transfer",
         source_host="Binance Vision Public Data",
         doi_or_url="https://data.binance.vision/",
         dataset_license="Public historical market data (Binance Vision terms; research use, non-advisory)",
         permissive=False,
         approx_size="~32 MB (64 monthly ZIPs)",
         default_auto=True,
-        design_lock="financial_contagion/design_lock.json",
         citation="Binance Vision Public Historical Market Data (https://data.binance.vision/, 2024)",
         notes="Downloads 16 USDT pairs x 4 months (2024-05..2024-08) into financial_defi/binance_5m/.",
     ),
@@ -130,14 +126,13 @@ DATASETS: dict[str, DatasetSpec] = {
         key="reddit_temporal",
         domain="Social networks",
         title="SNAP Reddit Title Hyperlink Network (2014–2017)",
-        paper_usage="Table 1, Table A12 — 571,927 directed links, strictly non-overlapping 24-day test windows",
+        paper_usage="Fig. S3, Tables 10-11 - non-overlapping Reddit windows",
         source_host="Stanford SNAP",
         doi_or_url="https://snap.stanford.edu/data/soc-RedditHyperlinks.html",
         dataset_license="Public academic dataset (SNAP terms; anonymized community-level hyperlinks)",
         permissive=False,
         approx_size="~353 MB",
         default_auto=True,
-        design_lock="reddit_temporal/design_lock.json",
         citation="Kumar et al. (2018) Community Interaction and Conflict on the Web, WWW 2018",
         notes="Community-level aggregation only; no user-level profiling.",
     ),
@@ -145,14 +140,13 @@ DATASETS: dict[str, DatasetSpec] = {
         key="msn2",
         domain="Biology (Microscopy)",
         title="Yeast Msn2 Live-Cell Single-Cell Promoter Microscopy (7 promoters)",
-        paper_usage="Table 1, Fig. 2f/g, Fig. S5 — 16 single pulses -> 10 unseen pulse trains & chromatin washout",
+        paper_usage="Figs. S6-S8, Tables 16-21 - yeast pulse trains and promoter kinetics",
         source_host="GitHub (via memdyn.datasets)",
         doi_or_url="https://doi.org/10.15252/msb.20209821",
         dataset_license="CC BY-NC-SA 3.0 (2013 data) / CC BY 4.0 (2021 paper; no repo LICENSE)",
         permissive=False,
         approx_size="~79 MB",
         default_auto=True,
-        design_lock="msn2_joint_and_cross_readout/design_lock.json",
         citation="Hansen & O'Shea (2013) Mol. Syst. Biol. 9:704; Hansen & Zechner (2021) Mol. Syst. Biol. (DOI 10.15252/msb.20209821)",
         notes="Auto-fetched on demand by memdyn.datasets.",
     ),
@@ -160,14 +154,13 @@ DATASETS: dict[str, DatasetSpec] = {
         key="macrophage",
         domain="Biology (Signaling)",
         title="Mouse Macrophage 4-TF 14-Stimulus Time-Course RNA-seq (477 GRS genes)",
-        paper_usage="Fig. S7a, Table A1 — causal TF AUROC & top-1 regulator attribution",
+        paper_usage="Fig. S5, Table 15 - regulator attribution",
         source_host="GitHub (via memdyn.datasets)",
         doi_or_url="https://doi.org/10.1016/j.cels.2017.01.012",
         dataset_license="CC BY 4.0 (Sheu 2023) / Elsevier OA User License v1.0 (Cheng 2017; fetch upstream)",
         permissive=False,
         approx_size="~1.2 MB",
         default_auto=True,
-        design_lock="macrophage_multitf/design_lock.json",
         citation="Cheng et al. (2017) Cell Syst. 4(3):330-343; Sheu et al. (2023) Cell Syst. (DOI 10.1016/j.cels.2022.12.012)",
         notes="Auto-fetched on demand by memdyn.datasets.",
     ),
@@ -175,14 +168,13 @@ DATASETS: dict[str, DatasetSpec] = {
         key="nfkb",
         domain="Biology (Washout)",
         title="Mouse Fibroblast NF-kB Washout RNA-seq (177 genes; IL1, LPS, TNF)",
-        paper_usage="Table 4 / Appendix — MemDyn-Ortho unmeasured cofactor washout transfer",
+        paper_usage="Fig. S9, Table 23 - washout transfer",
         source_host="GitHub (via memdyn.datasets)",
         doi_or_url="https://doi.org/10.1016/j.cels.2019.12.004",
         dataset_license="Elsevier OA User License v1.0 (published supplemental repository; fetch upstream)",
         permissive=False,
         approx_size="~0.3 MB",
         default_auto=True,
-        design_lock="nfkb_ortho/design_lock.json",
         citation="Sen et al. (2020) Cell Systems 10(2):169-182 (DOI 10.1016/j.cels.2019.12.004)",
         notes="Auto-fetched on demand by memdyn.datasets.",
     ),
@@ -190,14 +182,13 @@ DATASETS: dict[str, DatasetSpec] = {
         key="hipsc_perturbseq",
         domain="Biology (Perturb-seq)",
         title="Human iPSC Longitudinal CRISPR Perturb-seq (GSE213069) + ChIP-Atlas",
-        paper_usage="Table 1, Fig. S4a, Table A15 — 14,945 cells, 23 TFs x 103 genes, Days 2–5",
+        paper_usage="Fig. S4, Table 12 - iPSC perturbations",
         source_host="GitHub (RENGE) + ChIP-Atlas 3.0",
         doi_or_url="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE213069",
         dataset_license="MIT (RENGE repo) / CC BY 4.0 (ChIP-Atlas) / Public GEO data",
         permissive=True,
         approx_size="~58 MB",
         default_auto=True,
-        design_lock="hipsc_closed_loop/design_lock.json",
         citation="Ishikawa et al. (2023) Nat. Commun. (RENGE); Zou et al. (2024) NAR (ChIP-Atlas 3.0)",
         notes="Auto-fetched and cached by memdyn.datasets.fetch_and_prepare_hipsc_perturbseq().",
     ),
@@ -205,14 +196,13 @@ DATASETS: dict[str, DatasetSpec] = {
         key="emt_gse147405",
         domain="Biology (Perturb-seq)",
         title="Human EMT Induction & Withdrawal Time-Course scRNA-seq (GSE147405) + CollecTRI",
-        paper_usage="Table 1, Fig. S4c, Table A17 — 53,290 cells, 4 cell lines, 3 ligands",
+        paper_usage="Fig. S4, Table 14 - EMT withdrawal",
         source_host="NCBI GEO FTP + OmniPath (CollecTRI)",
         doi_or_url="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE147405",
         dataset_license="Public NCBI GEO data / GPL-3 / CC BY (OmniPath CollecTRI annotations)",
         permissive=True,
         approx_size="~188 MB",
         default_auto=True,
-        design_lock="emt_withdrawal_forecast/design_lock.json",
         citation="Cook & Vanderhyden (2020) Nat. Commun. 11:2142; Müller-Dott et al. (2023) NAR",
         notes="Auto-fetched and cached by memdyn.datasets.fetch_and_prepare_emt_withdrawal().",
     ),
@@ -220,14 +210,13 @@ DATASETS: dict[str, DatasetSpec] = {
         key="marson_cd4t",
         domain="Biology (Perturb-seq)",
         title="Primary Human CD4+ T-Cell Genome-Scale CRISPRi Perturb-seq (GSE314342) + CollecTRI",
-        paper_usage="Table 1, Fig. 2e, Fig. S4b, Table A16 — 221,398 cells, S=128 TFs x 256 genes, 0/8/48 h",
+        paper_usage="Fig. S4, Table 13 - CD4+ T-cell perturbations",
         source_host="CZI AWS S3 (s3://genome-scale-tcell-perturb-seq) + OmniPath (CollecTRI)",
         doi_or_url="https://doi.org/10.1016/j.cell.2026.08.002",
         dataset_license="CC BY-NC 4.0 (paper) / CC BY 4.0 (CollecTRI) / Public GEO GSE314342",
         permissive=False,
         approx_size="~16 GB (GWCD4i.DE_stats.h5ad)",
         default_auto=False,
-        design_lock="cd4t_closed_loop/design_lock.json",
         citation="Zhu, Dann, Pritchard, Marson et al. (2026) Cell 189(22):6988-7012.e17",
         notes="Large download (16 GB): pass `--dataset marson_cd4t --accept-licenses` explicitly.",
     ),
@@ -271,12 +260,8 @@ def _download_file(url: str, dest: Path, retries: int = 3) -> None:
 
 
 def _pinned_hashes(spec: DatasetSpec) -> dict[str, str]:
-    lock_path = RESULTS_DIR / spec.design_lock
-    if not lock_path.exists():
-        return {}
-    data = json.loads(lock_path.read_text(encoding="utf-8"))
-    raw = data.get("file_sha256", {})
-    return {k: v for k, v in raw.items() if isinstance(v, str) and not k.endswith("_cache.npz")}
+    pins = json.loads(Path(__file__).with_name("dataset_sha256.json").read_bytes())
+    return pins[spec.key]
 
 
 def _fetch_one(key: str, data_dir: Path) -> None:
@@ -359,7 +344,7 @@ def _verify_one(key: str, data_dir: Path) -> tuple[int, int]:
     sub = data_dir / key
     if not pinned:
         present = sub.exists() and any(sub.iterdir())
-        print(f"  [{key:17s}] {'present' if present else 'missing'} (no top-level file_sha256 pins)")
+        print(f"  [{key:17s}] {'present' if present else 'missing'} (presence check only)")
         return (1 if present else 0, 1)
     ok = 0
     for fname, expected in pinned.items():
@@ -422,6 +407,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.licenses:
         for s in DATASETS.values():
             print(f"[{s.key}] {s.title}")
+            print(f"  Paper    : {s.paper_usage}")
             print(f"  Host     : {s.source_host} ({s.doi_or_url})")
             print(f"  License  : {s.dataset_license}")
             print(f"  Citation : {s.citation}")

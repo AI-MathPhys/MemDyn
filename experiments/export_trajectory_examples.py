@@ -8,7 +8,7 @@ Generates verified continuous-time rollout curves (no synthetic mocks) saved to
   2. Live-cell yeast Msn2 microscopy trajectories (fast nucleosome-free HXK1 vs. slow
      chromatin-remodeled SIP18 on the held-out 6-pulse train FM_6_5min_690nM) comparing
      experimental microscopy data vs. archived solver-converged MemGRN and Constant-rate fits.
-  3. Theorem 1(iii) post-shutoff delayed-peaking curve comparing Ground Truth vs. two-stage
+  3. Appendix A.3 post-shutoff delayed-peaking curve comparing Ground Truth vs. two-stage
      MemGRN (peaking strictly at t* > t_off) and parameter-matched 1-stage Source-Local LTC
      (constrained to decay monotonically after stimulus shutoff).
 """
@@ -205,7 +205,7 @@ def _export_yeast_chromatin_example() -> dict[str, np.ndarray]:
 
 
 def _export_delayed_peak_example() -> dict[str, np.ndarray]:
-    """Fit matched MemGRN vs 1-stage Source-Local LTC on Theorem 1(iii) post-shutoff peaking."""
+    """Fit matched MemGRN vs 1-stage Source-Local LTC on Appendix A.3 post-shutoff peaking."""
     dt = 0.05
     n_steps = 80  # t in [0, 4.0] h
     t_grid = np.arange(n_steps + 1, dtype=np.float64) * dt

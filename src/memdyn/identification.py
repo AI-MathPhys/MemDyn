@@ -44,7 +44,7 @@ def invert_swap_waveforms(
 
 
 def exact_swap_cancellation_accuracy(norm_r: float, angle_rad: float) -> float:
-    """Closed-form Bayes and nearest-template accuracy for two cancelling pairs (Theorem 1).
+    """Closed-form Bayes and nearest-template accuracy for two cancelling pairs (Theorem 2).
 
     Args:
         norm_r: Whitened difference-channel norm r >= 0.

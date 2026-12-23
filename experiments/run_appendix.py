@@ -1,6 +1,6 @@
-"""Run the original appendix protocols in isolated directories.
+"""Run the appendix protocols in isolated directories.
 
-Each process uses the original relative layout, design files and seed lists.
+Each process uses the required relative layout, design files and seed lists.
 Output is independent of the reference archives, even after an interrupted run.
 """
 
@@ -76,7 +76,7 @@ def commands(task):
 
 
 def copy_input(source: Path, target: Path):
-    """Restore the original serialization of files covered by historical hashes."""
+    """Match the file serialization recorded in the frozen checksums."""
     target.parent.mkdir(parents=True, exist_ok=True)
     if source.suffix == ".npz":
         shutil.copyfile(source, target)
@@ -91,7 +91,7 @@ def prepare(work: Path, task: str):
     for script in SOURCE.glob("*.py"):
         if script.name != "phase_type.py":
             copy_input(script, work / "scripts" / script.name)
-    # The original training receipts hash the phase-state helper at this path.
+    # The training receipts hash the phase-state helper at this path.
     copy_input(SOURCE / "phase_type.py", work / "src/nonmarkov/phase_type.py")
     for path in ARCHIVE.glob("*/design.json"):
         copy_input(path, stage / path.relative_to(ARCHIVE))

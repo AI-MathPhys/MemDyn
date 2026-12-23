@@ -8,7 +8,10 @@ import sys
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "src"))
+
+from experiments.table2 import comparisons  # noqa: E402
 
 from memdyn.datasets import build_rk4_stage_grid, load_archived_json  # noqa: E402
 from memdyn.dynamics import (  # noqa: E402
@@ -202,12 +205,15 @@ def verify_single_pulse_midpoint_replay(stage3: Path) -> float:
 
 
 def verify_all_design_locks_and_ledger(results_root: Path) -> dict[str, int]:
-    """Verify SHA-256 integrity of EVERY design_lock.json and claim_ledger.json entry."""
+    """Check top-level design locks and all files named in the paper claim ledger."""
     n_locks = 0
-    for scores_path in sorted(results_root.glob("*/scores.json")):
-        lock_path = scores_path.parent / "design_lock.json"
-        if not lock_path.exists():
-            continue
+    suites = {
+        file.parent for name in ("scores.json", "design_lock.json")
+        for file in results_root.glob(f"*/{name}")
+    }
+    for suite in sorted(suites):
+        scores_path = suite / "scores.json"
+        lock_path = suite / "design_lock.json"
         data = json.loads(scores_path.read_text(encoding="utf-8"))
         expected = data.get("design_sha256")
         if expected is None:
@@ -220,17 +226,16 @@ def verify_all_design_locks_and_ledger(results_root: Path) -> dict[str, int]:
 
     n_ledger = 0
     ledger_path = results_root / "claim_ledger.json"
-    if ledger_path.exists():
-        ledger = json.loads(ledger_path.read_text(encoding="utf-8"))
-        for rel_path, expected_sha in ledger.get("source_sha256", {}).items():
-            target = results_root / rel_path
-            if not target.exists():
-                raise AssertionError(f"Missing ledger artifact: {target}")
-            if expected_sha not in sha256_variants(target):
-                raise AssertionError(
-                    f"Claim ledger SHA-256 mismatch for {target} (expected {expected_sha})"
-                )
-            n_ledger += 1
+    ledger = json.loads(ledger_path.read_text(encoding="utf-8"))
+    for rel_path, expected_sha in ledger["source_sha256"].items():
+        target = results_root / rel_path
+        if not target.exists():
+            raise AssertionError(f"Missing ledger artifact: {target}")
+        if expected_sha not in sha256_variants(target):
+            raise AssertionError(
+                f"Claim ledger SHA-256 mismatch for {target} (expected {expected_sha})"
+            )
+        n_ledger += 1
     return {"verified_design_locks": n_locks, "verified_claim_ledger_files": n_ledger}
 
 
@@ -244,28 +249,14 @@ def main() -> None:
     buf = load_archived_json(stage3, "neural_rate_buffer/test_scores.json")
     occ = load_archived_json(stage3, "neural_rate_pulse/test_scores.json")
     swap = load_archived_json(stage3, "strength_swap_replication/scores.json")
-    mtf = json.loads((ROOT / "results" / "multitf_factorial" / "scores.json").read_text())
     msn2_joint = json.loads(
         (ROOT / "results" / "msn2_joint_and_cross_readout" / "scores.json").read_text()
     )
     mac = json.loads((ROOT / "results" / "macrophage_multitf" / "scores.json").read_text())
     hipsc = json.loads((ROOT / "results" / "hipsc_closed_loop" / "scores.json").read_text())
     cyc = json.loads((ROOT / "results" / "cyclic_double_ko" / "scores.json").read_text())
-    emt = json.loads((ROOT / "results" / "emt_withdrawal_forecast" / "scores.json").read_text())
-    po = json.loads((ROOT / "results" / "partial_obs_and_ltc_sep" / "scores.json").read_text())
     sens = json.loads((ROOT / "results" / "sensitivity_ablations" / "scores.json").read_text())
-    interp = json.loads(
-        (ROOT / "results" / "interpretability_and_scaling" / "scores.json").read_text()
-    )
     nfkb_ortho = json.loads((ROOT / "results" / "nfkb_ortho" / "scores.json").read_text())
-    cd4t = json.loads((ROOT / "results" / "cd4t_closed_loop" / "scores.json").read_text())
-    bq = json.loads((ROOT / "results" / "beijing_air_quality" / "scores.json").read_text())
-    metr = json.loads((ROOT / "results" / "metr_la_traffic" / "scores.json").read_text())
-    pgrid = json.loads((ROOT / "results" / "powergrid_n2" / "scores.json").read_text())
-    fin = json.loads((ROOT / "results" / "financial_contagion" / "scores.json").read_text())
-    red = json.loads((ROOT / "results" / "reddit_temporal" / "scores.json").read_text())
-    cl_up = json.loads((ROOT / "results" / "closed_loop_upgrades" / "scores.json").read_text())
-    ol_up = json.loads((ROOT / "results" / "open_loop_upgrades" / "scores.json").read_text())
     port = json.loads((ROOT / "results" / "cross_domain_portraits" / "scores.json").read_text())
     fair_ol = json.loads((ROOT / "results" / "fair_open_loop" / "scores.json").read_text())
     fair_cl = json.loads((ROOT / "results" / "fair_closed_loop" / "scores.json").read_text())
@@ -277,6 +268,10 @@ def main() -> None:
         for m in six["models"]
     }
     report = {
+        "table_2": {
+            label: {"memdyn_mse": value, "comparator": key, "comparator_mse": other}
+            for label, value, key, other in comparisons(ROOT / "results")
+        },
         "verified_design_locks": integrity["verified_design_locks"],
         "verified_claim_ledger_files": integrity["verified_claim_ledger_files"],
         "msn2_frozen_readout_rk4_max_replay_diff": rk4_diff,
@@ -291,16 +286,10 @@ def main() -> None:
         "buffer_tail_mse_reduction_pct": 100.0
         * (1.0 - buf["comparisons"][1][1]["effect"]),
         "swap_vs_repeat_gain_pp": 100.0 * swap["primary"]["swap_vs_repeat"]["mean"],
-        "multitf_additive_memgrn_vs_coupled_mse_reduction_pct": mtf["summary"]["additive"][
-            "comparisons"
-        ]["memgrn_vs_coupled_adaptive_mse"]["pct_reduction_vs_b"],
-        "multitf_cooperative_memgrn_vs_ltc_mse_reduction_pct": mtf["summary"][
-            "cooperative"
-        ]["comparisons"]["memgrn_vs_ltc_coupled_mse"]["pct_reduction_vs_b"],
-        "msn2_joint_memgrn_10train_mse": msn2_joint["joint_training"]["memgrn_sym"][
+        "msn2_joint_memdyn_10train_mse": msn2_joint["joint_training"]["memgrn_sym"][
             "ten_trains_post_mse"
         ],
-        "msn2_lopo_shared_memgrn_mse": msn2_joint["shared_filter_lopo_transfer"][
+        "msn2_lopo_shared_memdyn_mse": msn2_joint["shared_filter_lopo_transfer"][
             "mean_memgrn_shared"
         ],
         "msn2_const_readout_memory_reduction_pct": 100.0
@@ -309,68 +298,29 @@ def main() -> None:
             - msn2_joint["cross_readout_2x2"]["local_const"]["memory"]
             / msn2_joint["cross_readout_2x2"]["local_const"]["constant"]
         ),
-        "macrophage_memgrn_auroc": mac["summary"]["memgrn"][
+        "macrophage_memdyn_auroc": mac["summary"]["memgrn"][
             "regulator_attribution_auroc"
         ],
-        "hipsc_closed_loop_memgrn_unseen_ko_mse": hipsc["summary"]["cl_memgrn"][
+        "hipsc_closed_loop_memdyn_unseen_ko_mse": hipsc["summary"]["cl_memgrn"][
             "unseen_ko_mse"
         ],
-        "hipsc_closed_loop_memgrn_chip_psc_auroc": hipsc["summary"]["cl_memgrn"][
+        "hipsc_closed_loop_memdyn_chip_psc_auroc": hipsc["summary"]["cl_memgrn"][
             "chip_psc_pooled_auroc"
         ],
-        "cyclic_double_ko_memgrn_mse": cyc["summary"]["cl_memgrn"]["double_ko_mse"],
-        "cyclic_double_ko_memgrn_graph_ap": cyc["summary"]["cl_memgrn"]["graph_ap"],
-        "emt_withdrawal_memgrn_top30_mse": emt["summary"]["memgrn"][
-            "top30_withdrawal_mse"
-        ],
-        "partial_obs_6of8_memgrn_ortho_ood_mse": po["part_a_partial_obs_6of8_summary"][
-            "memgrn_ortho"
-        ]["test_mse"],
-        "vs_local_ltc_peak_mse_ratio": (
-            po["part_b_ltc_separation"]["ltc_local_matched"]["delayed_peak_post_mse"]
-            / po["part_b_ltc_separation"]["memgrn_matched"]["delayed_peak_post_mse"]
-        ),
-        "sensitivity_r5_memgrn_mse": sens["summary"]["channels"]["R=5"]["memgrn"][
+        "cyclic_double_ko_memdyn_mse": cyc["summary"]["cl_memgrn"]["double_ko_mse"],
+        "cyclic_double_ko_memdyn_graph_ap": cyc["summary"]["cl_memgrn"]["graph_ap"],
+        "sensitivity_r5_memdyn_mse": sens["summary"]["channels"]["R=5"]["memgrn"][
             "test_mse"
         ],
-        "yeast_slow_over_fast_chromatin_tau_ratio": interp["chromatin_summary"][
-            "slow_over_fast_tau_ratio"
-        ],
-        "nfkb_memgrn_ortho_mean_mse": nfkb_ortho["summary"]["memgrn_ortho"][
+        "nfkb_memdyn_ortho_mean_mse": nfkb_ortho["summary"]["memgrn_ortho"][
             "mean_post_mse"
         ],
-        "cd4t_128tf_memgrn_48h_mse": cd4t["summary"]["cl_memgrn"]["unseen_tf_48h_mse"],
-        "cd4t_128tf_memgrn_collectri_ap_x": cd4t["summary"]["cl_memgrn"][
-            "collectri_ap_over_random"
-        ],
-        "beijing_aq_loso_memgrn_mse": bq["full_8driver_loso"]["memgrn"]["loso_mse"],
-        "beijing_aq_loso_memgrn_additive_mse": bq["full_8driver_loso"]["memgrn_additive"][
-            "loso_mse"
-        ],
-        "metr_la_s64_memgrn_mse": metr["summary"]["cl_memgrn"]["test_mse"],
-        "metr_la_s64_memgrn_road_ap_x": metr["summary"]["cl_memgrn"][
-            "road_graph_colnorm_ap_over_random"
-        ],
-        "ieee39_powergrid_n2_memgrn_mse": pgrid["summary"]["cl_memgrn"]["double_n2_mse"],
-        "ieee39_powergrid_memgrn_graph_ap": pgrid["summary"]["cl_memgrn"]["graph_ap"],
-        "binance_14alt_hidden_btc_eth_ortho_mse": fin["partial_14alt_hidden_btc_eth"][
-            "memgrn_ortho"
-        ]["aug_test_mse"],
-        "binance_14alt_hidden_btc_eth_ortho_idio_mse": fin["partial_14alt_hidden_btc_eth"][
-            "memgrn_ortho"
-        ]["idio_shock_mse"],
-        "reddit_s24_memgrn_mse": red["summary"]["cl_memgrn"]["test_mse"],
-        "metr_la_full207_memgrn_selfmem_mse": cl_up["metr_la_full207"]["cl_memgrn_selfmem"]["test_mse"],
-        "metr_la_full207_memgrn_road_ap_x": cl_up["metr_la_full207"]["cl_memgrn_selfmem"]["road_graph_ap_over_random"],
-        "ieee39_powergrid_n2_memgrn_selfmem_mse": cl_up["powergrid_selfmem"]["cl_memgrn_selfmem"]["double_n2_mse"],
-        "ieee39_powergrid_memgrn_selfmem_ap": cl_up["powergrid_selfmem"]["cl_memgrn_selfmem"]["graph_ap"],
-        "emt_ortho_v2_top30_mse": ol_up["emt_ortho_v2"]["memgrn_ortho_v2"]["top30_withdrawal_mse"],
-        "fair_beijing_raw_u_memgrn_add_mse": fair_ol["beijing_air_quality"]["raw_u_4season"]["summary"]["memgrn_additive"]["loso_mse"],
-        "fair_beijing_delta_u_memgrn_add_mse": fair_ol["beijing_air_quality"]["delta_u_4season"]["summary"]["memgrn_additive"]["loso_mse"],
-        "fair_metr_la_s207_memgrn_selfmem_mse": fair_cl["metr_la_s207"]["summary"]["cl_memgrn_selfmem"]["test_mse"],
-        "fair_ieee39_n2_memgrn_selfmem_mse": fair_cl["powergrid_ieee39"]["summary"]["cl_memgrn_selfmem"]["double_n2_mse"],
-        "fair_po6of8_memgrn_ortho_2stage_full_attr_rmse": fair_ol["partial_obs_6of8"]["summary"]["memgrn_ortho_2stage"]["full_model_gt_attr_rmse"],
-        "fair_cd4t_memgrn_collectri_colnorm_ap_x": fair_cl["cd4t_gse314342"]["summary"]["cl_memgrn"]["collectri_colnorm_ap_over_random"],
+        "fair_beijing_raw_u_memdyn_add_mse": fair_ol["beijing_air_quality"]["raw_u_4season"]["summary"]["memgrn_additive"]["loso_mse"],
+        "fair_beijing_delta_u_memdyn_add_mse": fair_ol["beijing_air_quality"]["delta_u_4season"]["summary"]["memgrn_additive"]["loso_mse"],
+        "fair_metr_la_s207_memdyn_selfmem_mse": fair_cl["metr_la_s207"]["summary"]["cl_memgrn_selfmem"]["test_mse"],
+        "fair_ieee39_n2_memdyn_selfmem_mse": fair_cl["powergrid_ieee39"]["summary"]["cl_memgrn_selfmem"]["double_n2_mse"],
+        "fair_po6of8_memdyn_ortho_2stage_full_attr_rmse": fair_ol["partial_obs_6of8"]["summary"]["memgrn_ortho_2stage"]["full_model_gt_attr_rmse"],
+        "fair_cd4t_memdyn_collectri_colnorm_ap_x": fair_cl["cd4t_gse314342"]["summary"]["cl_memgrn"]["collectri_colnorm_ap_over_random"],
         "portraits_gauge_invariance_error": port["linear_two_stage_gauge_invariance_error"],
         "portraits_metr_la_ctrl_hysteresis": port["metr_la_s64_minutes"]["mean_hysteresis_ratio"],
         "portraits_yeast_slow_over_fast_tau_off": port["yeast_msn2_minutes"]["slow_over_fast_tau_off_ratio"],
