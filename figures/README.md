@@ -20,6 +20,6 @@
 | [S10](Figure_S10.pdf) | 45 | How do memory size, readout size and runtime scale? |
 | [S11](Figure_S11.pdf) | 46 | How do noise, response rank and pulse strengths affect identification? |
 
-The numbered PDFs and [graphical abstract source](Graphical_abstract.png) are the files used by [main.tex](../manuscript/main.tex). The [README preview](Overview.png) includes the equation typeset on top of that image.
+The [manuscript](../manuscript/main.tex) uses the numbered PDFs above and the same [graphical abstract](Overview.png) as the [project README](../README.md).
 
 [![Figure 2. Prediction, interaction recovery and adaptive memory.](Figure_2.png)](Figure_2.pdf)

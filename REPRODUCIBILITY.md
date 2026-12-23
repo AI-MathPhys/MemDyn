@@ -120,6 +120,6 @@ Run `python -m experiments.run_appendix single` to refit the single-pulse models
 
 ## Publication files
 
-The [paper build](experiments/build_manuscript.py) runs pdfLaTeX three times in `output/paper/` and writes `main.pdf`. The bibliography and 27 tables are inline. The final figure PDFs are supplied as artwork. The overview preview renders the equation overlay from page 1.
+The [paper build](experiments/build_manuscript.py) runs pdfLaTeX three times in `output/paper/` and writes `main.pdf`. The bibliography and 27 tables are inline. The final figure PDFs are supplied as artwork. The paper and README use the same [graphical abstract](figures/Overview.png).
 
 The [figure index](figures/README.md) links each panel set to its page in the manuscript.

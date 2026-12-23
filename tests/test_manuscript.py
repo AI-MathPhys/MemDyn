@@ -20,10 +20,12 @@ ROOT = SOURCE.parents[1]
 def test_publication_assets_and_links():
     text = SOURCE.read_text(encoding="utf-8")
     assert text.count(r"\begin{table}") == 27
-    assert figure_files() == ["figures/Graphical_abstract.png"] + [
+    abstract = "figures/Overview.png"
+    assert f"]({abstract})" in (ROOT / "README.md").read_text(encoding="utf-8")
+    assert figure_files() == [abstract] + [
         f"figures/Figure_{label}.pdf" for label in ["1", "2", *(f"S{i}" for i in range(1, 12))]
     ]
-    previews = {"figures/Figure_1.png", "figures/Figure_2.png", "figures/Overview.png"}
+    previews = {"figures/Figure_1.png", "figures/Figure_2.png"}
     assets = {p.relative_to(ROOT).as_posix() for p in (ROOT / "figures").iterdir()
               if p.suffix in {".pdf", ".png", ".svg"}}
     assert assets == set(figure_files()) | previews
