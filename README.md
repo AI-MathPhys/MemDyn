@@ -1,7 +1,7 @@
 # MemDyn
 
 [![Manuscript PDF](https://img.shields.io/badge/Manuscript-PDF-b31b1b.svg)](manuscript/MemDyn_manuscript.pdf)
-[![Zenodo preprint DOI](https://img.shields.io/badge/Preprint-10.5281%2Fzenodo.25551354-1769aa.svg)](https://doi.org/10.5281/zenodo.25551354)
+[![Zenodo preprint DOI](https://img.shields.io/badge/Preprint-10.5281%2Fzenodo.25553088-1769aa.svg)](https://doi.org/10.5281/zenodo.25553088)
 [![PyPI](https://img.shields.io/pypi/v/memdyn.svg)](https://pypi.org/project/memdyn/)
 [![Software and data DOI](https://img.shields.io/badge/Software%20%26%20data-10.5281%2Fzenodo.24874725-087f8c.svg)](https://doi.org/10.5281/zenodo.24874725)
 [![MIT license](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
@@ -88,6 +88,6 @@ Compare the [reference scores](results/channel_disambiguation/scores.json) with 
 
 ## Cite MemDyn
 
-Aurélien Pélissier. *[MemDyn: Learning Interacting Dynamical Systems with Source-Isolated Adaptive Memory](manuscript/MemDyn_manuscript.pdf)*. Zenodo preprint (2026). [doi:10.5281/zenodo.25551354](https://doi.org/10.5281/zenodo.25551354)
+Aurélien Pélissier. *[MemDyn: Learning Interacting Dynamical Systems with Source-Isolated Adaptive Memory](manuscript/MemDyn_manuscript.pdf)*. Zenodo preprint (2026). [doi:10.5281/zenodo.25553088](https://doi.org/10.5281/zenodo.25553088)
 
 [Machine-readable citation](CITATION.cff) · [Software and data archive](https://doi.org/10.5281/zenodo.24874725) · [MIT license](LICENSE)
