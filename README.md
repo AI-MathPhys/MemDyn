@@ -2,7 +2,7 @@
 
 **Learn how a network responds to perturbations, and separate the strength of an interaction from the time its effects persist.**
 
-[Read the paper](manuscript/MemDyn_manuscript.pdf) · [Reproduce the results](REPRODUCIBILITY.md) · [Browse the figures](figures/README.md) · [Run an example](examples/) · [PyPI](https://pypi.org/project/memdyn/) · [Zenodo](https://doi.org/10.5281/zenodo.24874725)
+[Read the paper](manuscript/MemDyn_manuscript.pdf) · [Reproduce the results](REPRODUCIBILITY.md) · [Check the Lean proofs](lean/README.md) · [Browse the figures](figures/README.md) · [Run an example](examples/) · [PyPI](https://pypi.org/project/memdyn/) · [Zenodo](https://doi.org/10.5281/zenodo.24874725)
 
 [![MemDyn assigns each source private memory channels and combines their outputs through direct, delayed and pairwise interactions.](figures/Overview.png)](manuscript/MemDyn_manuscript.pdf)
 
