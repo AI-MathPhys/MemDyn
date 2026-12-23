@@ -8,13 +8,6 @@
 [![JAX backend](https://img.shields.io/badge/backend-JAX-orange.svg)](src/memdyn/dynamics.py)
 [![Lean 4.36.0 with zero sorry placeholders](https://img.shields.io/badge/Lean%204-4.36.0%20%7C%200%20sorry-6f42c1.svg)](lean/README.md)
 
-**[MemDyn: Learning Interacting Dynamical Systems with Source-Isolated Adaptive Memory](manuscript/MemDyn_manuscript.pdf)**<br>
-[Aurélien Pélissier](https://orcid.org/0000-0001-6638-5829) · 2026
-
-[Try the library](#try-the-library) · [Run an example](examples/) · [Reproduce the results](REPRODUCIBILITY.md) · [Browse the figures](figures/README.md) · [Check the Lean proofs](lean/README.md) · [Cite MemDyn](#cite-memdyn)
-
-## Abstract
-
 Learning how interacting systems respond to perturbations is a central challenge in scientific machine learning. A large response to a brief stimulus can arise from strong interactions, persistent memory or both, leaving distinct mechanisms compatible with equally accurate predictions.
 
 Here we introduce **MemDyn**, a continuous-time learning framework that separates how individual components retain their history from how they influence one another. By allowing memory to adapt while preserving a common response scale, MemDyn enables the independent interpretation of interaction strengths and response kinetics. We establish conditions under which controlled perturbations identify interactions even in the presence of feedback.
