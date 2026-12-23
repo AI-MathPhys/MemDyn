@@ -39,9 +39,10 @@
 \begin{abstract}
 Learning how interacting systems respond to perturbations is a central challenge in scientific machine learning.
 A large response to a brief stimulus can arise from strong interactions, persistent memory or both, leaving distinct mechanisms compatible with equally accurate predictions.
-Here we introduce \textbf{MemDyn}, a continuous-time learning framework that separates how individual components retain their history from how they influence one another.
-By allowing memory to adapt while preserving a common response scale, MemDyn enables the independent interpretation of interaction strengths and response kinetics.
-We establish conditions under which controlled perturbations identify interactions even in the presence of feedback.
+Here we introduce \textbf{MemDyn}, a structured neural dynamical model that learns both the interactions between components and how each component retains its history.
+Neural networks govern the rates of memory accumulation and recovery, while explicit interaction coefficients quantify how present and past activities influence other components.
+By constraining memory responses to a common steady-state scale, MemDyn separates the strength of sustained interactions from the kinetics of their effects.
+We establish conditions under which controlled perturbations identify interaction strengths even in the presence of feedback.
 Across biological, physical and socioeconomic systems, we show that the benefits of adaptive memory depend on the underlying dynamics and that similar predictive accuracy can conceal substantial differences in inferred interactions.
 We further demonstrate how ambiguities in observed responses can guide the design of perturbations that distinguish competing mechanisms.
 These findings open a path toward dynamical models that actively guide the experimental discovery of the mechanisms governing complex systems.
@@ -60,37 +61,37 @@ An interaction can have lasting effects after the initiating signal disappears.
 In gene regulation, for example, a transcription factor may have left the nucleus while its downstream targets continue to accumulate \citep{purvis2013encoding,hansen2013,hansen2021}.
 Past inputs can therefore carry information absent from the observed state \citep{lin2021mori}.
 
-The distribution of waiting times between events provides one way to describe memory in stochastic systems.
-In reaction networks, Gillespie-based methods can infer these distributions from population measurements \citep{pelissier2026gillespie}, while agent-based models can account for differences in timing and interaction preferences across individuals \citep{pelissier2026mosaic}.
-Differentiable renewal networks learn how waiting-time distributions vary with context \citep{pelissier2026drn}.
+Memory can arise through the timing of discrete events or the accumulation of continuously varying signals.
+In stochastic reaction networks, non-Markovian Gillespie methods such as NoMaSS infer waiting-time distributions from population measurements \citep{pelissier2026gillespie}, while MOSAIC accounts for differences in timing and interaction preferences among individual agents~\citep{pelissier2026unifying}.
+Differentiable renewal networks learn how these probabilistic clocks vary with context \citep{pelissier2026drn}.
+For continuous signals, the corresponding challenge is to learn how past activity accumulates and shapes the present response.
 
-For continuously varying signals, the corresponding challenge is to determine how past activity shapes the present response.
-Neural ordinary and controlled differential equations learn continuous trajectories through flexible vector fields \citep{chen2018,rubanova2019,kidger2020}, while delay equations explicitly incorporate past observations \citep{zhu2021,monsel2024}.
-Structured and selective state-space models compress histories into recurrent representations \citep{gu2022,gu2023mamba}, and liquid time-constant networks adapt their response rates to the input and internal state \citep{hasani2021,hasani2022closed}.
-When a hidden state combines the histories of several sources, an accurate forecast can still leave the contribution of each source uncertain.
+Neural ordinary differential equations (ODEs) learn continuous-time dynamics through neural parameterizations of vector fields \citep{chen2018,rubanova2019}.
+Neural controlled differential equations incorporate external driving signals \citep{kidger2020}, while neural stochastic differential equations (SDEs) can jointly model stochastic dynamics and infer interaction structure \citep{wang2024scotch}.
+Delay equations~\citep{zhu2021,monsel2024} explicitly incorporate past observations, while structured and selective state-space models compress histories into recurrent representations \citep{gu2022,gu2023mamba}.
+Liquid time-constant networks~\citep{hasani2021,hasani2022closed} further allow response rates to adapt to the input and internal state.
+When a hidden state combines the histories of several sources, however, an accurate forecast can still leave the contribution of each source uncertain.
 
 A complementary line of research seeks to recover the structure underlying observed dynamics.
 System identification has long distinguished the internal dynamics of individual modules from the connections between them \citep{schoukens2017identification,weerts2018identifiability,bortner2022identifiable}.
 Sparse equation discovery, universal differential equations and port-Hamiltonian networks incorporate structural knowledge into learned dynamics \citep{brunton2016discovering,rackauckas2020universal,desai2021port}, while graph-based models explicitly represent interactions between components \citep{kipf2018neural,zang2020neural,huang2020learning,vasiliauskaite2024generalization}.
-Related advances in temporal causal discovery and identifiable representation learning establish conditions under which directed dependencies or latent factors can be recovered from observations \citep{tank2022neural,bellot2022neural,gong2023rhino,wang2024scotch,khemakhem2020variational,yao2022temporally,lippe2022citris}.
+Temporal causal discovery and identifiable representation learning further establish conditions for recovering directed dependencies or latent factors from observations \citep{tank2022neural,bellot2022neural,gong2023rhino,khemakhem2020variational,yao2022temporally,lippe2022citris}.
 
-Despite these advances, a fundamental ambiguity remains between the strength of an interaction and the persistence of its effects.
-A large response following a transient stimulus can arise from strong coupling, slow recovery, or a combination of both.
-Even when interactions are represented explicitly, their estimated strengths can depend on the arbitrary scale of hidden states or on information shared across sources.
-This ambiguity is particularly consequential in gene regulation, where multiple regulators act together and their effects depend on the history of stimulation \citep{alon2007network}.
-As contextualized network models and perturbation-based approaches increasingly support the prediction and reconstruction of regulatory interactions \citep{ellington2025,roohani2023gears,ishikawa2023renge,chevalley2025causalbench,lin2025}, separating temporal memory from interaction strength becomes essential for interpreting the mechanisms underlying a predicted response.
+Gene regulation illustrates how neural flexibility can be combined with interpretable interaction models.
+Contextualized networks learn how regulatory relationships vary across biological samples \citep{ellington2025}, while perturbation-based approaches predict cellular responses and reconstruct regulatory interactions \citep{roohani2023gears,ishikawa2023renge,chevalley2025causalbench}.
+PerturbODE, for example, encodes regulatory interactions within a structured neural ODE \citep{lin2025}.
+When multiple regulators act together and their effects depend on stimulation history \citep{alon2007network}, interpreting an interaction requires understanding both how strongly a source influences a target and how long its influence persists.
+
+A fundamental ambiguity arises between interaction strength and memory kinetics.
+A large response following a transient stimulus can arise from strong coupling, slow recovery, or both.
+Even explicit interaction coefficients can depend on the arbitrary scale of hidden states or on information shared across sources.
+\emph{How can we learn flexible, history-dependent dynamics while preserving a consistent interpretation of interaction strengths?}
 
 \paragraph{Our contribution}
-We introduce \textbf{MemDyn}, a continuous-time framework for learning interacting dynamical systems with source-isolated adaptive memory.
-Extending the principle of learning separate functions of individual inputs \citep{agarwal2021neural} to their histories, MemDyn assigns each source its own adaptive memory and combines these memories through explicit interactions.
-The central design principle is that every memory channel shares a common steady-state scale while retaining the freedom to adapt its kinetics.
-This separation allows the strength of a sustained interaction to be interpreted independently of how rapidly its effects develop and dissipate.
-%
-We establish conditions under which controlled perturbations identify interaction strengths, including in recurrent networks, and derive measurable properties of memory accumulation and recovery.
-We further show how ambiguities in observed responses can guide the design of subsequent interventions.
-Through controlled simulations and applications across six domains, we investigate the relationship between predictive accuracy, interaction recovery and adaptive memory.
-In particular, repeated stimulation in yeast allows us to isolate the contribution of retained history to gene expression and characterize differences in recovery across promoters.
-Together, these results provide a framework for using learned dynamics to distinguish competing explanations of observed behaviour and guide the experiments needed to resolve them.
+We introduce \textbf{MemDyn}, a structured neural ODE that separates how strongly components influence one another from how long their effects persist.
+MemDyn assigns each source its own memory, whose accumulation and recovery rates are learned by neural networks, and combines these memories through explicit interactions.
+By preserving a common steady-state scale while allowing memory kinetics to adapt, MemDyn gives interaction strengths a consistent interpretation across different temporal responses.
+We show how this structure enables the identification of interactions under controlled perturbations, even in the presence of feedback, and how competing mechanisms that yield equally accurate predictions can inform the design of experiments that distinguish them.
 
 \section{Memory-augmented dynamics}
 \label{sec:methods}
@@ -163,7 +164,7 @@ To model cooperation or antagonism between sources we also combine their channel
 \bar h_i=R^{-1}\sum_r h_{ir}.
 \end{equation}
 The product permits joint effects at a target while preserving the separate kinetics of each source.
-Setting $\Gamma=0$ gives an additive readout.
+Setting $\Gamma=0$ gives an additive readout that extends neural additive models~\citep{agarwal2021neural} from individual features to source histories.
 
 \subsection{Identifying interactions under perturbations}
 \label{sec:theory_arch}
@@ -518,7 +519,7 @@ The author is responsible for the analyses and conclusions.
 
 \bibitem{pelissier2026gillespie} Aurélien Pélissier, Miroslav Phan, Niko Beerenwinkel, and María Rodríguez Martínez. Gillespie-based simulation and inference for non-Markovian stochastic reaction networks. Briefings in Bioinformatics, 27(5):bbag486, 2026. \href{https://doi.org/10.1093/bib/bbag486}{doi:\nolinkurl{10.1093/bib/bbag486}}.
 
-\bibitem{pelissier2026mosaic} Aurélien Pélissier, Miroslav Phan, Didier Le Bail, Niko Beerenwinkel, and María Rodríguez Martínez. Unifying non-Markovian dynamics and agent heterogeneity in scalable stochastic networks. Nature Communications, 17(1):3345, 2026. \href{https://doi.org/10.1038/s41467-026-69817-y}{doi:\nolinkurl{10.1038/s41467-026-69817-y}}.
+\bibitem{pelissier2026unifying} Aurélien Pélissier, Miroslav Phan, Didier Le Bail, Niko Beerenwinkel, and María Rodríguez Martínez. Unifying non-Markovian dynamics and agent heterogeneity in scalable stochastic networks. Nature Communications, 17(1):3345, 2026. \href{https://doi.org/10.1038/s41467-026-69817-y}{doi:\nolinkurl{10.1038/s41467-026-69817-y}}.
 
 \bibitem{pelissier2026drn} Aurelien Pelissier. Differentiable renewal networks for learning interpretable non-Markovian dynamics. arXiv:2612.16195, 2026. \href{https://doi.org/10.48550/arXiv.2612.16195}{doi:\nolinkurl{10.48550/arXiv.2612.16195}}.
 
@@ -527,6 +528,8 @@ The author is responsible for the analyses and conclusions.
 \bibitem{rubanova2019} Yulia Rubanova, Ricky T. Q. Chen, and David K. Duvenaud. Latent ordinary differential equations for irregularly-sampled time series. In Advances in Neural Information Processing Systems, volume 32, 2019.
 
 \bibitem{kidger2020} Patrick Kidger, James Morrill, James Foster, and Terry Lyons. Neural controlled differential equations for irregular time series. In Advances in Neural Information Processing Systems, volume 33, 2020.
+
+\bibitem{wang2024scotch} Benjie Wang, Joel Jennings, and Wenbo Gong. Neural structure learning with stochastic differential equations. In International Conference on Learning Representations, 2024.
 
 \bibitem{zhu2021} Qunxi Zhu, Yao Guo, and Wei Lin. Neural delay differential equations. arXiv:2102.10801, 2021.
 
@@ -560,7 +563,17 @@ The author is responsible for the analyses and conclusions.
 
 \bibitem{vasiliauskaite2024generalization} Vaiva Vasiliauskaite and Nino Antulov-Fantulin. Generalization of neural network models for complex network dynamics. Communications Physics, 7:348, 2024. \href{https://doi.org/10.1038/s42005-024-01837-w}{doi:\nolinkurl{10.1038/s42005-024-01837-w}}.
 
-\bibitem{alon2007network} Uri Alon. Network motifs: theory and experimental approaches. Nature Reviews Genetics, 8(6): 450--461, 2007. \href{https://doi.org/10.1038/nrg2102}{doi:\nolinkurl{10.1038/nrg2102}}.
+\bibitem{tank2022neural} Alex Tank, Ian Covert, Nicholas Foti, Ali Shojaie, and Emily B. Fox. Neural Granger causality. IEEE Transactions on Pattern Analysis and Machine Intelligence, 44(8):4267--4279, 2022. \href{https://doi.org/10.1109/TPAMI.2021.3065601}{doi:\nolinkurl{10.1109/TPAMI.2021.3065601}}.
+
+\bibitem{bellot2022neural} Alexis Bellot, Kim Branson, and Mihaela van der Schaar. Neural graphical modelling in continuous-time: Consistency guarantees and algorithms. In International Conference on Learning Representations, 2022.
+
+\bibitem{gong2023rhino} Wenbo Gong, Joel Jennings, Cheng Zhang, and Nick Pawlowski. Rhino: Deep causal temporal relationship learning with history-dependent noise. In International Conference on Learning Representations, 2023.
+
+\bibitem{khemakhem2020variational} Ilyes Khemakhem, Diederik P. Kingma, Ricardo Pio Monti, and Aapo Hyvärinen. Variational autoencoders and nonlinear ICA: A unifying framework. In Proceedings of the Twenty Third International Conference on Artificial Intelligence and Statistics, volume 108 of Proceedings of Machine Learning Research, pages 2207--2217. PMLR, 2020.
+
+\bibitem{yao2022temporally} Weiran Yao, Guangyi Chen, and Kun Zhang. Temporally disentangled representation learning. In Advances in Neural Information Processing Systems, volume 35, pages 26492--26503, 2022.
+
+\bibitem{lippe2022citris} Phillip Lippe, Sara Magliacane, Sindy Löwe, Yuki M. Asano, Taco Cohen, and Stratis Gavves. CITRIS: Causal identifiability from temporal intervened sequences. In Proceedings of the 39th International Conference on Machine Learning, volume 162 of Proceedings of Machine Learning Research, pages 13557--13603. PMLR, 2022.
 
 \bibitem{ellington2025} Caleb N. Ellington, Benjamin J. Lengerich, Thomas B. K. Watkins, Jiekun Yang, Abhinav K. Adduri, Sazan Mahbub, Hanxi Xiao, Manolis Kellis, and Eric P. Xing. Learning to estimate sample-specific transcriptional networks for 7,000 tumors. Proceedings of the National Academy of Sciences, 122(21):e2411930122, 2025. \href{https://doi.org/10.1073/pnas.2411930122}{doi:10.1073/pnas.2411930122}.
 
@@ -572,19 +585,7 @@ The author is responsible for the analyses and conclusions.
 
 \bibitem{lin2025} Zaikang Lin, Sei Chang, Aaron Zweig, Minseo Kang, Fabian J. Theis, Elham Azizi, and David A. Knowles. Interpretable neural ODEs for gene regulatory network discovery under perturbations. arXiv:2501.02409, 2025.
 
-\bibitem{tank2022neural} Alex Tank, Ian Covert, Nicholas Foti, Ali Shojaie, and Emily B. Fox. Neural Granger causality. IEEE Transactions on Pattern Analysis and Machine Intelligence, 44(8):4267--4279, 2022. \href{https://doi.org/10.1109/TPAMI.2021.3065601}{doi:\nolinkurl{10.1109/TPAMI.2021.3065601}}.
-
-\bibitem{bellot2022neural} Alexis Bellot, Kim Branson, and Mihaela van der Schaar. Neural graphical modelling in continuous-time: Consistency guarantees and algorithms. In International Conference on Learning Representations, 2022.
-
-\bibitem{gong2023rhino} Wenbo Gong, Joel Jennings, Cheng Zhang, and Nick Pawlowski. Rhino: Deep causal temporal relationship learning with history-dependent noise. In International Conference on Learning Representations, 2023.
-
-\bibitem{wang2024scotch} Benjie Wang, Joel Jennings, and Wenbo Gong. Neural structure learning with stochastic differential equations. In International Conference on Learning Representations, 2024.
-
-\bibitem{khemakhem2020variational} Ilyes Khemakhem, Diederik P. Kingma, Ricardo Pio Monti, and Aapo Hyvärinen. Variational autoencoders and nonlinear ICA: A unifying framework. In Proceedings of the Twenty Third International Conference on Artificial Intelligence and Statistics, volume 108 of Proceedings of Machine Learning Research, pages 2207--2217. PMLR, 2020.
-
-\bibitem{yao2022temporally} Weiran Yao, Guangyi Chen, and Kun Zhang. Temporally disentangled representation learning. In Advances in Neural Information Processing Systems, volume 35, pages 26492--26503, 2022.
-
-\bibitem{lippe2022citris} Phillip Lippe, Sara Magliacane, Sindy Löwe, Yuki M. Asano, Taco Cohen, and Stratis Gavves. CITRIS: Causal identifiability from temporal intervened sequences. In Proceedings of the 39th International Conference on Machine Learning, volume 162 of Proceedings of Machine Learning Research, pages 13557--13603. PMLR, 2022.
+\bibitem{alon2007network} Uri Alon. Network motifs: theory and experimental approaches. Nature Reviews Genetics, 8(6): 450--461, 2007. \href{https://doi.org/10.1038/nrg2102}{doi:\nolinkurl{10.1038/nrg2102}}.
 
 \bibitem{agarwal2021neural} Rishabh Agarwal, Levi Melnick, Nicholas Frosst, Xuezhou Zhang, Ben Lengerich, Rich Caruana, and Geoffrey E. Hinton. Neural additive models: Interpretable machine learning with neural nets. In Advances in Neural Information Processing Systems, volume 34, 2021.
 
@@ -618,9 +619,9 @@ The author is responsible for the analyses and conclusions.
 
 \bibitem{bruggeman2002} Frank J. Bruggeman, Hans V. Westerhoff, Jan B. Hoek, and Boris N. Kholodenko. Modular response analysis of cellular regulatory networks. Journal of Theoretical Biology, 218(4):507--520, 2002. \href{https://pubmed.ncbi.nlm.nih.gov/12384053/}{PMID 12384053}.
 
-\bibitem{potts2010prony} Daniel Potts and Manfred Tasche. Parameter estimation for exponential sums by approximate Prony method. Signal Processing, 90(5):1631--1642, 2010. \href{https://doi.org/10.1016/j.sigpro.2009.11.012}{doi:\nolinkurl{10.1016/j.sigpro.2009.11.012}}.
-
 \bibitem{boyd1985volterra} Stephen Boyd and Leon O. Chua. \href{https://stanford.edu/~boyd/papers/fading_volterra.html}{Fading memory and the problem of approximating nonlinear operators with Volterra series}. IEEE Transactions on Circuits and Systems, 32(11):1150--1171, 1985.
+
+\bibitem{potts2010prony} Daniel Potts and Manfred Tasche. Parameter estimation for exponential sums by approximate Prony method. Signal Processing, 90(5):1631--1642, 2010. \href{https://doi.org/10.1016/j.sigpro.2009.11.012}{doi:\nolinkurl{10.1016/j.sigpro.2009.11.012}}.
 
 \bibitem{cho2014gru} Kyunghyun Cho, Bart van Merriënboer, Caglar Gulcehre, Dzmitry Bahdanau, Fethi Bougares, Holger Schwenk, and Yoshua Bengio. Learning phrase representations using RNN encoder-- decoder for statistical machine translation. In Proceedings of the 2014 Conference on Empirical Methods in Natural Language Processing (EMNLP), pages 1724--1734, 2014. \href{https://doi.org/10.3115/v1/D14-1179}{doi:\nolinkurl{10.3115/v1/D14-1179}}.
 
