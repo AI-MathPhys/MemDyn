@@ -1,12 +1,29 @@
 # MemDyn
 
-**Learn how a network responds to perturbations, and separate the strength of an interaction from the time its effects persist.**
+[![Manuscript PDF](https://img.shields.io/badge/Manuscript-PDF-b31b1b.svg)](manuscript/MemDyn_manuscript.pdf)
+[![PyPI](https://img.shields.io/pypi/v/memdyn.svg)](https://pypi.org/project/memdyn/)
+[![Zenodo DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24874725.svg)](https://doi.org/10.5281/zenodo.24874725)
+[![MIT license](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)](pyproject.toml)
+[![JAX backend](https://img.shields.io/badge/backend-JAX-orange.svg)](src/memdyn/dynamics.py)
+[![Lean 4.36.0 with zero sorry placeholders](https://img.shields.io/badge/Lean%204-4.36.0%20%7C%200%20sorry-6f42c1.svg)](lean/README.md)
 
-[Read the paper](manuscript/MemDyn_manuscript.pdf) · [Reproduce the results](REPRODUCIBILITY.md) · [Check the Lean proofs](lean/README.md) · [Browse the figures](figures/README.md) · [Run an example](examples/) · [PyPI](https://pypi.org/project/memdyn/) · [Zenodo](https://doi.org/10.5281/zenodo.24874725)
+**[MemDyn: Learning Interacting Dynamical Systems with Source-Isolated Adaptive Memory](manuscript/MemDyn_manuscript.pdf)**<br>
+[Aurélien Pélissier](https://orcid.org/0000-0001-6638-5829) · 2026
 
-[![MemDyn assigns each source private memory channels and combines their outputs through direct, delayed and pairwise interactions.](figures/Overview.png)](manuscript/MemDyn_manuscript.pdf)
+[Try the library](#try-the-library) · [Run an example](examples/) · [Reproduce the results](REPRODUCIBILITY.md) · [Browse the figures](figures/README.md) · [Check the Lean proofs](lean/README.md) · [Cite MemDyn](#cite-memdyn)
 
-A brief pulse can have a large effect because the connection is strong, because the source retains its history, or both. MemDyn gives each source its own adaptive, two-stage filters. At steady state, each filter returns the same normalized input. This common scale makes the interaction weights easier to interpret. The paper describes which perturbations identify those weights, including in networks with feedback.
+## Abstract
+
+Learning how interacting systems respond to perturbations is a central challenge in scientific machine learning. A large response to a brief stimulus can arise from strong interactions, persistent memory or both, leaving distinct mechanisms compatible with equally accurate predictions.
+
+Here we introduce **MemDyn**, a continuous-time learning framework that separates how individual components retain their history from how they influence one another. By allowing memory to adapt while preserving a common response scale, MemDyn enables the independent interpretation of interaction strengths and response kinetics. We establish conditions under which controlled perturbations identify interactions even in the presence of feedback.
+
+Across biological, physical and socioeconomic systems, we show that the benefits of adaptive memory depend on the underlying dynamics and that similar predictive accuracy can conceal substantial differences in inferred interactions. We further demonstrate how ambiguities in observed responses can guide the design of perturbations that distinguish competing mechanisms. These findings open a path toward dynamical models that actively guide the experimental discovery of the mechanisms governing complex systems.
+
+[![MemDyn gives each source its own memory channels and combines their outputs through direct, delayed and pairwise interactions.](figures/Overview.png)](manuscript/MemDyn_manuscript.pdf)
+
+*Graphical abstract. Each source has its own two-stage filters. Their rates control how quickly a response builds and fades. Under a sustained input, every filter settles at the same scale, so the interaction weights can be compared across channels.*
 
 ## Try the library
 
