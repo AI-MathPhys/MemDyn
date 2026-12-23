@@ -1,10 +1,9 @@
 module
 
 public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
-public import Mathlib.LinearAlgebra.Matrix.Rank
+public import MemDyn.Core.Contrast
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Tactic.FieldSimp
-public import Mathlib.Tactic.LinearCombination
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.Ring
 
@@ -44,8 +43,17 @@ theorem singleClamp {R : Type} [Fintype R] (B : R → ℝ) {a D δ slope Y : ℝ
 theorem pairClamp {a b δ wi wk g : ℝ} (Y : ℝ → ℝ → ℝ) (hab : a * b ≠ 0)
     (eq : ∀ x y, δ * (Y x y - Y 0 0) = x * wi + y * wk + x * y * g) :
     g = δ / (a * b) * (Y a b - Y a 0 - Y 0 b + Y 0 0) := by
-  rw [div_mul_eq_mul_div, eq_div_iff hab]
-  linear_combination -eq a b + eq a 0 + eq 0 b
+  have he : (fun x y => δ * (Y x y - Y 0 0)) =
+      production (fun x => x * wi) (fun y => y * wk) id id 0 g := by
+    funext x y
+    rw [eq]
+    simp only [production, id_eq]
+    ring
+  have h := contrast_affine Y δ (Y 0 0) a 0 b 0
+  rw [he, mixedProduction] at h
+  simp only [id_eq, sub_zero, contrast] at h
+  rw [div_mul_eq_mul_div, eq_div_iff hab, ← h]
+  ring
 
 section Feedback
 variable {N S : Type} [Fintype N] [Fintype S]

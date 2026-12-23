@@ -1,6 +1,8 @@
 module
 
-public import MemDyn.Identification
+public import Mathlib.Tactic.LinearCombination
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.Positivity
 public import Mathlib.Analysis.Calculus.Deriv.MeanValue
 
 @[expose] public section

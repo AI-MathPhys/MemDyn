@@ -1,7 +1,7 @@
 module
 
 public import MemDyn.Channels
-public import MemDyn.HalfTimes
+public import MemDyn.Dynamics.Step
 public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 
 @[expose] public section

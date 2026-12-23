@@ -3,9 +3,7 @@ module
 public import Mathlib.Probability.Distributions.Gaussian.Real
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
-public import Mathlib.Analysis.InnerProductSpace.PiL2
-public import Mathlib.Tactic.Linarith
-public import Mathlib.Tactic.Ring
+public import MemDyn.Core.Loss
 
 @[expose] public section
 
@@ -70,8 +68,11 @@ theorem decision (x u v : E) :
 theorem fittedMargin (x μ v w : E) :
     ‖x - w‖ ^ 2 ≤ ‖x - v‖ ^ 2 ↔
       ‖w - v‖ ^ 2 / 2 - ⟪w - v, μ - v⟫ ≤ ⟪w - v, x - μ⟫ := by
-  simp only [norm_sub_sq_real, inner_sub_left, inner_sub_right, real_inner_self_eq_norm_sq]
-  rw [real_inner_comm x w, real_inner_comm x v]
+  have gain := lossReduction (x - v) (w - v)
+  rw [sub_sub_sub_cancel_right, real_inner_comm (w - v) (x - v)] at gain
+  have split : ⟪w - v, x - v⟫ = ⟪w - v, x - μ⟫ + ⟪w - v, μ - v⟫ := by
+    rw [← inner_add_right, sub_add_sub_cancel]
+  rw [split] at gain
   constructor <;> intro h <;> linarith
 end Geometry
 

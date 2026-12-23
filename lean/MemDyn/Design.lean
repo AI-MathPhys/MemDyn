@@ -1,6 +1,6 @@
 module
 
-public import Mathlib.Analysis.Calculus.Deriv.MeanValue
+public import MemDyn.Core.Weights
 
 @[expose] public section
 
@@ -54,8 +54,10 @@ of the worst-case distance, if one exists. -/
 theorem worstBound {I : Type} [Fintype I] (w d : I → ℝ) (hw : ∀ i, 0 ≤ w i)
     (total : ∑ i, w i = 1) (lower optimum : ℝ) (hd : ∀ i, lower ≤ d i)
     (upper : ∑ i, w i * d i ≤ optimum) : lower ≤ optimum := by
+  let weights : Weights I := ⟨w, hw, total⟩
   calc
-    lower = ∑ i, w i * lower := by rw [← Finset.sum_mul, total, one_mul]
-    _ ≤ _ := (Finset.sum_le_sum (fun i _ => mul_le_mul_of_nonneg_left (hd i) (hw i))).trans upper
+    lower = ∑ i, w i * lower := (weights.sum_const lower).symm
+    _ ≤ ∑ i, w i * d i := weights.sum_le_sum (f := fun _ => lower) (g := d) fun i _ => hd i
+    _ ≤ optimum := upper
 
 end MemDyn.Design

@@ -1,12 +1,12 @@
 module
 
-public import MemDyn.Identification
-public import Mathlib.Analysis.Calculus.Deriv.MeanValue
+public import MemDyn.Spectrum.Residues
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.NormNum
 
 @[expose] public section
 
 /-! # Appendix A.10. Transfers, vector residues and pole matching. -/
-open Filter Topology
 noncomputable section
 namespace MemDyn
 
@@ -49,44 +49,6 @@ theorem recoverPartner {p q R ρ : ℝ} (hp : 0 < p) (hq : p < q) (hR : 0 < R)
 section Spectrum
 variable {I J : Type} [Fintype I]
 
-/-- Each index labels one pole, not one channel. Columns are observed targets. -/
-def spectrum (rate : I → ℝ) (c : I → J → ℝ) (s : ℝ) (j : J) :=
-  ∑ i, c i j / (s + rate i)
-
-/-- Removing a single denominator and approaching its pole isolates its residue. -/
-theorem residueLimit (rate : I → ℝ) (hinj : Function.Injective rate)
-    (c : I → J → ℝ) (i : I) (j : J) :
-    Tendsto (fun s => (s + rate i) * spectrum rate c s j)
-      (𝓝[≠] (-rate i)) (𝓝 (c i j)) := by
-  classical
-  have ht : Tendsto (fun s : ℝ => s) (𝓝[≠] (-rate i)) (𝓝 (-rate i)) :=
-    tendsto_nhdsWithin_of_tendsto_nhds tendsto_id
-  have hl : ∀ k, Tendsto (fun s => (s + rate i) * (c k j / (s + rate k)))
-      (𝓝[≠] (-rate i)) (𝓝 (if k = i then c i j else 0)) := by
-    intro k
-    split
-    · next h =>
-      subst k
-      apply tendsto_const_nhds.congr'
-      filter_upwards [self_mem_nhdsWithin] with s hs
-      have hne : s + rate i ≠ 0 := by
-        exact fun he => hs (eq_neg_of_add_eq_zero_left he)
-      field_simp
-    · next h =>
-      have hne : -rate i + rate k ≠ 0 := by
-        intro he
-        exact h (hinj (by linarith))
-      simpa using (ht.add_const (rate i)).mul
-        (tendsto_const_nhds (x := c k j) |>.div (ht.add_const (rate k)) hne)
-  simpa [spectrum, Finset.mul_sum] using tendsto_finsetSum Finset.univ (fun k _ => hl k)
-
-theorem uniqueResidues (rate : I → ℝ) (hinj : Function.Injective rate)
-    (c d : I → J → ℝ) (he : spectrum rate c = spectrum rate d) : c = d := by
-  funext i j
-  have hl := residueLimit rate hinj c i j
-  rw [he] at hl
-  exact tendsto_nhds_unique hl (residueLimit rate hinj d i j)
-
 /-- A fixed-point-free involution enumerates unordered pairs without
 choosing either a channel order or an order of stages. -/
 structure Pairing (I : Type) where
@@ -113,6 +75,23 @@ theorem recoverWeights (pos : ∀ i, 0 < rate i) (inj : Function.Injective rate)
   unfold reconstruct residues
   field_simp
 
+omit [Fintype I] in
+theorem recoverResidues (pos : ∀ i, 0 < rate i) (inj : Function.Injective rate)
+    (c : I → J → ℝ) : residues rate P (reconstruct rate P c) = c := by
+  calc
+    _ = reconstruct rate P (residues rate P c) := by
+      funext i j
+      unfold residues reconstruct
+      rw [mul_left_comm]
+    _ = c := recoverWeights rate P pos inj c
+
+omit [Fintype I] in
+theorem oppositeResidues (B : I → J → ℝ) (hB : ∀ i, B (P.mate i) = B i) (i : I) :
+    residues rate P B (P.mate i) = -residues rate P B i := by
+  funext j
+  simp only [residues, P.invol i, hB i, Pi.neg_apply]
+  rw [← neg_sub (rate (P.mate i)) (rate i), div_neg, neg_mul, mul_comm (rate i)]
+
 /-- Regroup the terms of the simple-pole expansion into channel transfers.
 Each unordered pair occurs twice in the sum on the right. -/
 theorem pairedTransfer (inj : Function.Injective rate)
@@ -129,8 +108,8 @@ theorem pairedTransfer (inj : Function.Injective rate)
   refine Finset.sum_congr rfl fun i _ => ?_
   change f i + f (P.mate i) = _
   rw [partialFractions _ (inj.ne (P.distinct i).symm) (hs i) (hs _)]
-  simp only [f, residues, P.invol i, hB i]
-  rw [← neg_sub (rate (P.mate i)) (rate i), div_neg, neg_mul, neg_div, mul_comm (rate i)]
+  simp only [f, oppositeResidues rate P B hB i, Pi.neg_apply]
+  unfold residues
   ring
 
 /-- Proposition 4 on the recovered simple-pole spectrum. Equality of
@@ -143,23 +122,14 @@ theorem compatibleIff (pos : ∀ i, 0 < rate i) (inj : Function.Injective rate)
   constructor
   · rintro ⟨B, hB, he⟩
     rw [← uniqueResidues rate inj _ _ he]
-    intro i
-    funext j
-    simp only [residues, P.invol i, hB i, Pi.neg_apply]
-    rw [← neg_sub (rate (P.mate i)) (rate i), div_neg, neg_mul, mul_comm (rate i)]
+    exact oppositeResidues rate P B hB
   · intro hc
     refine ⟨reconstruct rate P c, ?_, ?_⟩
     · intro i
       funext j
       simp only [reconstruct, P.invol i, hc i, Pi.neg_apply]
       rw [← neg_sub (rate (P.mate i)) (rate i), neg_div, neg_mul_neg, mul_comm (rate i)]
-    · suffices residues rate P (reconstruct rate P c) = c by rw [this]
-      funext i j
-      have hp := pos i
-      have hq := pos (P.mate i)
-      have hd := sub_ne_zero.mpr (inj.ne (P.distinct i))
-      unfold reconstruct residues
-      field_simp
+    · rw [recoverResidues rate P pos inj]
 
 omit [Fintype I] in
 theorem uniqueMatching (c : I → J → ℝ) (Q : Pairing I)
@@ -168,26 +138,6 @@ theorem uniqueMatching (c : I → J → ℝ) (Q : Pairing I)
     P.mate = Q.mate := by
   funext i
   exact (unique i).unique (hP i) (hQ i)
-
-/-- A nonzero residue cannot disappear in another simple-pole representation. -/
-theorem visibleRate {K : Type} [Fintype K] (r : K → ℝ)
-    (inj : Function.Injective rate) (c : I → J → ℝ) (d : K → J → ℝ)
-    (he : spectrum rate c = spectrum r d) (i : I) (j : J) (hv : c i j ≠ 0) :
-    ∃ k, r k = rate i := by
-  by_contra! h
-  have hc : ContinuousAt (fun s => spectrum r d s j) (-rate i) := by
-    unfold spectrum
-    rw [ContinuousAt]
-    apply tendsto_finsetSum
-    intro k _
-    exact tendsto_const_nhds.div (tendsto_id.add_const _)
-      (show -rate i + r k ≠ 0 by intro H; exact h k (by linarith))
-  have hl := residueLimit rate inj c i j
-  rw [he] at hl
-  have hz := (continuousAt_id.add (continuousAt_const (y := rate i))).mul hc
-  apply hv
-  convert tendsto_nhds_unique hl (hz.continuousWithinAt (s := { -rate i }ᶜ)) using 1
-  simp
 
 end Spectrum
 end MemDyn

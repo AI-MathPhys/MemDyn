@@ -78,17 +78,14 @@ theorem visibleFromPositive (r : I → ℝ) (q : K → ℝ) (c : I → J → ℝ
     (hr : ∀ i, 0 < r i) (hq : ∀ k, 0 < q k) (inj : Function.Injective r)
     (he : ∀ s, 0 < s → spectrum r c s = spectrum q d s)
     (i : I) (j : J) (hv : c i j ≠ 0) : ∃ k, q k = r i := by
-  classical
-  by_contra! h
-  have e := residueFromPositive r q c d hr hq he (r i) j
-  simp [inj.eq_iff, h, hv] at e
+  exact rate_mem_of_residues (q := q) (d := d) inj
+    (funext fun p => funext (residueFromPositive r q c d hr hq he p)) i j hv
 
 theorem matchingFromPositive (r : I → ℝ) (P : Pairing I)
     (pos : ∀ i, 0 < r i) (inj : Function.Injective r) (c : I → J → ℝ) :
     (∃ B : I → J → ℝ, (∀ i, B (P.mate i) = B i) ∧
       ∀ s, 0 < s → ∀ j, (∑ i, B i j * transfer (r i) (r (P.mate i)) s) / 2 =
         spectrum r c s j) ↔ ∀ i, c (P.mate i) = -c i := by
-  classical
   rw [← compatibleIff r P pos inj c]
   constructor
   · rintro ⟨B, hb, H⟩
@@ -96,9 +93,8 @@ theorem matchingFromPositive (r : I → ℝ) (P : Pairing I)
     have he (s : ℝ) (hs : 0 < s) : spectrum r (residues r P B) s = spectrum r c s := by
       funext j
       rw [pairedTransfer r P inj B hb s (fun i => (add_pos hs (pos i)).ne') j, H s hs]
-    have eq : residues r P B = c := by
-      funext i j
-      simpa [inj.eq_iff] using residueFromPositive r r _ _ pos pos he (r i) j
+    have eq : residues r P B = c := residues_ext inj
+      (funext fun p => funext (residueFromPositive r r _ _ pos pos he p))
     rw [eq]
   · rintro ⟨B, hb, H⟩
     refine ⟨B, hb, fun s hs j => ?_⟩

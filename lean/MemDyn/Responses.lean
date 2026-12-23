@@ -1,9 +1,10 @@
 module
 
-public import MemDyn.Identification
+public import MemDyn.Core.Contrast
+public import MemDyn.Dynamics.Comparison
+public import Mathlib.LinearAlgebra.Matrix.Rank
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import MemDyn.Core.Loss
 
 @[expose] public section
 
@@ -15,18 +16,6 @@ namespace MemDyn
 section Pair
 variable {A B : Type} (f : A → ℝ) (g : B → ℝ) (u : A → ℝ) (v : B → ℝ)
     (c γ : ℝ)
-
-/-- The functions f and g absorb all effects involving only one varied history. -/
-def production (x : A) (y : B) := f x + g y + c + γ * u x * v y
-
-def contrast (p : A → B → ℝ) (x x₀ : A) (y y₀ : B) :=
-  p x y - p x y₀ - p x₀ y + p x₀ y₀
-
-theorem mixedProduction (x x₀ : A) (y y₀ : B) :
-    contrast (production f g u v c γ) x x₀ y y₀ =
-      γ * (u x - u x₀) * (v y - v y₀) := by
-  unfold contrast production
-  ring
 
 /-- Proposition 1, rank assertion, with arbitrary common baseline histories. -/
 theorem mixedRank {M N : Type} [Fintype N] [DecidableEq N]
@@ -56,14 +45,6 @@ theorem twoWindowsImpossible (r : ℝ) (hr : r ≠ 0) (a b c d : ℝ)
   exact mul_ne_zero hr hr h
 end Pair
 
-/-- Proposition 3. The common-forecast bound specializes to Hilbert L² errors. -/
-theorem resetLowerBound {E : Type*} [NormedAddCommGroup E] (y₁ y₂ forecast : E) :
-    ‖y₁ - y₂‖ / 2 ≤ max ‖forecast - y₁‖ ‖forecast - y₂‖ := by
-  have h := norm_sub_le_norm_sub_add_norm_sub y₁ forecast y₂
-  rw [norm_sub_rev y₁ forecast] at h
-  linarith [le_max_left ‖forecast - y₁‖ ‖forecast - y₂‖,
-    le_max_right ‖forecast - y₁‖ ‖forecast - y₂‖]
-
 theorem imperfectReset {E : Type*} [NormedAddCommGroup E] (a b x y : E)
     (err : ℝ) (h : ‖x - y‖ ≤ err) :
     ‖a - b‖ ≤ 2 * max ‖x - a‖ ‖y - b‖ + err := by
@@ -71,6 +52,12 @@ theorem imperfectReset {E : Type*} [NormedAddCommGroup E] (a b x y : E)
   rw [norm_sub_rev a x] at h₁
   linarith [norm_sub_le_norm_sub_add_norm_sub x y b,
     le_max_left ‖x - a‖ ‖y - b‖, le_max_right ‖x - a‖ ‖y - b‖]
+
+/-- Proposition 3. The common-forecast bound specializes to Hilbert L² errors. -/
+theorem resetLowerBound {E : Type*} [NormedAddCommGroup E] (y₁ y₂ forecast : E) :
+    ‖y₁ - y₂‖ / 2 ≤ max ‖forecast - y₁‖ ‖forecast - y₂‖ := by
+  have h := imperfectReset y₁ y₂ forecast forecast 0 (by simp)
+  linarith
 
 /-- Variation of constants derived directly from both target ODEs.
 The common direct drive cancels before integration. -/
@@ -83,10 +70,9 @@ theorem splice (a b δ : ℝ) (y z direct p q : ℝ → ℝ)
   let F := fun s => Real.exp (-δ * (b - s)) * (y s - z s)
   have h : ∀ s ∈ Set.uIcc a b, HasDerivAt F (Real.exp (-δ * (b - s)) * (p s - q s)) s := by
     intro s hs
-    have hd := ((((hasDerivAt_id' s).const_sub b).const_mul (-δ)).exp).mul
-      ((hy s hs).sub (hz s hs))
-    convert hd using 1
-    simp
+    have de : HasDerivAt (fun t => -δ * (b - t)) δ s := by
+      simpa using (((hasDerivAt_id' s).const_sub b).const_mul (-δ))
+    convert integratingFactor de ((hy s hs).fun_sub (hz s hs)) using 1
     ring
   have e := intervalIntegral.integral_eq_sub_of_hasDerivAt h hi
   rw [e]
@@ -97,13 +83,11 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
 theorem mseGain (R Q : E) (m : ℝ) :
     (‖R‖ ^ 2 - ‖R - Q‖ ^ 2) / m = (2 * ⟪R, Q⟫ - ‖Q‖ ^ 2) / m := by
-  rw [norm_sub_sq_real]
-  ring
+  rw [lossReduction]
 
 theorem improvesIff (R Q : E) {m : ℝ} (hm : 0 < m) :
     ‖R - Q‖ ^ 2 / m < ‖R‖ ^ 2 / m ↔ ‖Q‖ ^ 2 < 2 * ⟪R, Q⟫ := by
-  rw [div_lt_div_iff_of_pos_right hm, norm_sub_sq_real]
-  constructor <;> intro h <;> linarith
+  rw [div_lt_div_iff_of_pos_right hm, lossImproves]
 
 theorem ridgeLeakage (o q : E) {η : ℝ} (hη : 0 < η) :
     let c := ⟪o, q⟫ / (‖o‖ ^ 2 + η)
@@ -118,8 +102,9 @@ theorem ridgeLeakage (o q : E) {η : ℝ} (hη : 0 < η) :
 theorem ridgeSplit (Y X Z : E) (hxz : ⟪X, Z⟫ = 0) (μ ν : ℝ) :
     ‖Y - X - Z‖ ^ 2 + μ + ν =
       (‖Y - X‖ ^ 2 + μ) + (‖Z‖ ^ 2 - 2 * ⟪Y, Z⟫ + ν) := by
-  rw [norm_sub_sq_real (Y - X), inner_sub_left, hxz]
-  ring
+  have gain := lossReduction (Y - X) Z
+  rw [inner_sub_left, hxz] at gain
+  linarith
 
 /-- Proposition 5. Equality of observed minimizer sets at a fixed latent
 coefficient, including zero penalty. Uniqueness is not required. -/

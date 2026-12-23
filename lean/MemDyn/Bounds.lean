@@ -1,46 +1,47 @@
 module
 
-public import MemDyn.HalfTimes
+public import MemDyn.Dynamics.Step
 
 @[expose] public section
 
 /-! # Appendix A.3. Bounds along solutions
 
-We use integrating-factor comparison with explicit upper barriers. Applying
-the same lemma to a negated signal gives the lower bound.
+The two stages and the target use the same absolute-value comparison.
 -/
 open Set Real
 noncomputable section
 namespace MemDyn
 
-private theorem upperBarrier {x a A u : ℝ → ℝ} {m E H M T : ℝ}
+/-- Propagate an exponentially decaying input excess through one stage.
+Setting E = 0 gives the first-stage estimate without an upper rate bound. -/
+theorem stageBound {x a A u : ℝ → ℝ} {m E H M T : ℝ}
     (hT : 0 ≤ T) (hE : 0 ≤ E) (hH : 0 ≤ H) (hm : 0 < m) (hM : 0 ≤ M)
     (ha : ∀ t, 0 ≤ t → m ≤ a t) (hb : ∀ t, 0 ≤ t → a t * E ≤ M * E)
     (hd : ∀ t, 0 ≤ t → HasDerivAt A (a t) t)
     (hx : ∀ t, 0 ≤ t → HasDerivAt x (a t * (u t - x t)) t)
-    (hu : ∀ t, 0 ≤ t → u t ≤ 1 + exp (-m*t) * E)
-    (hi : x 0 ≤ 1 + H) :
-    x T ≤ 1 + exp (-m*T) * (H + M*T*E) := by
-  let d := fun t => exp (-m*t) * (-m * (H + M*t*E) + M*E) - a t * (u t - x t)
-  apply sub_nonneg.mp
-  refine comparison (f := fun t => 1 + exp (-m*t) * (H + M*t*E) - x t)
-    (d := d) hT (by simpa using sub_nonneg.mpr hi) ?_ hd ?_
-  · intro t ht
+    (hu : ∀ t, 0 ≤ t → |u t| ≤ 1 + exp (-m*t) * E)
+    (hi : |x 0| ≤ 1 + H) :
+    |x T| ≤ 1 + exp (-m*T) * (H + M*T*E) := by
+  let b := fun t => 1 + exp (-m*t) * (H + M*t*E)
+  let db := fun t => exp (-m*t) * (-m * (H + M*t*E) + M*E)
+  refine absBarrier (b := b) (db := db) hT (by simpa [b] using hi) hx ?_ hd ?_
+  · intro t _
     have e := ((hasDerivAt_id' t).const_mul (-m)).exp
     have l := (((hasDerivAt_id' t).const_mul M).mul_const E).const_add H
-    convert ((e.mul l).const_add 1).sub (hx t ht) using 1
-    unfold d
+    convert (e.mul l).const_add 1 using 1
+    unfold db
     ring
   · intro t ht
     have ht' := ht.1
+    have pos := hm.le.trans (ha t ht')
+    rw [mul_sub, sub_add_cancel, abs_mul, abs_of_nonneg pos]
     have p := mul_nonneg (sub_nonneg.mpr (ha t ht'))
       (mul_nonneg (exp_pos (-m*t)).le (show 0 ≤ H + M*t*E by positivity))
-    have q := mul_le_mul_of_nonneg_left (hu t ht') (hm.le.trans (ha t ht'))
+    have q := mul_le_mul_of_nonneg_left (hu t ht') pos
     have r := mul_le_mul_of_nonneg_left (hb t ht') (exp_pos (-m*t)).le
-    unfold d
+    unfold db b
     linarith
 
-set_option maxHeartbeats 600000 in
 theorem cascadeBounds {z h u a b A B : ℝ → ℝ} {m M E H : ℝ}
     (hm : 0 < m) (hM : 0 ≤ M) (hE : 0 ≤ E) (hH : 0 ≤ H)
     (ha : ∀ t, 0 ≤ t → m ≤ a t) (hb : ∀ t, 0 ≤ t → m ≤ b t)
@@ -52,29 +53,11 @@ theorem cascadeBounds {z h u a b A B : ℝ → ℝ} {m M E H : ℝ}
     (hu : ∀ t, 0 ≤ t → |u t| ≤ 1)
     (hz : |z 0| ≤ 1 + E) (hh : |h 0| ≤ 1 + H) (T : ℝ) (hT : 0 ≤ T) :
     |z T| ≤ 1 + exp (-m*T)*E ∧ |h T| ≤ 1 + exp (-m*T)*(H + M*T*E) := by
-  have neg {x w r : ℝ → ℝ} (dx : ∀ t, 0 ≤ t → HasDerivAt x (r t * (w t - x t)) t)
-      (t : ℝ) (ht : 0 ≤ t) :
-      HasDerivAt (fun s => -x s) (r t * (-w t - -x t)) t := by
-    convert (dx t ht).neg using 1
-    ring
   have first (t : ℝ) (ht : 0 ≤ t) : |z t| ≤ 1 + exp (-m*t)*E := by
-    apply abs_le.mpr
-    constructor
-    · apply neg_le.mp
-      simpa using upperBarrier (x := fun s => -z s) (u := fun s => -u s) ht (le_refl (0 : ℝ)) hE hm
-        (le_refl (0 : ℝ)) ha (by simp) dA (neg dz)
-        (by intro s hs; simpa using (neg_le_abs (u s)).trans (hu s hs))
-        ((neg_le_abs _).trans hz)
-    · simpa using upperBarrier (x := z) (u := u) ht (le_refl (0 : ℝ)) hE hm (le_refl (0 : ℝ)) ha
-        (by simp) dA dz (by intro s hs; simpa using (le_abs_self _).trans (hu s hs))
-        ((le_abs_self _).trans hz)
-  have bound := fun t ht => mul_le_mul_of_nonneg_right (hub t ht) hE
-  refine ⟨first T hT, abs_le.mpr ⟨neg_le.mp ?_, ?_⟩⟩
-  · exact upperBarrier (x := fun s => -h s) (u := fun s => -z s) hT hE hH hm hM hb bound dB (neg dh)
-      (fun s hs => (neg_le_abs _).trans (first s hs)) ((neg_le_abs _).trans hh)
-  · exact upperBarrier (x := h) (u := z) hT hE hH hm hM hb bound dB dh
-      (fun s hs => (le_abs_self _).trans (first s hs)) ((le_abs_self _).trans hh)
-
+    simpa using stageBound (u := u) (x := z) (E := 0) (M := 0) ht le_rfl hE hm le_rfl
+      ha (by simp) dA dz (by simpa using hu) hz
+  exact ⟨first T hT, stageBound (x := h) (u := z) hT hE hH hm hM hb
+    (fun t ht => mul_le_mul_of_nonneg_right (hub t ht) hE) dB dh first hh⟩
 
 /-- Target bound with an arbitrary drive bounded in magnitude by P. -/
 theorem targetBound {y p : ℝ → ℝ} {δ P T : ℝ} (hδ : 0 < δ) (hT : 0 ≤ T)
@@ -90,21 +73,9 @@ theorem targetBound {y p : ℝ → ℝ} {δ P T : ℝ} (hδ : 0 < δ) (hT : 0 �
     ring
   have A (t : ℝ) (_ : 0 ≤ t) : HasDerivAt (fun s => δ*s) δ t := by
     simpa using (hasDerivAt_id' t).const_mul δ
-  apply abs_le.mpr
-  constructor
-  · apply sub_nonneg.mp
-    rw [sub_neg_eq_add, add_comm]
-    apply comparison (f := fun t => bound t + y t)
-      (d := fun t => P - δ*bound t + (p t - δ*y t)) hT _ (fun t ht => (db t).add (dy t ht)) A
-    · intro t ht
-      linarith [(abs_le.mp (hp t ht.1)).1]
-    · simpa [bound] using (neg_le_iff_add_nonneg.mp (neg_le_abs (y 0)))
-  · apply sub_nonneg.mp
-    refine comparison (f := fun t => bound t - y t)
-      (d := fun t => P - δ*bound t - (p t - δ*y t)) hT ?_ (fun t ht => (db t).sub (dy t ht)) A ?_
-    · simpa [bound] using sub_nonneg.mpr (le_abs_self (y 0))
-    · intro t ht
-      linarith [(abs_le.mp (hp t ht.1)).2]
+  refine absBarrier (b := bound) hT (by simp [bound]) dy (fun t _ => db t) A ?_
+  intro t ht
+  simpa only [sub_add_cancel] using hp t ht.1
 
 theorem afterShutoff (p : Step) {T α b : ℝ} (hT : 0 < T) (hα : 0 < α) (hb : 0 < b) :
     0 < b * (α * p.x T - α * p.v T) :=

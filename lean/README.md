@@ -40,6 +40,21 @@ example {a z h u v : ℝ} (hu : 0 < u) (hv : 0 < v)
 
 Use **Go to Definition** on a name to jump to the proof. To work on one topic, run, for example, `lake build MemDyn.HalfTimes`. Imports also work individually, such as `import MemDyn.Channels`.
 
+## Shared results
+
+Use `import MemDyn` for the whole project. To build on one argument, import its module directly. The file paths group related proofs. The public names stay in their original namespaces.
+
+| Module | What it proves once | Where it is used |
+| --- | --- | --- |
+| [Core.Contrast](MemDyn/Core/Contrast.lean) | A four-condition contrast cancels terms that depend on a single source. | `pairClamp` takes scalar levels as inputs. `mixedRank` and `partnerClamp` take entire histories. |
+| [Core.Loss](MemDyn/Core/Loss.lean) | `lossReduction` expands the change in squared error after a correction. | Test MSE, the ridge objective and `Exchange.fittedMargin` for a rival template. |
+| [Core.Weights](MemDyn/Core/Weights.lean) | Weighted inequalities need only hold at indices with positive weight. | Monotonicity and order of half-time curves, plus the worst-case bound in experimental design. |
+| [Dynamics.Comparison](MemDyn/Dynamics/Comparison.lean) | One integrating factor gives a sign comparison, a two-sided barrier and a comparison for a single relaxation stage. | Both cascade stages, the target bound and the memory-reset integral. |
+| [Dynamics.Step](MemDyn/Dynamics/Step.lean) | A normalized two-stage solution increases to one and respects stagewise rate order. | Weighted half-times, the post-shutoff slope and the constant-rate transfer calculation. |
+| [Spectrum.Residues](MemDyn/Spectrum/Residues.lean) | `totalResidue` sums coefficients at each rate. Its value determines visibility and, for distinct rates, individual coefficients. | Equality of the full spectra and equality on positive frequencies supply the same input to the identification proofs. |
+
+For example, follow `relaxationOrder` in [Comparison](MemDyn/Dynamics/Comparison.lean). [Step.faster](MemDyn/Dynamics/Step.lean) applies it twice. The first application compares the two first-stage outputs, which become the inputs to the second application. [progressOrder](MemDyn/HalfTimes.lean) then combines the channel comparisons with `Weights.sum_le_sum`. This last step is also available for other weighted observables.
+
 ## Paper to proof
 
 Names below are relative to `MemDyn`. The labels in the first column are searchable in the [LaTeX source](../manuscript/main.tex).
@@ -47,8 +62,8 @@ Names below are relative to `MemDyn`. The labels in the first column are searcha
 | Paper result | Start here | What Lean checks |
 | --- | --- | --- |
 | Theorem 1 · `thm:main_arch` | [Identification](MemDyn/Identification.lean) and [Feedback](MemDyn/Feedback.lean) | `singleClamp` separates direct and delayed strength. `pairClamp` isolates the interaction by four measurements. `branchSlopes` differentiates the source and readout equations. `feedbackInversion` proves invertibility of the measured source changes and recovers the signed interaction matrix. |
-| Proposition 1 · `prop:expressivity` | [Density](MemDyn/Density.lean), [Laplace](MemDyn/Laplace.lean) and [Responses](MemDyn/Responses.lean) | `Kernels.kernelDensity` proves density of the signed span in real L¹ on the positive half-line. `mixedProduction` and `mixedRank` prove that a grid of mixed responses has rank at most one. |
-| Proposition 2 · `prop:half_times` | [HalfTimes](MemDyn/HalfTimes.lean) | `uniqueMidpoint` proves existence and uniqueness. `Step.complementary`, `equalRates`, `halfSign` and `halfOrder` give equality and both directions of the rate comparison. |
+| Proposition 1 · `prop:expressivity` | [Density](MemDyn/Density.lean), [Laplace](MemDyn/Laplace.lean) and [Responses](MemDyn/Responses.lean) | `Kernels.kernelDensity` proves density of the signed span in real L¹ on the positive half-line. [`mixedProduction`](MemDyn/Core/Contrast.lean) and `mixedRank` prove that a grid of mixed responses has rank at most one. |
+| Proposition 2 · `prop:half_times` | [Step](MemDyn/Dynamics/Step.lean) and [HalfTimes](MemDyn/HalfTimes.lean) | `uniqueMidpoint` proves existence and uniqueness. `Step.complementary`, `equalRates`, `halfSign` and `halfOrder` give equality and both directions of the rate comparison. |
 | Proposition 3 · `prop:nonmarkov` | [Responses](MemDyn/Responses.lean) | `resetLowerBound` holds in any normed additive group, including L². `imperfectReset` allows different forecasts. `splice` integrates the two target equations with a common direct drive. At equal initial states its first term vanishes. |
 | Corollary 1 · `cor:mean_memory` | [Responses](MemDyn/Responses.lean) and [HalfTimes](MemDyn/HalfTimes.lean) | `partnerClamp` cancels the interaction and partner amplitude when the mixed plateau is nonzero. Use the arithmetic mean as `u` and uniform `Weights` for midpoint recovery. |
 | Proposition 4 · `prop:channels` | [Transfer](MemDyn/Transfer.lean), [Channels](MemDyn/Channels.lean) and [Poles](MemDyn/Poles.lean) | `directLimit`, `residueFromPositive` and `visibleFromPositive` recover direct effects, residues and visible rates. `matchingFromPositive` characterizes compatible pairings. `recoverWeights` and `uniqueMatching` identify the remaining freedom. |
@@ -75,7 +90,7 @@ The formal proof uses a weighted Hilbert space in place of the paper's direct L�
 
 ## Where the proofs start
 
-- **Trajectories.** [Bounds](MemDyn/Bounds.lean) proves `cascadeBounds`, `targetBound` and the positive post-shutoff slope along supplied solutions. `Step` uses normalized progress from zero to one in both directions, so physical washout is $\alpha(1-v)$ and loading is $\alpha v$. Rates have primitives and a positive lower bound. Derivatives at time zero use a differentiable extension of each phase. Global ODE existence, uniqueness and the complete piecewise-input construction are outside this development.
+- **Trajectories.** [Bounds](MemDyn/Bounds.lean) proves `cascadeBounds`, `targetBound` and the positive post-shutoff slope along supplied solutions. [`Step`](MemDyn/Dynamics/Step.lean) uses normalized progress from zero to one in both directions, so physical washout is $\alpha(1-v)$ and loading is $\alpha v$. Rates have primitives and a positive lower bound. Derivatives at time zero use a differentiable extension of each phase. Global ODE existence, uniqueness and the complete piecewise-input construction are outside this development.
 - **Measurements and feedback.** Clamp proofs take the stated slope and plateau equations as inputs. `branchSlopes` assumes differentiable equilibrium curves through rest. The implicit-function construction and convergence to that branch are separate analytical questions. `hessianCorrection` takes the second-order chain rule identity as input.
 - **Transfers.** The measured signal is the production drive, with step height known and nonzero. Matching uses distinct positive rates on the recovered pole set. The exclusion of arbitrary rival banks with repeated poles at fixed width is outside the formalization.
 - **Regression and probability.** The projection proof starts from symmetry and reproduction of the observed columns. Use the same tie-breaking convention for a nonunique fit. The exchange calculation starts after whitening and projection, under one oriented assignment. It assumes independent Gaussian coordinates with the stated means. The whitening construction and the symmetry reduction over assignments are separate from the integration. `Exchange.rivalBound` needs the projected Gaussian laws and the implication from a wrong choice to a margin crossing.

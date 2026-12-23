@@ -4,7 +4,14 @@ import Lean.Util.CollectAxioms
 /-! Run after building with `lake env lean Audit.lean`. -/
 open Lean
 
--- Keep the principal results visible in the audit log.
+-- Inspect shared results as well as their applications.
+#print axioms MemDyn.absBarrier
+#print axioms MemDyn.relaxationOrder
+#print axioms MemDyn.Weights.sum_le_sum
+#print axioms MemDyn.totalResidueLimit
+#print axioms MemDyn.lossReduction
+#print axioms MemDyn.mixedProduction
+
 #print axioms MemDyn.branchSlopes
 #print axioms MemDyn.Kernels.kernelDensity
 #print axioms MemDyn.mixedRank
