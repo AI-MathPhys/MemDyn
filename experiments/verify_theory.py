@@ -376,7 +376,7 @@ def verify_all_theory(output_json: Path | None = None) -> dict:
 
 if __name__ == "__main__":
     repo_root = Path(__file__).resolve().parents[1]
-    out_file = repo_root / "results" / "theory_verification.json"
+    out_file = repo_root / "output" / "qa" / "theory_verification.json"
     out_file.parent.mkdir(parents=True, exist_ok=True)
     res = verify_all_theory(out_file)
     print(json.dumps(res, indent=2))

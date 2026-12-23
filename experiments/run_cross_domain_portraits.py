@@ -67,7 +67,7 @@ from memdyn.datasets import (  # noqa: E402
     load_msn2_population_trace,
 )
 
-OUT_DIR = ROOT / "results" / "cross_domain_portraits"
+OUT_DIR = ROOT / "output" / "reruns" / "cross_domain_portraits"
 RAW_ROOT = Path(os.environ.get("MEMDYN_DATA_DIR", str(ROOT / "data" / "raw")))
 
 PROMOTER_CHROMATIN_CLASS = {

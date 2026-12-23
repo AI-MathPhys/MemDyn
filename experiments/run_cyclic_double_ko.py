@@ -45,7 +45,7 @@ from memdyn.baselines import (  # noqa: E402
     fit_closed_loop_network,
 )
 
-OUT_DIR = ROOT / "results" / "cyclic_double_ko"
+OUT_DIR = ROOT / "output" / "reruns" / "cyclic_double_ko"
 
 MODELS: tuple[ClosedLoopModelFamily, ...] = (
     ClosedLoopModelFamily.MEMGRN,

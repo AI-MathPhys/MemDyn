@@ -41,7 +41,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from memdyn.theory_identifiability import partner_pole_from_mean_residue  # noqa: E402
 
-OUT_DIR = ROOT / "results" / "channel_disambiguation"
+OUT_DIR = ROOT / "output" / "reruns" / "channel_disambiguation"
 
 # System A: (2/3) T_{1,3} + (1/4) T_{2,4}
 # System B: (3/4) T_{1,4} + (1/6) T_{2,3}

@@ -1,7 +1,7 @@
 """Export deterministic continuous-time trajectory examples for manuscript mechanism figures.
 
 Generates verified continuous-time rollout curves (no synthetic mocks) saved to
-``results/trajectory_examples.npz`` for three core mechanistic regimes:
+``output/reruns/trajectory_examples.npz`` for three core mechanistic regimes:
   1. Cyclic zero-shot combinatorial double-KO trajectory ([0, 9] h with [5, 9] h extrapolation)
      from World 7001 of ``scripts/run_cyclic_double_ko.py`` comparing Ground Truth vs.
      Closed-Loop MemGRN, Selective SSM (Mamba), CfC, and PerturbODE.
@@ -52,7 +52,7 @@ from run_cyclic_double_ko import (  # noqa: E402
     _generate_cyclic_world,
 )
 
-OUT_NPZ = ROOT / "results" / "trajectory_examples.npz"
+OUT_NPZ = ROOT / "output" / "reruns" / "trajectory_examples.npz"
 
 
 def _export_cyclic_double_ko_example() -> dict[str, np.ndarray]:
@@ -169,7 +169,7 @@ def _export_cyclic_double_ko_example() -> dict[str, np.ndarray]:
 def _export_yeast_chromatin_example() -> dict[str, np.ndarray]:
     """Extract archived verified HXK1 (fast open) vs SIP18 (slow remodeled) 6-pulse curves."""
     stage3 = ROOT / "results" / "stage3"
-    raw_msn2 = ROOT / "data" / "raw" / "msn2"
+    raw_msn2 = Path(os.environ.get("MEMDYN_DATA_DIR", ROOT / "data/raw")) / "msn2"
     all_genes = ["ALD3", "DCS2", "DDR2", "HXK1", "RTN2", "SIP18", "TKL2"]
     with np.load(stage3 / "neural_rate_msn2_transfer" / "training.npz") as tr_f:
         scales = np.asarray(tr_f["scales"], dtype=np.float64)
@@ -290,6 +290,7 @@ def main() -> None:
     payload.update(_export_cyclic_double_ko_example())
     payload.update(_export_yeast_chromatin_example())
     payload.update(_export_delayed_peak_example())
+    OUT_NPZ.parent.mkdir(parents=True, exist_ok=True)
     np.savez(OUT_NPZ, **payload)
     print(f"Saved trajectory examples to {OUT_NPZ} ({len(payload)} arrays)")
 

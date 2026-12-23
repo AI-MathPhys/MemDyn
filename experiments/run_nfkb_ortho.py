@@ -34,7 +34,7 @@ from memdyn.baselines import (  # noqa: E402
 )
 from memdyn.datasets import fetch_and_prepare_nfkb_washout  # noqa: E402
 
-OUT_DIR = ROOT / "results" / "nfkb_ortho"
+OUT_DIR = ROOT / "output" / "reruns" / "nfkb_ortho"
 RAW_DIR = Path(os.environ.get("MEMDYN_DATA_DIR", str(ROOT / "data" / "raw"))) / "nfkb"
 
 BASE_MODELS: tuple[DynamicalModelFamily, ...] = (

@@ -46,9 +46,9 @@ from memdyn.datasets import (  # noqa: E402
 from memdyn.dynamics import RateInputMode  # noqa: E402
 from memdyn.training import make_rate_starts  # noqa: E402
 
-OUT_DIR = ROOT / "results" / "yeast_asymmetry_control"
+OUT_DIR = ROOT / "output" / "reruns" / "yeast_asymmetry_control"
 STAGE3 = ROOT / "results" / "stage3"
-RAW_MSN2 = ROOT / "data" / "raw" / "msn2"
+RAW_MSN2 = Path(os.environ.get("MEMDYN_DATA_DIR", ROOT / "data/raw")) / "msn2"
 
 PRIMARY_PROMOTERS: tuple[str, ...] = ("ALD3", "DCS2", "DDR2", "HXK1", "SIP18", "TKL2")
 SLOW_PROMOTERS: tuple[str, ...] = ("ALD3", "DDR2", "SIP18", "TKL2")

@@ -62,7 +62,7 @@ from memdyn.discrete_baselines import (  # noqa: E402
 )
 from memdyn.powergrid import generate_ieee39_powergrid_world  # noqa: E402
 
-OUT_DIR = ROOT / "results" / "fair_closed_loop"
+OUT_DIR = ROOT / "output" / "reruns" / "fair_closed_loop"
 RAW_ROOT = Path(os.environ.get("MEMDYN_DATA_DIR", str(ROOT / "data" / "raw")))
 
 READOUT_KEYS = {

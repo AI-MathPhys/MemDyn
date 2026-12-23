@@ -1,0 +1,23 @@
+{
+  "seeds": [
+    2501,
+    2502,
+    2503,
+    2504,
+    2505,
+    2506
+  ],
+  "models": [
+    "memory_driver",
+    "memory_clock",
+    "state_space",
+    "instant_driver"
+  ],
+  "scope": "Use same six mixed network structures as previous experiment to isolate schedule-level phase variation. New observations, phases and fits. No cross-network generalization claim.",
+  "design": "Each train/validation/test schedule has four different phases spaced by a quarter-cycle, with an independent random origin and permutation per schedule. Splits contain 18/6/12 schedule shapes and 72/24/48 phase realizations per network. Four pre-intervention time units under zero exogenous input, then carry forward both physical and hidden states. Sample observed every 0.2 with iid noise SD .015, no oracle phase/latents or clean initial measurements. Model receives identical 20x6 observed history, past interval lengths fixed, and future inputs/clamps only. Standardize four consecutive five-frame history means with training-only statistics; initialize x at last noisy observation. Each model learns its own linear history-to-initial-auxiliary-state map from the same features.",
+  "models_detail": "Hybrid: prior two-stage directed memory dynamics plus 2D autonomous damped oscillator initialized from history. Time-only forcing: same directed memory with history-initialized memory states, plus a shared elapsed-time basis with learnable fundamental and damping and three harmonics; clock forcing independent of individual trajectory. State-space: same 6 physical+12 latent linear dynamics as prior, history initializes 12 hidden states. Instantaneous + driver: refit hybrid without source memory. Also check algebraic equivalence to an explicitly history-conditioned clock using the fitted hybrid's sinusoid coefficients.",
+  "training": "Separate fits for each network. 2 starts x 600 Adam updates per model, batch 8, gradient clip 5, cosine .01 to .001, 1e-4 average squared parameter penalty, same minibatches, select checkpoint every 100 including 0 by noisy held-out validation MSE. No test outcome for tuning.",
+  "forecast": "For held-out schedule/phase combinations predict 18 time units open loop. Primary clean normalized MSE using per-node source training RMS with floor .05. Noisy MSE, unforced-node MSE, family breakdown. Also score same-phase intervention minus no-intervention clean trajectory against paired forecasts, including unforced targets. Diagnostic permutation rotates histories across the four phases of the same schedule, retaining the correct final noisy observation. No model refit.",
+  "edges": "Apply common controlled source-step and pulse/release probes from previous study at four test phases (all four histories of first held-out schedule). Both arms get identical history. Score source-step AP across nine planted links, delayed tail AP across five, spurious common-driver links in top nine, signed delayed waveform error / true energy, sign agreement. Pool squared contrasts across four phases within each network to rank; summarize equally over networks. Oracle validate nulls, and instantaneous-driver tail must vanish. No outcome-based edge cutoffs.",
+  "limits": "Phase varies with fixed frequency, damping and driver amplitude. Histories contain the physical response to the driver. A damped sinusoid with history-dependent coefficients is mathematically equivalent to the autonomous oscillator here. Report separately from the common elapsed-time baseline."
+}

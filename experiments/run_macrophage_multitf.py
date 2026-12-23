@@ -32,7 +32,7 @@ from memdyn.baselines import (  # noqa: E402
 )
 from memdyn.datasets import fetch_and_prepare_macrophage_multitf  # noqa: E402
 
-OUT_DIR = ROOT / "results" / "macrophage_multitf"
+OUT_DIR = ROOT / "output" / "reruns" / "macrophage_multitf"
 RAW_DIR = Path(os.environ.get("MEMDYN_DATA_DIR", str(ROOT / "data" / "raw"))) / "macrophage"
 
 # 7 disjoint stimulus pairs covering all 14 stimuli; Fold 0 holds out (TNF, IFNB),

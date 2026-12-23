@@ -19,3 +19,7 @@ output/qa/
 *.partial
 .pypirc
 .env
+output/appendix/
+output/reruns/
+output/paper/
+output/claim_ledger.json

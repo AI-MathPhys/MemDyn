@@ -52,8 +52,8 @@ from memdyn.training import (  # noqa: E402
     fit_frozen_readout_rates,
 )
 
-OUT_DIR = ROOT / "results" / "msn2_joint_and_cross_readout"
-RAW_MSN2 = ROOT / "data" / "raw" / "msn2"
+OUT_DIR = ROOT / "output" / "reruns" / "msn2_joint_and_cross_readout"
+RAW_MSN2 = Path(os.environ.get("MEMDYN_DATA_DIR", ROOT / "data/raw")) / "msn2"
 
 
 def _post_shutoff_train_mse(

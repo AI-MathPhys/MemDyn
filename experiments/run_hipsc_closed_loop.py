@@ -40,7 +40,7 @@ from memdyn.baselines import (  # noqa: E402
 )
 from memdyn.datasets import fetch_and_prepare_hipsc_perturbseq  # noqa: E402
 
-OUT_DIR = ROOT / "results" / "hipsc_closed_loop"
+OUT_DIR = ROOT / "output" / "reruns" / "hipsc_closed_loop"
 RAW_DIR = Path(os.environ.get("MEMDYN_DATA_DIR", str(ROOT / "data" / "raw"))) / "hipsc_perturbseq"
 
 CLOSED_LOOP_FAMILIES: tuple[ClosedLoopModelFamily, ...] = (

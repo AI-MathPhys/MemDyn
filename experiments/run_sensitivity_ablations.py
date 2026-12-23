@@ -35,7 +35,7 @@ from memdyn.baselines import (  # noqa: E402
 )
 from memdyn.multitf_benchmark import generate_multitf_world  # noqa: E402
 
-OUT_DIR = ROOT / "results" / "sensitivity_ablations"
+OUT_DIR = ROOT / "output" / "reruns" / "sensitivity_ablations"
 
 
 def _eval_case(job: tuple[str, str, int, str, int, float, float]) -> dict:

@@ -1,4 +1,4 @@
-"""Build all publication-ready vector figures and LaTeX tables from verified artifacts.
+"""Rebuild the earlier diagnostic plots and table fragments from archived results.
 
 Typography and layout rules enforced across all assets:
 - Figure width = 5.50 inches (1:1 with ICLR \\textwidth -> zero LaTeX rescaling).
@@ -127,7 +127,7 @@ def export_figure(
             strict=True,
         )
 
-    for folder in (OUT_FIG_REPO, out_latex_fig):
+    for folder in {OUT_FIG_REPO, out_latex_fig}:
         fig.savefig(folder / f"{stem}.pdf")
         fig.savefig(folder / f"{stem}.svg")
         fig.savefig(folder / f"{stem}.png", dpi=300)
@@ -2745,12 +2745,12 @@ def main() -> None:
     build_fig7_cross_domain_hysteresis(out_latex_fig)
     build_all_tables(out_latex_tab)
 
-    ledger_path = ROOT / "results" / "claim_ledger.json"
+    ledger_path = args.latex_dir / "claim_ledger.json"
     ledger_path.write_text(
         json.dumps({"source_sha256": SOURCE_HASHES}, indent=2) + "\n",
         encoding="utf-8",
     )
-    print(f"Built 8 figures and 19 tables from {len(SOURCE_HASHES)} verified artifacts.")
+    print(f"Built 8 figures and 19 tables from {len(SOURCE_HASHES)} source files.")
 
 
 if __name__ == "__main__":

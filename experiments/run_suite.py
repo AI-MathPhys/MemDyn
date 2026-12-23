@@ -6,15 +6,15 @@ List all registered paper experiments and groups::
 
     python -m experiments.run_suite --list
 
-Verify all 22 SHA-256 design locks, 19 claim-ledger files & live ODE replays (~2 s)::
+Verify all 26 SHA-256 design locks, 19 claim-ledger files & live ODE replays::
 
     python -m experiments.run_suite --group reproduce
 
-Run deterministic numerical verification of Theorem 1, Proposition 1 & Theorem 2 (~2 s)::
+Run deterministic numerical verification of memory, feedback, attribution and schedule identities::
 
     python -m experiments.run_suite --group verify
 
-Rebuild all 19 LaTeX tables and diagnostic figures into ``output/``::
+Rebuild 19 diagnostic table fragments and diagnostic figures into ``output/``::
 
     python -m experiments.run_suite --group figures
 
@@ -35,16 +35,19 @@ REPO_ROOT = EXP_ROOT.parent
 
 GROUPS: dict[str, list[tuple[str, str]]] = {
     "reproduce": [
-        ("reproduce_all.py", "Verify 22 SHA-256 design locks, 19 claim-ledger files & live Msn2 RK4 replays"),
+        ("reproduce_all.py", "Verify 26 SHA-256 design locks, 19 claim-ledger files & live Msn2 RK4 replays"),
     ],
     "verify": [
-        ("verify_theory.py", "Deterministic proof audits for Theorem 1(i)–(iii), Proposition 1(i)–(iii) & Theorem 2"),
+        ("verify_theory.py", "Numerical checks of memory, feedback, attribution and schedule identities"),
     ],
     "figures": [
-        ("build_paper_assets.py", "Rebuild all 19 LaTeX tables (output/tables/) and diagnostic panels (output/figures/)"),
+        ("build_paper_assets.py", "Rebuild 19 diagnostic table fragments (output/tables/) and diagnostic panels (output/figures/)"),
+    ],
+    "paper": [
+        ("build_manuscript.py", "Compile the paper with the supplied publication figures (requires pdflatex)"),
     ],
     "core": [
-        ("run_fair_open_loop_suite.py", "Equal-budget open-loop suite (Beijing u/Δu/PO6, 24-world Multi-TF, 6/8 PO, Thm 1(iii), EMT, Binance, Yeast, S=8..512)"),
+        ("run_fair_open_loop_suite.py", "Equal-budget open-loop suite (Beijing u/Δu/PO6, 24-world Multi-TF, 6/8 PO, delayed peaks, EMT, Binance, Yeast, S=8..512)"),
         ("run_fair_closed_loop_suite.py", "Matched closed-loop suite (S=207 METR-LA, IEEE-39 hollow/+sm, non-overlapping Reddit, S=128 CD4+ T-cell)"),
         ("run_cross_domain_portraits.py", "Gauge-invariant RK4 step-response hysteresis portraits (Beijing, Binance, METR-LA ctrl, Yeast)"),
     ],
@@ -54,11 +57,11 @@ GROUPS: dict[str, list[tuple[str, str]]] = {
         ("export_trajectory_examples.py", "Continuous-time trajectory exports for mechanism comparison panels"),
     ],
     "theory_validation": [
-        ("run_feedback_identifiability.py", "Theorem 1(ii) & App. A.5: direct & pairwise interaction recovery under feedback and noise"),
+        ("run_feedback_identifiability.py", "Fig. S11a,b: direct & pairwise interaction recovery under feedback and noise"),
         ("run_yeast_asymmetry_control.py", "Proposition 2: complementarity-constrained adaptive MemDyn control on yeast Msn2"),
-        ("run_channel_disambiguation.py", "Proposition 3 & App. A.9: resolving ambiguous channel decompositions via a second source"),
-        ("run_expressivity_rank_boundary.py", "Proposition 4 & App. A.10: rank-one pairwise expressivity boundary vs. multi-summary readout"),
-        ("build_theory_validation_figure.py", "Build 6-panel supplementary theory-validation figure (PDF/SVG/PNG)"),
+        ("run_channel_disambiguation.py", "Fig. 2e and Appendix H.1: resolving ambiguous channel decompositions via a second source"),
+        ("run_expressivity_rank_boundary.py", "Fig. S11c and Appendix C.5: rank-one pairwise expressivity boundary vs. multi-summary readout"),
+        ("build_theory_validation_figure.py", "Build six-panel diagnostic overview (PDF/SVG/PNG)"),
     ],
     "biology": [
         ("run_hipsc_closed_loop.py", "Longitudinal human iPSC CRISPR Perturb-seq (GSE213069, 23 TFs x 103 genes + ChIP-Atlas)"),
@@ -100,6 +103,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"\n[{gname}]")
             for rel, desc in items:
                 print(f"  {rel:52s} {desc}")
+        print("\n[appendix] python -m experiments.run_appendix --help")
         return 0
 
     to_run: list[Path] = []
@@ -112,8 +116,8 @@ def main(argv: list[str] | None = None) -> int:
         if not script_path.exists():
             print(f"Error: script not found: {script_path}", file=sys.stderr)
             return 1
-        cmd = [sys.executable, str(script_path), *extra]
-        print(f"==> Running: {' '.join(cmd)}")
+        cmd = [sys.executable, "-X", "utf8", str(script_path), *extra]
+        print(f"==> Running: {' '.join(cmd)}", flush=True)
         if not args.dry_run:
             res = subprocess.run(cmd, cwd=str(REPO_ROOT), check=False)
             if res.returncode != 0:

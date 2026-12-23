@@ -39,7 +39,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from memdyn.theory_identifiability import eckart_young_rank_k_relative_floor  # noqa: E402
 
-OUT_DIR = ROOT / "results" / "expressivity_rank_boundary"
+OUT_DIR = ROOT / "output" / "reruns" / "expressivity_rank_boundary"
 
 
 def _make_pulse_history(

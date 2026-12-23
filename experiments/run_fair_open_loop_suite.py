@@ -76,7 +76,7 @@ from memdyn.discrete_baselines import (  # noqa: E402
 )
 from memdyn.multitf_benchmark import generate_multitf_world  # noqa: E402
 
-OUT_DIR = ROOT / "results" / "fair_open_loop"
+OUT_DIR = ROOT / "output" / "reruns" / "fair_open_loop"
 RAW_ROOT = Path(os.environ.get("MEMDYN_DATA_DIR", str(ROOT / "data" / "raw")))
 
 

@@ -45,7 +45,7 @@ from memdyn.theory_identifiability import (  # noqa: E402
     select_feedback_ridge_cv,
 )
 
-OUT_DIR = ROOT / "results" / "feedback_identifiability"
+OUT_DIR = ROOT / "output" / "reruns" / "feedback_identifiability"
 
 N_GENES = 12
 N_REGS = 8

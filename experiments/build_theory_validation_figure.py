@@ -21,8 +21,8 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
-RESULTS = ROOT / "results"
-OUT_DIRS = [ROOT / "output" / "figures", ROOT / "figures"]
+RESULTS = ROOT / "output" / "reruns"
+OUT_DIRS = [ROOT / "output" / "figures"]
 
 TEXTWIDTH_IN = 5.50
 
@@ -83,7 +83,10 @@ def _tag(ax: plt.Axes, letter: str) -> None:
 
 
 def _load(suite: str) -> dict:
-    return json.loads((RESULTS / suite / "scores.json").read_text(encoding="utf-8"))
+    path = RESULTS / suite / "scores.json"
+    if not path.is_file():
+        path = ROOT / "results" / suite / "scores.json"
+    return json.loads(path.read_text(encoding="utf-8"))
 
 
 def build_figure(stem: str = "fig_s_theory_validation") -> list[Path]:
