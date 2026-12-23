@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: "If you use this software or reproduce results from the paper, please cite the work below."
+message: "If you use this software or reproduce results from the paper, please cite the preprint below."
 title: "MemDyn: Learning Interacting Dynamical Systems with Source-Isolated Adaptive Memory"
 type: software
 authors:
@@ -22,4 +22,5 @@ preferred-citation:
       email: "aurelien.pelissier.38@gmail.com"
       orcid: "https://orcid.org/0000-0001-6638-5829"
   year: 2026
-  url: "https://github.com/AI-MathPhys/MemDyn"
+  doi: "10.5281/zenodo.25551354"
+  url: "https://zenodo.org/records/25551354"
